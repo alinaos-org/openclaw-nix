@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/kilocode-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/kilocode-provider/-/kilocode-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-UbQj2iOvisbMS3FGz1XFCVxlLRH/tLdxvscqD5KEx8licgGh0dXufwz8WNT2uLZgXTQ9ANXR0+1YuFDMm7C+rA==";
-  npmShasum = "94abab5392384b13f715661877883a82c2681436";
-  nixHash = "sha256-Bs6WC8fcdcRs2Kba+VQvUM9Clm+8s5jcYkbSl8k348A=";
+  version = "2026.11.11";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/kilocode-provider/-/kilocode-provider-2026.11.11.tgz";
+  npmIntegrity = "sha512-qxQDIH3hKuBfDXUh1M/wzbOi4AlRm/EprpM9aQFhbOjJbwFgg1n4YoVuMHIYRr+PBcn47YWbqifbqJMns2/JDQ==";
+  npmShasum = "47d19ccd715261db05da474142be6f1554cb4a29";
+  nixHash = "sha256-7rvvZ3iocci1jJtncux2AbSLiIsS+jUgIbODOl+aI1E=";
   dependencyMode = "none";
   manifestId = "kilocode";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.11";
+  peerOpenClaw = ">=2026.11.11";
   runtimeExtensions = [
     "./dist/index.js"
   ];

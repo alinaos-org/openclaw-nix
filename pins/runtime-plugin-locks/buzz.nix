@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/buzz";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/buzz/-/buzz-2026.11.10.tgz";
-  npmIntegrity = "sha512-nunIBP+7+oLGsdSNibLlefJV7Ww8ZmeRR/KPZ2/L6ggh0v3ujOnV8Zcxm6X/RF8bs4vF2ntliw++AmbTCaikcA==";
-  npmShasum = "88ac6cbe9905cdead61d2a06ab85875a0f85ce8a";
-  nixHash = "sha256-gAUREnOu5Hu911i67ClpAxu+hW/PD5htgqVqNE9vlwo=";
+  version = "2026.11.11";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/buzz/-/buzz-2026.11.11.tgz";
+  npmIntegrity = "sha512-88pXLUh9Vyn6OLMzNGotRaRDGnzI0w8XH4gKi6znLnoK77+D+9gPX2vV0OFjbSK07+VJg7dd9miOL8D41a+WDg==";
+  npmShasum = "dbd12a2ab863213d186398d9d5daa94fc6ca17f4";
+  nixHash = "sha256-AskKwkZXx0dyt5A6EqbHoEVUKv1MIJT+htu5Pbub+IY=";
   dependencyMode = "bundled";
   manifestId = "buzz";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.11";
+  peerOpenClaw = ">=2026.11.11";
   runtimeExtensions = [
     "./dist/index.js"
   ];
