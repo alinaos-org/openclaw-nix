@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/imessage";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/imessage/-/imessage-2026.11.10.tgz";
-  npmIntegrity = "sha512-1KYUnlNJspB4pLkPgnwwZQ8wIdZWaQK5Wy+UgEuC3r8oglPBricfMVGdMZB4NCT18J6FYtRHixa1UDltpfQSPA==";
-  npmShasum = "b7072ebb3b228581c3789c16084fe795a87e10e4";
-  nixHash = "sha256-7PdRrCOlh7XzF6L3f5anBQfsnioYeYlGDDty2xlJLyc=";
+  version = "2026.11.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/imessage/-/imessage-2026.11.12.tgz";
+  npmIntegrity = "sha512-B+zBJuzXmFmGbvR9k3bcbQg6iesvqpyg3Ga/cUFuuCwGMGgdFMxH10QEBxkCVRxN2JERfhYMFbvXKzJdkv53TA==";
+  npmShasum = "909c1adc218aa92d5879b859bfb4e5819c94860c";
+  nixHash = "sha256-+9CEnM1os0c1khcXxuwUoZ5sSeVU0EbaizEYl9HlEJY=";
   dependencyMode = "bundled";
   manifestId = "imessage";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.12";
+  peerOpenClaw = ">=2026.11.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

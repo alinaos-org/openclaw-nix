@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.5.26";
   expectedIntegrity = "";
   packageName = "@openclaw/pixverse-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/pixverse-provider/-/pixverse-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-pIGGHI4G1eIKdSSN47/2QYFVJEi3d1DCdMf377aQuQfTxzmz+kjj8jP3HT6BsVU3lATxh0NwJsqSX03Ya9835A==";
-  npmShasum = "061e643545c3dc11a438c70525d12db206f0c04f";
-  nixHash = "sha256-Ei7S/Fwc85O3dywHKtZsszqZf32deUWyGL70SwXhI3U=";
+  version = "2026.11.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/pixverse-provider/-/pixverse-provider-2026.11.12.tgz";
+  npmIntegrity = "sha512-oUDWYpQlVGr93FJfY08fe2tO5x90P/MgnspBMCi7XN6ZS8AaMnj5rDKF+gdn638p1N7NglAu+Jo69x3xj/N34w==";
+  npmShasum = "8a46083bea95ecea1dc3587925822032c05d1bf0";
+  nixHash = "sha256-zh/brVc3RlR8OwogDcYalZ4iGlnf54U05cGtSj4+QVE=";
   dependencyMode = "none";
   manifestId = "pixverse";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.12";
+  peerOpenClaw = ">=2026.11.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.11.2";
   expectedIntegrity = "";
   packageName = "@openclaw/nace";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/nace/-/nace-2026.11.10.tgz";
-  npmIntegrity = "sha512-whfHDirt7tMAGy/FLg8mcZr5SRWZGR94SqIyVfH3WwscyclibO+Wmze1mLMsdfy7Z3HrYiBKTxIR0B7W0uHuRA==";
-  npmShasum = "7bb376b3566b92fc61feb1805a254984c581f07e";
-  nixHash = "sha256-ChRBkwlYTn4ED9NAbuAUUZPqo1QOBvz3N71cbovG4+A=";
+  version = "2026.11.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/nace/-/nace-2026.11.12.tgz";
+  npmIntegrity = "sha512-C644XysBKTJtEx9C1oFVfth1pZ2FzuX/OIEK/Ro1pkLPdsoSYeptu/lnZsvGbhViWlxoQjXwmzfhrpHpxMWaZA==";
+  npmShasum = "cf0538a706cc2fefec49db6dd88ebcc87fe75692";
+  nixHash = "sha256-/jhGuBO/SVjDmie+cOsrUijuWlw1yh0CHhPtChEvCpA=";
   dependencyMode = "none";
   manifestId = "nace";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.12";
+  peerOpenClaw = ">=2026.11.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

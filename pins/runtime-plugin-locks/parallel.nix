@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/parallel-plugin";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/parallel-plugin/-/parallel-plugin-2026.11.10.tgz";
-  npmIntegrity = "sha512-PkQs1qDxLqgi+XmZyojpymo/zR8q4349lXNxEFKl4+Ze+ypByfDw2O9g/GmDjDC1f5D58CLIceuvZNrZKUbmBw==";
-  npmShasum = "b043095cf02b63022ed4ac5177ebaefbf531aa0d";
-  nixHash = "sha256-GytSi7px2Y2E70ZQ6nP8LDco0wQb1BjqCDgupN0JLlo=";
+  version = "2026.11.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/parallel-plugin/-/parallel-plugin-2026.11.12.tgz";
+  npmIntegrity = "sha512-eN+1nCzxuQgY15U2dyOqcH/eFALx/L0NcbdOCKbCEAPJ6xgQlMhzIYhvW19yp3e0mseh6u6qlCC9hdbTz34oVg==";
+  npmShasum = "17c8035195d5714cac9a70fa6805961fe3f3310f";
+  nixHash = "sha256-dQMlZPrhT+SwhKKC9A3XQqnq/YtsSq7YnaD/uz7BiiA=";
   dependencyMode = "none";
   manifestId = "parallel";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.12";
+  peerOpenClaw = ">=2026.11.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];
