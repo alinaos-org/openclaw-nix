@@ -54,6 +54,7 @@
   longcat = import ./longcat.nix;
   matrix = import ./matrix.nix;
   mattermost = import ./mattermost.nix;
+  memory-lancedb = import ./memoryLancedb.nix;
   meta = import ./meta.nix;
   mistral = import ./mistral.nix;
   moonshot = import ./moonshot.nix;

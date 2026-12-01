@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/qianfan-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/qianfan-provider/-/qianfan-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-o1cEvxEiCeQl3QdBILc1c6blKHHHibvXOdlIM8lIljGzNJTapjOfiOt+dZxf2dIqC4ztE+YPXpjvhkKk/5XbUg==";
-  npmShasum = "c979d50f6b4751d97740142b0a5bf347cb4858c5";
-  nixHash = "sha256-Vhe8vuYrcGvqjRlEJ0cyGkPUukAzopJRtaVnwwLcDJA=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/qianfan-provider/-/qianfan-provider-2026.11.13.tgz";
+  npmIntegrity = "sha512-g2ZOhmkdjnuHObcBL/oGsGqqcy7Gt60wSxyZdl5zOH4d3LsIlWoY2Va4LfA5roG8DHHJX7AqqcAmIEBhq2eN7g==";
+  npmShasum = "cba69f7590f6256c5740699d3289a3b2638f8178";
+  nixHash = "sha256-baRuwKOHvnfc+RB2M9D4rkoI4oiAJIYXr32HzgMBj7E=";
   dependencyMode = "none";
   manifestId = "qianfan";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

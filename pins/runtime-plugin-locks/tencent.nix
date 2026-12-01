@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.9";
   expectedIntegrity = "";
   packageName = "@openclaw/tencent-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/tencent-provider/-/tencent-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-MVHIVmsqzsr3VSRTGvCPLpMOgfoMs2YAyWDh4epgnzbIR3vdcPL+aC2iGqWgMsTgPBNDFLkwpVo+un6PqF79rw==";
-  npmShasum = "664d957698a0af7bd9a36d35cefaf414ddc92670";
-  nixHash = "sha256-i2o+W4chjikOQFVn0vOWMUwR+DwaPaNtRMlhV0ZyeFs=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/tencent-provider/-/tencent-provider-2026.11.13.tgz";
+  npmIntegrity = "sha512-3m3N/0zaaH61/pcaA5Vg/jqcPLFpoWnI76fpoNr672E1nxnsTfwpJJgIfImOKephOM1WTcIvvRBR+Uf8e/ixhA==";
+  npmShasum = "5811a1eafd6428d26b432b9983eb0f580c7ed031";
+  nixHash = "sha256-2wJuUwLSZKApoDsMc+AtL0Qf65yQir4y/FvNvmC2A0o=";
   dependencyMode = "none";
   manifestId = "tencent";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

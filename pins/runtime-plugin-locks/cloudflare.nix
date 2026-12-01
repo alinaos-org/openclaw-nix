@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.7";
   expectedIntegrity = "";
   packageName = "@openclaw/cloudflare";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/cloudflare/-/cloudflare-2026.11.10.tgz";
-  npmIntegrity = "sha512-t0J5ta8i12fKof9tZ1/KRb+wZE8/3EZPad/l6wJsTjDhUAj1JvGTjRySEg0a54Xm3okXicAyHtCJSXTAu6MPQg==";
-  npmShasum = "b0fe8adc1de3f63c48dc5389d04fffd654275763";
-  nixHash = "sha256-H6Gh1is3cwyyiQWTOcptGgQIVliXNIXFlS7XBJrll0o=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/cloudflare/-/cloudflare-2026.11.13.tgz";
+  npmIntegrity = "sha512-CcOnAsz1faap4dVSjoyV4z/eicsnYRw1X4+gElL6V2GhcU9UgD4fImXsnnbmlAiIq0Ve3x0nB5CaxAes0d+eyw==";
+  npmShasum = "c5f718575cac70606826b612f92df9df34e283d3";
+  nixHash = "sha256-8FvQYqBpw000OT3sCTkLyGgASCU13wYIrhPPnf+LSUo=";
   dependencyMode = "bundled";
   manifestId = "cloudflare";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/matrix";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/matrix/-/matrix-2026.11.10.tgz";
-  npmIntegrity = "sha512-ITnx76aOYq0WUr9Ntz7P7gpohOSgFlmIcnvvgr2/WyDjnSggqF+L2IAzAUK9WLH/OqakRaj5aaCQDzSyjAOloQ==";
-  npmShasum = "31620a9f983edc86cc842401932bf5eaf8cee25e";
-  nixHash = "sha256-u5UYM3QC9bYMkw15hHccnLBQcjVq9id5Pz1SqnOKnik=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/matrix/-/matrix-2026.11.13.tgz";
+  npmIntegrity = "sha512-GrHN547Ibmf6+mGj8zs7alEwEfPpvfHGX9e+ZpHOLYoQI6GZDY8dbqXQm1bu7lzPDQ62sDqhGMxtB/NB3JPWVA==";
+  npmShasum = "609f24dab4ca6b2b775afe7c81c490318c4be895";
+  nixHash = "sha256-3rZcigBdZeVR5DJmbaT9/uGGPwfSLnv71OFY7W41MGw=";
   dependencyMode = "bundled";
   manifestId = "matrix";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

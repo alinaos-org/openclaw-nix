@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/fish-audio-speech";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/fish-audio-speech/-/fish-audio-speech-2026.11.10.tgz";
-  npmIntegrity = "sha512-Dlbw7nyVb7q4aZvs0I8mWYU/0vffjwbCqEteEPZ9wBtZ2veqQoSVCDqwZ4yEXWlnRNlXgtTW4nCOrTeggV6K/w==";
-  npmShasum = "f715d84e9233ea2421924907b230cc1bf1926523";
-  nixHash = "sha256-jZRHD71cHUC+cxJMH13V2sC1aiaYe2LnVzSzDHdmLsM=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/fish-audio-speech/-/fish-audio-speech-2026.11.13.tgz";
+  npmIntegrity = "sha512-80jUkgipnX77Zzb6hdTclCW8yxf8WBMZxWbUMvBY0WtJXgV0VX7tZ8JtI82FlhSjDl9woL746TC3V74Vg2Zflw==";
+  npmShasum = "275a5301fd3f39d999d976e79aaedfd8570742ba";
+  nixHash = "sha256-C+bsf/xKxHpd5IwW5DfTIrJnxUpd7Z4WmPHNXWpmNZk=";
   dependencyMode = "none";
   manifestId = "fish-audio-speech";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

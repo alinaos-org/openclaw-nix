@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.5.29";
   expectedIntegrity = "";
   packageName = "@openclaw/feishu";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/feishu/-/feishu-2026.11.10.tgz";
-  npmIntegrity = "sha512-zyWdGBqLfFAQMPm2r7TTU1i7X69diCqdBN+lWkCQhzl6pdocg4aluOVAAi1FGh0KdPqGCx+Hv+7LOg/GULnHQw==";
-  npmShasum = "6c3b10cd82b154517e075112771a095f7b38d9c3";
-  nixHash = "sha256-K5gEPuRXJaCXrQ5JJtRJmpR1B5txAJztMVuJjyOAUxk=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/feishu/-/feishu-2026.11.13.tgz";
+  npmIntegrity = "sha512-KdU/gek0IpjvsN7ZJptgGnqtMtb6Oa28PkQkBOx8402+/lLho1MzzmOmDatA41XJFXFSdl+wmwrP2GDgL8wpRQ==";
+  npmShasum = "ea9ee20d6a6e5b3bad41754b14eda57476545154";
+  nixHash = "sha256-UNgJJFDNU2A8krgnA3Up0//cPZUlPg5yb8C1artWBFQ=";
   dependencyMode = "bundled";
   manifestId = "feishu";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];

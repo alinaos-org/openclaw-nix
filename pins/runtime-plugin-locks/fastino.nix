@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.11.2";
   expectedIntegrity = "";
   packageName = "@openclaw/fastino-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/fastino-provider/-/fastino-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-uyuyY7Oyk/ReJrekJpo9j+0k86i6Oc6c1K4uLFF6+zEP3/L7lYa3ySwBzCgFSzonRNxbpjwV8ULo4QjDSFnxbQ==";
-  npmShasum = "083cab84253132f7bc41ccac3fc96e34a1afe5f6";
-  nixHash = "sha256-R9aEsOcm0zgilrwhPHlil+BECV8H2JX8tSW7fgDRyJs=";
+  version = "2026.11.13";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/fastino-provider/-/fastino-provider-2026.11.13.tgz";
+  npmIntegrity = "sha512-i1UjHoGvgdn3kpw3NOfctHqCUZTUZOdbTKzE4gXbJP7GXKVlvExjg8pXtj6Cu7Vs1YaOid6QZaGwjhSlSeUN7g==";
+  npmShasum = "bb5afa9c53afa7595f033e0d939623c22e1a979a";
+  nixHash = "sha256-HojxyAFPkPsrakmKF6CgaZMJItj/I2OGeG8bZPePj5M=";
   dependencyMode = "none";
   manifestId = "fastino";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.11.13";
+  peerOpenClaw = ">=2026.11.13";
   runtimeExtensions = [
     "./dist/index.js"
   ];
