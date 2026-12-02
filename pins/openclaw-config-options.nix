@@ -1,4 +1,4 @@
-# Generated from upstream OpenClaw schema at rev 6ea542fd97e2876aa4c871ccc494ed5419a03c5c. DO NOT EDIT.
+# Generated from upstream OpenClaw schema at rev 6a27c358fd6ccffdaa274b0760eb99085835b588. DO NOT EDIT.
 # Generator: nix/scripts/generate-config-options.ts
 { lib }:
 let
@@ -568,6 +568,10 @@ in
           default = null;
         };
       }; }) ]);
+        default = null;
+      };
+      promptCacheKeepWarm = lib.mkOption {
+        type = t.nullOr (t.bool);
         default = null;
       };
       reasoningDefault = lib.mkOption {
@@ -1476,6 +1480,10 @@ in
       };
       reasoningDefault = lib.mkOption {
         type = t.nullOr (t.enum [ "on" "off" "stream" ]);
+        default = null;
+      };
+      recommendedPrompts = lib.mkOption {
+        type = t.nullOr (t.anything);
         default = null;
       };
       runtime = lib.mkOption {
@@ -3655,7 +3663,7 @@ in
         default = null;
       };
       identityScopes = lib.mkOption {
-        type = t.nullOr (t.attrsOf (t.listOf (t.enum [ "operator.admin" "operator.read" "operator.write" "operator.cron" "operator.sessions.read" "operator.sessions.write" "operator.approvals" "operator.questions" "operator.pairing" "operator.talk" "operator.talk.secrets" ])));
+        type = t.nullOr (t.attrsOf (t.listOf (t.enum [ "operator.admin" "operator.read" "operator.write" "operator.cron" "operator.sessions.read" "operator.session-share.read" "operator.session-share.steer" "operator.sessions.write" "operator.approvals" "operator.questions" "operator.pairing" "operator.talk" "operator.talk.secrets" ])));
         default = null;
       };
       mode = lib.mkOption {
@@ -3721,6 +3729,17 @@ in
           type = t.nullOr (t.listOf (t.str));
           default = null;
         };
+        cloudflareAccessJwt = lib.mkOption {
+          type = t.nullOr (t.submodule { options = {
+          audience = lib.mkOption {
+            type = t.str;
+          };
+          issuer = lib.mkOption {
+            type = t.str;
+          };
+        }; });
+          default = null;
+        };
         cloudflareAccessOidc = lib.mkOption {
           type = t.nullOr (t.submodule { options = {
           githubAccountIdClaim = lib.mkOption {
@@ -3769,6 +3788,10 @@ in
             type = t.str;
           };
         }; });
+          default = null;
+        };
+        narrowToDeviceGrant = lib.mkOption {
+          type = t.nullOr (t.bool);
           default = null;
         };
         requiredHeaders = lib.mkOption {
@@ -4355,6 +4378,19 @@ in
       type = t.nullOr (t.str);
       default = null;
     };
+    resources = lib.mkOption {
+      type = t.nullOr (t.submodule { options = {
+      memoryBudgetMiB = lib.mkOption {
+        type = t.nullOr (t.int);
+        default = null;
+      };
+      profile = lib.mkOption {
+        type = t.nullOr (t.enum [ "auto" "standard" "lean" ]);
+        default = null;
+      };
+    }; });
+      default = null;
+    };
     roles = lib.mkOption {
       type = t.nullOr (t.submodule { options = {
       assignments = lib.mkOption {
@@ -4404,6 +4440,10 @@ in
         }; });
           default = null;
         };
+        projects = lib.mkOption {
+          type = t.nullOr (t.oneOf [ (t.enum [ "*" ]) (t.anything) ]);
+          default = null;
+        };
         sandbox = lib.mkOption {
           type = t.nullOr (t.enum [ "inherit" "required" ]);
           default = null;
@@ -4414,7 +4454,7 @@ in
         sessions = lib.mkOption {
           type = t.submodule { options = {
           others = lib.mkOption {
-            type = t.enum [ "none" "view" "suggest" "write" ];
+            type = t.enum [ "none" "invited" "view" "suggest" "write" ];
           };
         }; };
         };
@@ -4423,6 +4463,23 @@ in
           default = null;
         };
       }; });
+      };
+    }; });
+      default = null;
+    };
+    sessionControl = lib.mkOption {
+      type = t.nullOr (t.submodule { options = {
+      publicationReadEnabled = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
+      publicationWriteEnabled = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
+      steeringEnabled = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
       };
     }; });
       default = null;
@@ -6447,6 +6504,10 @@ in
     };
     entries = lib.mkOption {
       type = t.nullOr (t.attrsOf (t.submodule { options = {
+      allowMetrics = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
       config = lib.mkOption {
         type = t.nullOr (t.attrsOf (t.anything));
         default = null;
@@ -6458,6 +6519,10 @@ in
       hooks = lib.mkOption {
         type = t.nullOr (t.submodule { options = {
         allowConversationAccess = lib.mkOption {
+          type = t.nullOr (t.bool);
+          default = null;
+        };
+        allowModelRequest = lib.mkOption {
           type = t.nullOr (t.bool);
           default = null;
         };
@@ -6499,6 +6564,10 @@ in
           default = null;
         };
       }; });
+        default = null;
+      };
+      memoryBackend = lib.mkOption {
+        type = t.nullOr (t.bool);
         default = null;
       };
       subagent = lib.mkOption {
