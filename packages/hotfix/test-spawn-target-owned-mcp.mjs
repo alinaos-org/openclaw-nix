@@ -129,12 +129,19 @@ const visibleEnd = visibleText.indexOf(")),\n", visibleStart);
 const visibleExpr = visibleText.slice(visibleStart + "inheritedToolPolicy: ".length, visibleEnd + 2);
 const visibleArgs = /openclawNixTargetOwnedMcpToolPolicy\(([\w$]+)\.options, ([\w$]+), ([\w$]+), ([\w$]+)\)\)$/.exec(visibleExpr);
 assert(visibleArgs, "visible call arguments");
-const delegatedName = /\.\.\.([\w$]+) \? \{ delegatedToolPolicy(?:: \1)? \} : \{\}/.exec(visibleExpr)?.[1];
+// The delegated policy is a local name, or from 2026.12.1 a member expression (P.policy).
+const delegatedName = /\.\.\.([\w$]+(?:\.[\w$]+)*) \? \{ delegatedToolPolicy(?:: \1)? \} : \{\}/.exec(visibleExpr)?.[1];
 assert(delegatedName, "visible delegated tool policy kept");
+const [delegatedRoot, ...delegatedPath] = delegatedName.split(".");
+const delegatedBinding = (value) => delegatedPath.reduceRight((inner, key) => ({ [key]: inner }), value);
 const [, vparams, vcfg, vreq, vtarget] = visibleArgs;
-const visible = (delegatedValue) => plain(vm.runInNewContext(`(() => { const ${vparams} = { options: optionsIn }, ${vcfg} = cfgIn, ${vreq} = "main", ${vtarget} = "reverser", ${delegatedName} = delegatedIn; return ${visibleExpr}; })()`, {
-  openclawNixTargetOwnedMcpToolPolicy: policy, optionsIn: owner, cfgIn: cfg, delegatedIn: delegatedValue,
+const visible = (delegatedValue, options = owner) => plain(vm.runInNewContext(`(() => { const ${vparams} = { options: optionsIn }, ${vcfg} = cfgIn, ${vreq} = "main", ${vtarget} = "reverser", ${delegatedRoot} = delegatedIn; return ${visibleExpr}; })()`, {
+  openclawNixTargetOwnedMcpToolPolicy: policy, optionsIn: options, cfgIn: cfg, delegatedIn: delegatedBinding(delegatedValue),
 }));
+// 2026.12.1: telegramPostingRestrictions passes through from the spawn options unchanged.
+if (visibleExpr.includes("telegramPostingRestrictions")) {
+  assert.deepEqual(visible(undefined, { ...owner, telegramPostingRestrictions: { mode: "x" } }).telegramPostingRestrictions, { mode: "x" });
+}
 assert.deepEqual(visible(undefined), { version: 1, allow: ["read", "exec", "rea__*"], deny: ["robinhood__*", "stitch__*", "shared__*", "browser"] });
 assert.deepEqual(visible({ deny: [] }).delegatedToolPolicy, { deny: [] });
 

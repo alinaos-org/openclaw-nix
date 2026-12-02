@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 
 const [root, version] = process.argv.slice(2);
 const atLeast = (version, minimum) => {
@@ -109,6 +110,21 @@ function replaceExact({ id, before, after, expectedCount, expectedFiles }) {
       replacement = occurrences ? source.replaceAll(before, after) : source;
     }
     if (occurrences === 0) continue;
+    if (id === "admission-owner") {
+      // Parse only the admission chunk. Calls, nested functions and aliases exported
+      // under this name do not put the helper in the admitting module's scope.
+      const { parse } = createRequire(path.resolve(file))("acorn");
+      const { body } = parse(source, { ecmaVersion: "latest", sourceType: "module" });
+      const name = "normalizeOptionalString";
+      const bound = body.some((node) => {
+        if (node.type === "ImportDeclaration") {
+          return node.specifiers.some((spec) => spec.type !== "ImportNamespaceSpecifier" && spec.local.name === name);
+        }
+        const declaration = node.declaration ?? node;
+        return declaration.type === "FunctionDeclaration" && declaration.id?.name === name;
+      });
+      assert(bound, `${file}: ${name} is not bound at top level`);
+    }
     sources.set(file, replacement);
     count += occurrences;
     files.push(path.relative(root, file));

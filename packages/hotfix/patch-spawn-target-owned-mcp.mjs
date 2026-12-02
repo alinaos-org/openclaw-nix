@@ -55,9 +55,12 @@ const hiddenLine = ({ ctx, cfg, requester, target, profile }) =>
 // From 2026.10.10 the policy also carries upstream's delegated tool policy (the
 // operator's subagents.delegateToolsTo grant), which is kept as it is.
 const delegated = atLeast(version, "2026.10.10");
-const visiblePolicy = ({ params, delegatedName }, rewritten) => [
+// From 2026.12.1 the policy also carries upstream's telegramPostingRestrictions, read from
+// the spawn options; the rewritten policy keeps it exactly as upstream reads it.
+const visiblePolicy = ({ params, delegatedName, telegram }, rewritten) => [
   rewritten ? `\t\t\tinheritedToolPolicy: ((openclawNixPolicy) => ({ ${MARKER}` : "\t\t\tinheritedToolPolicy: {",
   "\t\t\t\tversion: 1,",
+  ...telegram ? [`\t\t\t\ttelegramPostingRestrictions: ${params}.options?.telegramPostingRestrictions,`] : [],
   `\t\t\t\tallow: [...${rewritten ? "openclawNixPolicy" : `${params}.options`}?.inheritedToolAllowlist ?? []],`,
   ...delegated ? [
     `\t\t\t\tdeny: [...${rewritten ? "openclawNixPolicy" : `${params}.options`}?.inheritedToolDenylist ?? []],`,
@@ -262,7 +265,7 @@ const visibleEditsCompact = (text, name) => {
   const vp = visible.groups.params;
   const vcfg = onceRe(text, re(`const\\s+(?<cfg>${ID})\\s*=\\s*${vp}\\.options\\?\\.config\\s*\\?\\?\\s*readRuntimeConfig\\(\\);`), `${name}: visible config`);
   const vtarget = onceRe(text, re(`const\\s+(?<target>${ID})\\s*=\\s*${vp}\\.requestedAgentId\\s*\\?\\s*normalizeAgentId\\(${vp}\\.requestedAgentId\\)\\s*:\\s*(?<requester>${ID});`), `${name}: visible target resolution`);
-  const policy = onceRe(text, re(`inheritedToolPolicy:\\s*\\{\\s*version:\\s*1,\\s*allow:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolAllowlist\\s*\\?\\?\\s*\\[\\]\\],\\s*deny:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolDenylist\\s*\\?\\?\\s*\\[\\]\\],\\s*\\.\\.\\.(?<delegated>${ID})\\s*\\?\\s*\\{\\s*delegatedToolPolicy(?::\\s*\\k<delegated>)?\\s*\\}\\s*:\\s*\\{\\}\\s*\\},`), `${name}: visible spawn anchor`);
+  const policy = onceRe(text, re(`inheritedToolPolicy:\\s*\\{\\s*version:\\s*1,\\s*(?<telegram>telegramPostingRestrictions:\\s*${vp}\\.options\\?\\.telegramPostingRestrictions,\\s*)?allow:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolAllowlist\\s*\\?\\?\\s*\\[\\]\\],\\s*deny:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolDenylist\\s*\\?\\?\\s*\\[\\]\\],\\s*\\.\\.\\.(?<delegated>${ID}(?:\\.${ID})*)\\s*\\?\\s*\\{\\s*delegatedToolPolicy(?::\\s*\\k<delegated>)?\\s*\\}\\s*:\\s*\\{\\}\\s*\\},`), `${name}: visible spawn anchor`);
   assert(visible.index < vcfg.index && vcfg.index < vtarget.index && vtarget.index < policy.index, `${name}: visible spawn anchors out of order`);
   noFunctionBetween(text, visible.index + visible[0].length, policy.index, `${name}: visible spawn`);
   // Compacted code reuses short names in inner scopes, so the spaced rebinding check
@@ -273,7 +276,7 @@ const visibleEditsCompact = (text, name) => {
     const n = bound.replace(/[$]/g, "\\$");
     assert.equal([...body.matchAll(re(`(?:\\bconst|\\blet|\\bvar)\\s+${n}\\s*=`))].length, 1, `${name}: ${bound} is rebound before the call site`);
   }
-  const names = { params: vp, cfg: vcfg.groups.cfg, requester: vtarget.groups.requester, target: vtarget.groups.target, delegatedName: policy.groups.delegated };
+  const names = { params: vp, cfg: vcfg.groups.cfg, requester: vtarget.groups.requester, target: vtarget.groups.target, delegatedName: policy.groups.delegated, telegram: policy.groups.telegram !== undefined };
   return [[policy.index, policy[0].length, `${visibleAfter(names)}\n`]];
 };
 

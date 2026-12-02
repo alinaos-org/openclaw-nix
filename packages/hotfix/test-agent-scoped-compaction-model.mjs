@@ -60,12 +60,15 @@ const exportAlias = (source, local) => {
 // From 2026.11.5: compaction model only
 // ============================================================================================
 async function currentSuite(root, upstreamVersion) {
-  // Exercise the worker retry with the resolver and defaults imports from this release.
+  // The worker retry imports the resolver on every release and defaults before 12.1.
   const VERSION = upstreamVersion;
   const compact = atLeast(VERSION, "2026.11.10");
+  const retryWithoutDefaults = atLeast(VERSION, "2026.12.1");
   const changeCount = compact ? 6 : 9;
   const fileCount = compact ? 6 : 7;
-  const workerAliases = compact
+  const workerAliases = retryWithoutDefaults
+    ? { target: "fixtureResolver" } // Deliberately different from the packaged alias.
+    : compact
     ? { target: "Sn", provider: "K", model: "ie", third: "ae" }
     : atLeast(VERSION, "2026.11.7")
     ? { target: "Qn", provider: "U", model: "W", third: "G" }
@@ -143,17 +146,15 @@ async function currentSuite(root, upstreamVersion) {
     F.retry,
     [
       `import { a as resolveEmbeddedCompactionTarget } from "./${F.target}";`,
-      'const DEFAULT_PROVIDER = "openai";',
-      'const DEFAULT_MODEL = "gpt-6-astra";',
+      ...(retryWithoutDefaults ? [] : ['const DEFAULT_PROVIDER = "openai";', 'const DEFAULT_MODEL = "gpt-6-astra";']),
       "async function compactPreparedRetry(c) {",
       "\t\t\t\tconst e = resolveEmbeddedCompactionTarget({",
       "\t\t\t\t\tconfig: c.config,",
       "\t\t\t\t\tprovider: c.provider,",
       "\t\t\t\t\tmodelId: c.model,",
       "\t\t\t\t\tauthProfileId: c.authProfileId,",
-      "\t\t\t\t\tmodelSelectionLocked: c.modelSelectionLocked,",
-      "\t\t\t\t\tdefaultProvider: DEFAULT_PROVIDER,",
-      "\t\t\t\t\tdefaultModel: DEFAULT_MODEL",
+      "\t\t\t\t\tmodelSelectionLocked: c.modelSelectionLocked" +
+        (retryWithoutDefaults ? "" : ", defaultProvider: DEFAULT_PROVIDER, defaultModel: DEFAULT_MODEL"),
       "\t\t\t\t});",
       "\treturn e;",
       "}",
@@ -183,12 +184,14 @@ async function currentSuite(root, upstreamVersion) {
     F.workerTarget,
     "function resolveEmbeddedCompactionTarget(e){let t=e.provider?.trim()||e.defaultProvider,r=e.modelId?.trim()||e.defaultModel,i=e.modelSelectionLocked?void 0:e.config?.agents?.defaults?.compaction?.model?.trim(),assembleTarget=(n,r)=>({provider:n,model:r});if(!i)return assembleTarget(t,r);let a=i.indexOf(`/`);return a>0?assembleTarget(i.slice(0,a),i.slice(a+1)):assembleTarget(t,i)}export{resolveEmbeddedCompactionTarget as o};\n",
   );
-  write(F.workerDefaults, "const t=`openai`,n=`gpt-6-astra`,o=()=>{};export{t as i,n,o};\n");
+  if (!retryWithoutDefaults) write(F.workerDefaults, "const t=`openai`,n=`gpt-6-astra`,o=()=>{};export{t as i,n,o};\n");
   {
     const { target, provider: p, model: m, third } = workerAliases;
+    const defaultsImport = retryWithoutDefaults ? "" : `import{i as ${p},n as ${m},o as ${third}}from"./${path.basename(F.workerDefaults)}";`;
+    const defaultsArgs = retryWithoutDefaults ? "" : `,defaultProvider:${p},defaultModel:${m}`;
     write(
       F.workerRetry,
-      `import{o as ${target},r as mn}from"./${path.basename(F.workerTarget)}";import{i as ${p},n as ${m},o as ${third}}from"./${path.basename(F.workerDefaults)}";async function compactPrepared(c){let e=${target}({config:c.config,provider:c.provider,modelId:c.model,authProfileId:c.authProfileId,modelSelectionLocked:c.modelSelectionLocked,defaultProvider:${p},defaultModel:${m}});return e}export{compactPrepared as t};\n`,
+      `import{o as ${target},r as mn}from"./${path.basename(F.workerTarget)}";${defaultsImport}async function compactPrepared(c){let e=${target}({config:c.config,provider:c.provider,modelId:c.model,authProfileId:c.authProfileId,modelSelectionLocked:c.modelSelectionLocked${defaultsArgs}});return e}export{compactPrepared as t};\n`,
     );
   }
   // The import above names an export (`r`) the fixture never defines; give it one so the
@@ -229,10 +232,11 @@ async function currentSuite(root, upstreamVersion) {
   expectPatchFailure("re-minified alias", (d) => {
     const file = path.join(d, F.workerRetry);
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(`o as ${workerAliases.target},`, `s as ${workerAliases.target},`));
-  }, new RegExp(`compaction-retry-worker-chunk: worker/worker-chunk-Fx8Rtry2\\.mjs no longer carries o as ${workerAliases.target},`));
+  }, retryWithoutDefaults ? /fixtureResolver must import export o from worker\/worker-chunk-Fx8Trgt2\.mjs/
+    : new RegExp(`compaction-retry-worker-chunk: worker/worker-chunk-Fx8Rtry2\\.mjs no longer carries o as ${workerAliases.target},`));
   // The call still reads the same two aliases, but they now bind the defaults chunk's exports
   // the other way round (provider <-> model): the patch must refuse rather than keep passing them.
-  expectPatchFailure("swapped defaults aliases", (d) => {
+  if (!retryWithoutDefaults) expectPatchFailure("swapped defaults aliases", (d) => {
     const file = path.join(d, F.workerRetry);
     const { provider: p, model: m } = workerAliases;
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(`i as ${p},n as ${m},`, `i as ${m},n as ${p},`));
@@ -279,14 +283,14 @@ async function currentSuite(root, upstreamVersion) {
   const importFixture = (relPath) => import(pathToFileURL(path.join(fixtureDist, relPath)).href);
   const readableTarget = await importFixture(F.target);
   const readableRetry = await importFixture(F.retry);
-  await runCompactionTargetScenarios("readable chunk", { resolveEmbeddedCompactionTarget: readableTarget.a, compactPreparedRetry: readableRetry.compactPreparedRetry });
+  await runCompactionTargetScenarios("readable chunk", { resolveEmbeddedCompactionTarget: readableTarget.a, compactPreparedRetry: readableRetry.compactPreparedRetry }, retryWithoutDefaults);
   if (!compact) {
     const sqliteWorker = await importFixture("worker/sqlite-store.worker.mjs");
     await runCompactionTargetScenarios("sqlite-store.worker.mjs (N-named)", sqliteWorker);
   }
   const workerTarget = await importFixture(F.workerTarget);
   const workerRetry = await importFixture(F.workerRetry);
-  await runCompactionTargetScenarios(`worker-chunk (e-named, ${workerAliases.target} retry)`, { resolveEmbeddedCompactionTarget: workerTarget.o, compactPreparedRetry: workerRetry.t });
+  await runCompactionTargetScenarios(`worker-chunk (e-named, ${workerAliases.target} retry)`, { resolveEmbeddedCompactionTarget: workerTarget.o, compactPreparedRetry: workerRetry.t }, retryWithoutDefaults);
 
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
   console.log(`Part 1 (bounded fixtures): all scenarios passed across ${touchedFiles.size} files (${receipt.changes.length} anchors)`);
@@ -359,9 +363,9 @@ async function currentSuite(root, upstreamVersion) {
 
     const workerChunk = /^worker-chunk-.*\.mjs$/;
     const targetFile = realFile("worker", workerChunk, /[\w$]+=([\w$]+)\.modelSelectionLocked\?void 0:\(\1\.agentId\?\1\.config\?\.agents\?\.entries\?\.\[\1\.agentId\]\?\.compaction\?\.model\?\.trim\(\):void 0\)\?\?/);
-    const retryCall = new RegExp(String.raw`\b${workerAliases.target}\(\{config:([\w$]+)\.config,agentId:\1\.agentId,`);
+    const retryCall = /\(\{config:([\w$]+)\.config,agentId:\1\.agentId,\/\*openclaw-nix-agent-scoped-compaction-model-v1\*\//;
     const retrySource = fs.readFileSync(realFile("worker", workerChunk, retryCall), "utf8");
-    await checkWorkerRetryImports(realDist, retrySource, targetFile);
+    await checkWorkerRetryImports(realDist, retrySource, targetFile, retryWithoutDefaults);
 
     const feishuSource = fs.readFileSync(path.join(realDist, "config-doctor/feishu.js"), "utf8");
     assert.ok(feishuSource.replace(/\s/g, "").includes(`model:string().optional()/*${MARKER}*/}).optional(),`), "real config-doctor/feishu.js: inlined schema missing the per-agent compaction model");
@@ -371,13 +375,12 @@ async function currentSuite(root, upstreamVersion) {
   console.log(`Agent-scoped compaction model override: Part 1 + Part 2 passed (${realReceipt.changes.length} anchors across ${new Set(realReceipt.changes.map((c) => c.file)).size} files in the real tree)`);
 }
 
-// The real worker-chunk retry cannot be imported standalone, so prove what its call passes: read
-// the resolver and defaultProvider/defaultModel aliases from the patched call, resolve them through the
-// chunk's import clause to the exporting chunk, load that chunk (running its lazy ESM init when
-// it has one) and require the same values the readable compact-*.mjs retry imports as
-// DEFAULT_PROVIDER/DEFAULT_MODEL.
-async function checkWorkerRetryImports(realDist, retrySource, targetFile) {
-  const call = retrySource.match(/([\w$]+)\(\{config:([\w$]+)\.config,agentId:\2\.agentId,\/\*[^*]*\*\/provider:\2\.provider,modelId:\2\.model,authProfileId:\2\.authProfileId,modelSelectionLocked:\2\.modelSelectionLocked,defaultProvider:([\w$]+),defaultModel:([\w$]+)\}\)/);
+// The real worker retry needs a running worker. Trace its callee to the patched resolver's
+// export. Before 12.1 also load the defaults chunk and compare the imported values with
+// the readable retry's DEFAULT_PROVIDER and DEFAULT_MODEL.
+async function checkWorkerRetryImports(realDist, retrySource, targetFile, retryWithoutDefaults) {
+  const defaults = retryWithoutDefaults ? "" : String.raw`,defaultProvider:([\w$]+),defaultModel:([\w$]+)`;
+  const call = retrySource.match(new RegExp(String.raw`([\w$]+)\(\{config:([\w$]+)\.config,agentId:\2\.agentId,/\*[^*]*\*/provider:\2\.provider,modelId:\2\.model,authProfileId:\2\.authProfileId,modelSelectionLocked:\2\.modelSelectionLocked${defaults}\}\)`));
   assert.ok(call, "real worker-chunk retry call not found in its patched shape");
   const bindings = new Map();
   for (const [, specs, from] of retrySource.matchAll(/import\{([^}]*)\}from"\.\/([^"]+)"/g)) {
@@ -390,6 +393,10 @@ async function checkWorkerRetryImports(realDist, retrySource, targetFile) {
   const target = bindings.get(targetAlias);
   assert.deepEqual(target, { exported: "o", from: path.basename(targetFile) }, `real worker-chunk retry: ${targetAlias} must import export o of the patched target`);
   assert.equal(exportAlias(fs.readFileSync(targetFile, "utf8"), "resolveEmbeddedCompactionTarget"), "o", "real worker-chunk target no longer exports resolveEmbeddedCompactionTarget as o");
+  if (retryWithoutDefaults) {
+    console.log(`ok - real worker-chunk retry calls the patched resolver (${targetAlias}) without passing defaults`);
+    return;
+  }
   const provider = bindings.get(providerAlias);
   const model = bindings.get(modelAlias);
   assert.ok(provider && model, `real worker-chunk retry: defaultProvider ${providerAlias} / defaultModel ${modelAlias} are not imports`);
@@ -435,7 +442,7 @@ function compactionConfig() {
     },
   };
 }
-async function runCompactionTargetScenarios(label, { resolveEmbeddedCompactionTarget, compactPreparedRetry }) {
+async function runCompactionTargetScenarios(label, { resolveEmbeddedCompactionTarget, compactPreparedRetry }, retryWithoutDefaults = false) {
   const config = compactionConfig();
   const resolve = (params) => resolveEmbeddedCompactionTarget({ config, defaultProvider: "openai", defaultModel: "gpt-6-astra", ...params });
 
@@ -459,11 +466,10 @@ async function runCompactionTargetScenarios(label, { resolveEmbeddedCompactionTa
     const retried = await compactPreparedRetry({ agentId: "onyx", config, provider: "abliteration", model: "abliterated-model", modelSelectionLocked: false });
     assert.equal(retried.provider, "abliteration", `${label}: fallback/retry escaped to the shared default instead of onyx's override`);
     assert.equal(retried.model, "abliterated-model-large-flash", `${label}: fallback/retry resolved the wrong model`);
-    // 5. With no override anywhere and no session model, the retry falls back to the
-    // DEFAULT_PROVIDER/DEFAULT_MODEL it passes (the worker chunk's re-minified aliases).
+    // Before 12.1 a retry with no configured model still passes both defaults.
     const bare = await compactPreparedRetry({ agentId: "main", config: { agents: { entries: { onyx: { compaction: { model: ONYX_MODEL } } } } }, modelSelectionLocked: false });
-    assert.equal(bare.provider, "openai", `${label}: fallback/retry did not pass DEFAULT_PROVIDER, got ${bare.provider}`);
-    assert.equal(bare.model, "gpt-6-astra", `${label}: fallback/retry did not pass DEFAULT_MODEL, got ${bare.model}`);
+    assert.equal(bare.provider, retryWithoutDefaults ? undefined : "openai", `${label}: unexpected retry provider default`);
+    assert.equal(bare.model, retryWithoutDefaults ? undefined : "gpt-6-astra", `${label}: unexpected retry model default`);
   }
   console.log(`ok - ${label}: compaction target scenarios (onyx override, default fallback, locked fence${compactPreparedRetry ? ", retry no-escape" : ""})`);
 }
