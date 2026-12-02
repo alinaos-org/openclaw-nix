@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.5.12-beta.1";
   expectedIntegrity = "";
   packageName = "@openclaw/anthropic-vertex-provider";
-  version = "2026.11.10";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/anthropic-vertex-provider/-/anthropic-vertex-provider-2026.11.10.tgz";
-  npmIntegrity = "sha512-HNKRdpdL2GtMbAYtoiLI4L1GhNizXsovusXy4ggRcO/RnZGyQYSqQ/DBoh+YIllxmeL+dOLz2g0pfuVdKTagLQ==";
-  npmShasum = "e75ae056b2fbd060ecec481b5ea11c55b37755d6";
-  nixHash = "sha256-KcLrZhgE+ty6YmzZxacsKFrSbY2zrYZ03IT5MSaWc48=";
+  version = "2026.12.1";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/anthropic-vertex-provider/-/anthropic-vertex-provider-2026.12.1.tgz";
+  npmIntegrity = "sha512-k/RfW0gtHwLyUrM2iATttfjUN9mIUHfFpZzzDOn1vo8UVW3Wd5CphYIsOjwLxUTiboPqOQFfvwef3JJMO1GFHg==";
+  npmShasum = "c761f5cb0d75b12332a505c13fb36d094c0d91a2";
+  nixHash = "sha256-d+MlXzCsUCRJen9SdP6uD7V8X86E+ogdYlB97ofV0sM=";
   dependencyMode = "bundled";
   manifestId = "anthropic-vertex";
-  openclawCompat = ">=2026.11.10";
-  peerOpenClaw = ">=2026.11.10";
+  openclawCompat = ">=2026.12.1";
+  peerOpenClaw = ">=2026.12.1";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -31,7 +31,7 @@
   dependencies = {
     "@anthropic-ai/vertex-sdk" = "0.22.0";
     google-auth-library = "11.3.2";
-    undici = "8.12.3";
+    undici = "8.12.4";
   };
   optionalDependencies = {};
   bundleDependencies = [
