@@ -69,7 +69,7 @@ in
         # Plugin-owned runs: carry the authenticated initiating plugin into the
         # run's prepared generation without widening generation-scoped hooks.
         ${node} ${./patch-plugin-runtime-owner-generation.mjs} "${root}" "${upstreamVersion}"
-        ${node} ${./test-plugin-runtime-owner-generation.mjs} "${root}"
+        ${node} ${./test-plugin-runtime-owner-generation.mjs} "${root}" ${./patch-plugin-runtime-owner-generation.mjs}
 
         # Configured plugins: never download a configured plugin that Nix does not
         # provide (doctor --fix, update, model selection); report it instead.

@@ -36,8 +36,11 @@
 //
 // A locked model selection (modelSelectionLocked) is unaffected: resolveEmbeddedCompactionTarget
 // already skips every override, default or per-agent, when locked. The direct-once gate in
-// compactPrepared and ChatGPT V2 server-compaction eligibility still read only the shared
-// default, exactly as before this patch.
+// compactPrepared and request-boundary compaction eligibility (ChatGPT V2 only through
+// 2026.11.10; from 2026.12.1 every model, as a warm text summary on the session model) still
+// read only the shared default. So from 2026.12.1, with no agents.defaults.compaction.model,
+// a per-agent compaction.model applies only when client compaction runs (fallback, precheck
+// or a prompt that cannot fit), not at the request boundary. nova sets the shared default.
 //
 // Targets are found by content, never by chunk filename: every release re-hashes the
 // chunk names (2026.10.8 renamed all eleven files this touches while their code stayed
