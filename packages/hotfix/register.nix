@@ -77,7 +77,7 @@
     '';
     test = ./test-stop-budget.mjs;
     upstream = null;
-    upstreamStatus = "drain bounded upstream from 2026.10.6 (openclaw/openclaw#171308) and removed in 2026.11.5 (stop aborts active work); the stop hard exit is still the native budget (armForceExitTimer(budget.timeoutMs)); not reported";
+    upstreamStatus = "drain bounded upstream from 2026.10.6 (openclaw/openclaw#171308) and removed in 2026.11.5 (stop aborts active work); 2026.12.1 still uses the native budget for the stop hard exit (armForceExitTimer(budget.timeoutMs)); not reported";
     removeWhen = "Upstream bounds a stop's hard exit below the native budget (or makes it configurable).";
   };
 
@@ -96,13 +96,14 @@
       Not covered, as before: dist/worker/worker-chunk-*.mjs and
       (through 2026.11.9) sqlite-store.worker.mjs carry a copy of collectRelativeFiles that the
       node bootstrap path does not use (its build chunk imports package-dist-inventory).
-      On 2026.11.10 the compact runtime-files filter selects the same 55 files as
-      2026.11.9. The inventory, managed handoff and update-recovery modules each
-      contain one symlink check.
+      On 2026.12.1 the compact filter selects 57 runtime files. The additions since
+      2026.11.10 are release-launcher-forward.mjs and release-launcher-forward.d.mts.
+      The inventory, managed handoff and update-recovery modules each contain one
+      symlink check.
     '';
     test = ./test-node-bootstrap-layout.mjs;
     upstream = null;
-    upstreamStatus = "not reported; still needed on 2026.11.10 (a symlink is rejected before the omission check in collectRelativeFiles)";
+    upstreamStatus = "not reported; still needed on 2026.12.1 (a symlink is rejected before the omission check in collectRelativeFiles)";
     removeWhen = "Upstream's packer accepts a non-npm install layout, or the Nix gateway installs package.json files at the package root.";
   };
 
@@ -189,7 +190,7 @@
       Known: on 2026.11.5 a listed agent's native-settings (supervision) turn, which
       has no runtime plan, also requests daybreak_blue; nothing on nova uses
       supervision bindings. 11.5 checks the program's entitlement before turn/start.
-      The bundled Codex plugin on 2026.11.10 keeps spaced function bodies and
+      The bundled Codex plugin on 2026.12.1 keeps spaced function bodies and
       identifies its access, harness and failover modules with plain path comments.
     '';
     test = ./test-codex-cyber-access-program.mjs;
@@ -221,13 +222,14 @@
       (readPublishedModelRuntimeSnapshot, projectPublishedModelRuntimeOwner,
       projectNormalizedModelRuntimeOwner). 11.5's new borrowed-generation fast path
       goes through preparedPluginGenerationSupportsSelections and so needs the owner.
-      On 2026.11.10 the compact anchors capture the local bindings within six labelled
+      On 2026.12.1 the compact anchors capture the local bindings within six labelled
       source modules in four chunks. The projected fallback occurs twice; each of
-      the other thirteen edits occurs once.
+      the other thirteen edits occurs once. The admission chunk must import
+      normalizeOptionalString or declare it as a top-level function.
     '';
     test = ./test-plugin-runtime-owner-generation.mjs;
     upstream = "https://github.com/openclaw/openclaw/pull/177903";
-    upstreamStatus = "open (2026-11-17); 2026.11.10 does not carry the owner";
+    upstreamStatus = "PR last checked open on 2026-11-17; 2026.12.1 still omits the authenticated owner at admission";
     removeWhen = "An OpenClaw release carries the authenticated runtime plugin owner into the run-prepared generation.";
   };
 
@@ -350,10 +352,15 @@
       in the retry chunk. On 2026.11.10 those imports are Sn and K/ie. The SQLite
       store worker no longer bundles the schema, resolver or retry. The patch checks
       for their absence there and applies the six remaining edits across six files.
+      From 2026.12.1 both retries pass agentId without provider or model defaults.
+      The worker call must import the resolver from the patched worker target chunk
+      (export o, local En on 2026.12.1). A missing selection still raises upstream's
+      no-model-configured error. The model and provider checks for request-boundary
+      compaction still read the shared defaults.
     '';
     test = ./test-agent-scoped-compaction-model.mjs;
     upstream = null;
-    upstreamStatus = "not reported; 2026.11.5 added a per-agent compaction object (maxSummaryChars) but no per-agent model";
+    upstreamStatus = "not reported; the 2026.12.1 per-agent compaction schema still accepts only maxSummaryChars";
     removeWhen = "Upstream resolves a per-agent compaction model (agents.entries.<id>.compaction.model or equivalent) in resolveEmbeddedCompactionTarget and carries agentId through the compactPrepared retry.";
   };
 
@@ -373,7 +380,7 @@
       It now also requires every @modelcontextprotocol/client copy to be 2.3.1 or
       later (the version qualified for 2026.11.5, whose MCP OAuth provider calls it),
       and fails if a package the tree's package.json depends on, sdk or client, has no
-      copy, so a layout change is caught. 2026.11.5 ships client 2.3.1 and sdk 1.32.1.
+      copy, so a layout change is caught. 2026.12.1 ships client 2.4.0 and sdk 1.32.2.
       Bundled copies carry no version; the ones OpenClaw's provider calls are checked
       by test-mcp-oauth-issuer-binding.mjs.
     '';
@@ -420,11 +427,14 @@
       the call site (compacted code reuses short names in inner scopes, so the spaced
       rebinding check would refuse valid output). The test also checks the hidden
       path's const-to-let edit, which only fails at run time. 11.10's new independent
-      sessions_create spawn goes through the same visible path.
+      sessions_create spawn goes through the same visible path. From 2026.12.1 the
+      visible policy also carries upstream's telegramPostingRestrictions (kept as upstream
+      reads it, from the spawn options) and its delegated policy is a member expression
+      (P.policy); the compact branch accepts both.
     '';
     test = ./test-spawn-target-owned-mcp.mjs;
     upstream = null;
-    upstreamStatus = "not reported: upstream keeps a child within its requester by design. 2026.10.10 adds an operator grant, agents.entries.<id>.subagents.delegateToolsTo, that waives the requester's own tools.deny for named native targets, but only for deny-only requesters on a Gateway-native surface (an inherited allowlist refuses the spawn), and it waives the whole local deny, not only the target's MCP servers. 2026.11.10: still inherits ctx.inheritedToolAllowlist/Denylist unchanged (subagent-spawn.ts:248-249, 416-417)";
+    upstreamStatus = "not reported: upstream keeps a child within its requester by design. 2026.10.10 adds an operator grant, agents.entries.<id>.subagents.delegateToolsTo, that waives the requester's own tools.deny for named native targets, but only for deny-only requesters on a Gateway-native surface (an inherited allowlist refuses the spawn), and it waives the whole local deny, not only the target's MCP servers. 2026.12.1: still inherits ctx.inheritedToolAllowlist/Denylist unchanged";
     removeWhen = "Upstream lets a cross-agent child keep the target agent's own scoped MCP servers (or the host moves to delegateToolsTo and its restrictions fit), or nova stops scoping MCP servers to single agents.";
   };
 }

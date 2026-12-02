@@ -119,35 +119,59 @@ if (atLeast(version, "2026.11.5")) {
   // --- compactPrepared fallback/retry: carry agentId into its own resolveEmbeddedCompactionTarget
   // call (params is `c` in the readable chunk and its worker-chunk duplicate, `_t` in
   // sqlite-store.worker.mjs). ---
-  replaceExact({
-    id: "compaction-retry-readable",
-    expect: { "compact-*.mjs": 1 },
-    before: /const ([\w$]+)\s*=\s*resolveEmbeddedCompactionTarget\(\{\s*config:\s*([\w$]+)\.config,\s*provider:\s*\2\.provider,\s*modelId:\s*\2\.model,\s*authProfileId:\s*\2\.authProfileId,\s*modelSelectionLocked:\s*\2\.modelSelectionLocked,\s*defaultProvider:\s*DEFAULT_PROVIDER,\s*defaultModel:\s*DEFAULT_MODEL\s*\}\);/g,
-    after: (match, _, p) => match.replace(`${p}.config,`, () => `${p}.config,agentId:${p}.agentId,/*${MARKER}*/`),
-  });
-  if (!compact) replaceExact({
-    id: "compaction-retry-sqlite-worker",
-    expect: { "worker/sqlite-store.worker.mjs": 1 },
-    before: `resolveEmbeddedCompactionTarget({config:_t.config,provider:_t.provider,modelId:_t.model,authProfileId:_t.authProfileId,modelSelectionLocked:_t.modelSelectionLocked,defaultProvider:DEFAULT_PROVIDER,defaultModel:DEFAULT_MODEL$1})`,
-    after: `resolveEmbeddedCompactionTarget({config:_t.config,agentId:_t.agentId,/*${MARKER}*/provider:_t.provider,modelId:_t.model,authProfileId:_t.authProfileId,modelSelectionLocked:_t.modelSelectionLocked,defaultProvider:DEFAULT_PROVIDER,defaultModel:DEFAULT_MODEL$1})`,
-  });
-  // The retry imports resolveEmbeddedCompactionTarget (export o) and the defaults
-  // (exports i/n) under release-specific aliases. Check the bindings in the calling
-  // chunk as well as the call. The test verifies their exporters and the default values.
-  const retry = compact
-    ? { target: "Sn", provider: "K", model: "ie" }
-    : atLeast(version, "2026.11.7")
-    ? { target: "Qn", provider: "U", model: "W" }
-    : atLeast(version, "2026.11.6")
-    ? { target: "pn", provider: "R", model: "z" }
-    : { target: "pn", provider: "z", model: "B" };
-  replaceExact({
-    id: "compaction-retry-worker-chunk",
-    expect: { "worker/worker-chunk-*.mjs": 1 },
-    alsoRequires: [`o as ${retry.target},`, `i as ${retry.provider},n as ${retry.model},`],
-    before: new RegExp(String.raw`\b${retry.target}\(\{config:([\w$]+)\.config,provider:\1\.provider,modelId:\1\.model,authProfileId:\1\.authProfileId,modelSelectionLocked:\1\.modelSelectionLocked,defaultProvider:${retry.provider},defaultModel:${retry.model}\}\)`, "g"),
-    after: (match, p) => match.replace(`${p}.config,`, () => `${p}.config,agentId:${p}.agentId,/*${MARKER}*/`),
-  });
+  if (atLeast(version, "2026.12.1")) {
+    // The retry now reports a missing model itself. Forward only the caller's agentId.
+    const withAgentId = (match, p) => match.replace(`${p}.config,`, () => `${p}.config,agentId:${p}.agentId,/*${MARKER}*/`);
+    replaceExact({
+      id: "compaction-retry-readable",
+      expect: { "compact-*.mjs": 1 },
+      before: /const [\w$]+=resolveEmbeddedCompactionTarget\(\{config:([\w$]+)\.config,provider:\1\.provider,modelId:\1\.model,authProfileId:\1\.authProfileId,modelSelectionLocked:\1\.modelSelectionLocked\}\);/g,
+      after: withAgentId,
+    });
+    replaceExact({
+      id: "compaction-retry-worker-chunk",
+      expect: { "worker/worker-chunk-*.mjs": 1 },
+      before: /let [\w$]+=([\w$]+)\(\{config:([\w$]+)\.config,provider:\2\.provider,modelId:\2\.model,authProfileId:\2\.authProfileId,modelSelectionLocked:\2\.modelSelectionLocked\}\)/g,
+      after: (match, target, p, offset, source) => {
+        const [{ rel }] = hits.get("compaction-target-worker-chunk");
+        const targetImport = [...source.matchAll(/(?:^|;)import\{([^}]+)\}from"\.\/([^"/]+)"/gm)]
+          .filter(([, , from]) => from === path.basename(rel))
+          .flatMap(([, specs]) => specs.split(","));
+        assert(targetImport.includes(`o as ${target}`), `worker retry: ${target} must import export o from ${rel}`);
+        return withAgentId(match, p);
+      },
+    });
+  } else {
+    replaceExact({
+      id: "compaction-retry-readable",
+      expect: { "compact-*.mjs": 1 },
+      before: /const ([\w$]+)\s*=\s*resolveEmbeddedCompactionTarget\(\{\s*config:\s*([\w$]+)\.config,\s*provider:\s*\2\.provider,\s*modelId:\s*\2\.model,\s*authProfileId:\s*\2\.authProfileId,\s*modelSelectionLocked:\s*\2\.modelSelectionLocked,\s*defaultProvider:\s*DEFAULT_PROVIDER,\s*defaultModel:\s*DEFAULT_MODEL\s*\}\);/g,
+      after: (match, _, p) => match.replace(`${p}.config,`, () => `${p}.config,agentId:${p}.agentId,/*${MARKER}*/`),
+    });
+    if (!compact) replaceExact({
+      id: "compaction-retry-sqlite-worker",
+      expect: { "worker/sqlite-store.worker.mjs": 1 },
+      before: `resolveEmbeddedCompactionTarget({config:_t.config,provider:_t.provider,modelId:_t.model,authProfileId:_t.authProfileId,modelSelectionLocked:_t.modelSelectionLocked,defaultProvider:DEFAULT_PROVIDER,defaultModel:DEFAULT_MODEL$1})`,
+      after: `resolveEmbeddedCompactionTarget({config:_t.config,agentId:_t.agentId,/*${MARKER}*/provider:_t.provider,modelId:_t.model,authProfileId:_t.authProfileId,modelSelectionLocked:_t.modelSelectionLocked,defaultProvider:DEFAULT_PROVIDER,defaultModel:DEFAULT_MODEL$1})`,
+    });
+    // The retry imports resolveEmbeddedCompactionTarget (export o) and the defaults
+    // (exports i/n) under release-specific aliases. Check the bindings in the calling
+    // chunk as well as the call. The test verifies their exporters and the default values.
+    const retry = compact
+      ? { target: "Sn", provider: "K", model: "ie" }
+      : atLeast(version, "2026.11.7")
+      ? { target: "Qn", provider: "U", model: "W" }
+      : atLeast(version, "2026.11.6")
+      ? { target: "pn", provider: "R", model: "z" }
+      : { target: "pn", provider: "z", model: "B" };
+    replaceExact({
+      id: "compaction-retry-worker-chunk",
+      expect: { "worker/worker-chunk-*.mjs": 1 },
+      alsoRequires: [`o as ${retry.target},`, `i as ${retry.provider},n as ${retry.model},`],
+      before: new RegExp(String.raw`\b${retry.target}\(\{config:([\w$]+)\.config,provider:\1\.provider,modelId:\1\.model,authProfileId:\1\.authProfileId,modelSelectionLocked:\1\.modelSelectionLocked,defaultProvider:${retry.provider},defaultModel:${retry.model}\}\)`, "g"),
+      after: (match, p) => match.replace(`${p}.config,`, () => `${p}.config,agentId:${p}.agentId,/*${MARKER}*/`),
+    });
+  }
 } else {
   // ===== Legacy anchor set: 2026.10.7 through 2026.11.4 (compaction and memory flush) =====
   // --- Schema: agents.entries.<id>.compaction.model / .compaction.memoryFlush.model ---

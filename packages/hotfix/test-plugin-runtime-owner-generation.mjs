@@ -2,7 +2,10 @@
 // reject a prepared generation that lacks its authenticated owner, then dispatch
 // only through the scoped generation once that owner is present.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -19,15 +22,42 @@ function fileForChange(id) {
 }
 
 const changedFiles = new Set(receipt.changes.flatMap((change) => change.files));
-const admissionFiles = receipt.changes.find((change) => change.id === "admission-owner")?.files ?? [];
-assert.equal(admissionFiles.length, 1);
-for (const file of admissionFiles) {
-  const source = fs.readFileSync(path.join(root, file), "utf8");
-  assert(source.includes(receipt.id), `${file}: admission marker missing`);
-  assert(
-    source.includes("runtimePluginOwnerIds: [runtimePluginOwnerId]"),
-    `${file}: authenticated owner is not passed to prepared runtime acquisition`,
-  );
+const admission = fileForChange("admission-owner");
+const admissionSource = fs.readFileSync(admission, "utf8");
+// A static export must resolve the same local name the injected call uses.
+const { parse } = createRequire(path.resolve(admission))("acorn");
+parse(admissionSource + "\nexport { normalizeOptionalString as openclawNixAdmissionNormalizer };", {
+  ecmaVersion: "latest", sourceType: "module",
+});
+assert(admissionSource.includes(receipt.id), `${admission}: admission marker missing`);
+assert(
+  admissionSource.includes("runtimePluginOwnerIds: [runtimePluginOwnerId]"),
+  `${admission}: authenticated owner is not passed to prepared runtime acquisition`,
+);
+
+// For a release qualification run, pass the patch script as a second argument
+// to exercise its build-time guard on a private copy of the admission chunk.
+const patchScript = process.argv[3];
+if (patchScript) {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "oc-owner-binding-"));
+  try {
+    const injected = /^\t\tconst runtimePluginOwnerId = normalizeOptionalString\([^\n]+?\); \/\* openclaw-nix-plugin-runtime-owner-generation-v1 \*\/\n/gm;
+    assert.equal([...admissionSource.matchAll(injected)].length, 1, "expected one injected admission call");
+    const unbound = admissionSource.replace(injected, "").replaceAll("normalizeOptionalString", "renamedNormalizer")
+      + "\nfunction decoy() { function normalizeOptionalString() {} }\n";
+    const file = path.join(fixture, "dist", path.basename(admission));
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, unbound);
+    fs.symlinkSync(path.resolve(root, "node_modules"), path.join(fixture, "node_modules"));
+    const result = spawnSync(process.execPath, [patchScript, fixture, receipt.upstreamVersion], { encoding: "utf8" });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /normalizeOptionalString is not bound at top level/);
+    assert.equal(fs.readFileSync(file, "utf8"), unbound);
+    assert(!fs.existsSync(path.join(fixture, ".plugin-runtime-owner-generation-hotfix.json")));
+    console.log("ok - unbound admission normalizer refused before writing the chunk or receipt");
+  } finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
 }
 
 const generationFile = [...changedFiles].find(
