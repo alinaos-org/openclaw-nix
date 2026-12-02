@@ -138,9 +138,18 @@ const [, vparams, vcfg, vreq, vtarget] = visibleArgs;
 const visible = (delegatedValue, options = owner) => plain(vm.runInNewContext(`(() => { const ${vparams} = { options: optionsIn }, ${vcfg} = cfgIn, ${vreq} = "main", ${vtarget} = "reverser", ${delegatedRoot} = delegatedIn; return ${visibleExpr}; })()`, {
   openclawNixTargetOwnedMcpToolPolicy: policy, optionsIn: options, cfgIn: cfg, delegatedIn: delegatedBinding(delegatedValue),
 }));
-// 2026.12.1: telegramPostingRestrictions passes through from the spawn options unchanged.
-if (visibleExpr.includes("telegramPostingRestrictions")) {
-  assert.deepEqual(visible(undefined, { ...owner, telegramPostingRestrictions: { mode: "x" } }).telegramPostingRestrictions, { mode: "x" });
+// From 2026.12.1 the visible policy must keep upstream's telegramPostingRestrictions
+// (decided by the release, not by the patched text) and pass a value through unchanged.
+const atLeastRelease = (v, min) => { const a = String(v).split(".").map(Number), b = min.split(".").map(Number); for (let i = 0; i < b.length; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
+if (atLeastRelease(receipt.upstreamVersion, "2026.12.1")) {
+  assert(new RegExp(`telegramPostingRestrictions: ${vparams.replace(/[$]/g, "\\$")}\\.options\\?\\.telegramPostingRestrictions,`).test(visibleExpr), "visible policy keeps telegramPostingRestrictions");
+  assert.deepEqual(visible(undefined, { ...owner, telegramPostingRestrictions: [{ mode: "x" }] }).telegramPostingRestrictions, [{ mode: "x" }]);
+  // 12.1's delegated policy is the prepared grant's .policy; a grant without one sends none.
+  assert.deepEqual(delegatedPath, ["policy"], "2026.12.1 delegated policy is <prepared>.policy");
+  const noPolicy = vm.runInNewContext(`(() => { const ${vparams} = { options: optionsIn }, ${vcfg} = cfgIn, ${vreq} = "main", ${vtarget} = "reverser", ${delegatedRoot} = { assertCurrent() {} }; return ${visibleExpr}; })()`, {
+    openclawNixTargetOwnedMcpToolPolicy: policy, optionsIn: owner, cfgIn: cfg,
+  });
+  assert.equal("delegatedToolPolicy" in noPolicy, false, "a prepared grant without a policy sends none");
 }
 assert.deepEqual(visible(undefined), { version: 1, allow: ["read", "exec", "rea__*"], deny: ["robinhood__*", "stitch__*", "shared__*", "browser"] });
 assert.deepEqual(visible({ deny: [] }).delegatedToolPolicy, { deny: [] });
