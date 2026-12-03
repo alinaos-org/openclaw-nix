@@ -132,18 +132,48 @@
     fixes = ''
       Cloud workers: skill bundles refuse hardlinked files, and Nix store optimisation
       hardlinks every identical store file, so every worker turn failed. Allow hard
-      links only under /nix/store (immutable, world-readable); symlinks stay refused.
+      links only under /nix/store (immutable, world-readable). The default still refuses symlinks.
       The patch captures the reader's local names from the signature and read call,
       and checks the corresponding symlink default, safe root, entries loop and real
       path exactly once in both the spaced and 2026.11.10 compact builds.
 
-      Not covered, as before: the copies of readSkillBundleTree in
-      dist/worker/worker-chunk-*.mjs and (through 2026.11.9) sqlite-store.worker.mjs.
+      The patch also finds inlined readers recursively, including the 2026.12.1
+      worker chunk. The test exercises the exported bundle and worker readers.
     '';
     test = ./test-skill-tree-store-hardlinks.mjs;
     upstream = null;
     upstreamStatus = "not reported";
     removeWhen = "Upstream accepts hard links from an immutable store.";
+  };
+
+  knowledgeBundledOntologyHardlinks = {
+    patch = ./patch-knowledge-bundled-ontology-hardlinks.mjs;
+    marker = "openclaw-nix-knowledge-bundled-ontology-hardlinks-v1";
+    since = "2026.12.1";
+    fixes = ''
+      Knowledge loses its default ontology and refuses typed writes when store
+      optimisation hardlinks knowledge-default.yaml. A dedicated bundled reader
+      accepts that hardlink. Symlinks and hardlinked vault files stay refused.
+    '';
+    test = ./test-knowledge-bundled-ontology-hardlinks.mjs;
+    upstream = "https://github.com/openclaw/openclaw/pull/211357";
+    upstreamStatus = "openclaw/openclaw#211280 fixed by #211357 on main at 0a26106, not in 2026.12.2";
+    removeWhen = "The pinned OpenClaw release contains 0a26106 or an equivalent bundled-only hardlink policy.";
+  };
+
+  skillCompanionStoreHardlinks = {
+    patch = ./patch-skill-companion-store-hardlinks.mjs;
+    marker = "openclaw-nix-skill-companion-store-hardlinks-v1";
+    since = "2026.12.1";
+    fixes = ''
+      skills_read refuses companion files such as references/learning.md when
+      store optimisation hardlinks them. The discovery worker accepts hardlinks
+      under a canonical Nix store skill root and still rejects symlinks.
+    '';
+    test = ./test-skill-companion-store-hardlinks.mjs;
+    upstream = null;
+    upstreamStatus = "not reported";
+    removeWhen = "The pinned OpenClaw release accepts hardlinked companions under immutable skill roots while rejecting symlinks and hardlinks under writable roots.";
   };
 
   skillDeliveryDescription = {
