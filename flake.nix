@@ -326,6 +326,13 @@
           python3 ${./tests/check-upgrade-skill.py} ${skill}
           touch $out
         '';
+      # An unreadable directory appearing in a watched skills root (a NixOS
+      # activation re-copying a skill catalog) must not stop the gateway; it stopped
+      # all four nova gateways on 2026.11.6 (tests/skills-watch/eacces.mjs).
+      skills-watch-eacces = pkgs.runCommand "openclaw-skills-watch-eacces" {} ''
+        ${p.gateway-hotfixed.passthru.node}/bin/node ${./tests/skills-watch/eacces.mjs} ${p.gateway-hotfixed}/lib/openclaw
+        touch $out
+      '';
       # The overlay engine's own tests.
       config-overlay = (mkConfigOverlay pkgs).test;
       # prepareConfig end to end against a scratch state, with a stub openclaw.

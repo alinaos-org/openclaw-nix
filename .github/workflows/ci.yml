@@ -147,8 +147,8 @@ jobs:
           scripts/stock-icon-picker.sh fallback "$v"
       - name: Gateway, hotfix layer, CLI and runtime plugins
         run: nix build -L --max-jobs 1 .#gateway-hotfixed .#openclaw .#desktop .#runtime-plugins
-      - name: Single release, state fence, customize layer and upgrade skill
-        run: nix build -L .#checks.x86_64-linux.single-release .#checks.x86_64-linux.state-fence .#checks.x86_64-linux.customize .#checks.x86_64-linux.upgrade-skill
+      - name: Single release, state fence, customize layer, upgrade skill and skills watch
+        run: nix build -L .#checks.x86_64-linux.single-release .#checks.x86_64-linux.state-fence .#checks.x86_64-linux.customize .#checks.x86_64-linux.upgrade-skill .#checks.x86_64-linux.skills-watch-eacces
       - name: Config overlay (engine, prepare-config, fold, Home Manager module)
         run: nix build -L .#checks.x86_64-linux.config-overlay .#checks.x86_64-linux.config-overlay-prepare .#checks.x86_64-linux.config-overlay-fold .#checks.x86_64-linux.config-overlay-home-manager
       # The source build, for consumers with `sharedBuild`, and its pnpm
