@@ -12,7 +12,7 @@
   stdenvNoCC,
   gateway,
   # Bump when the patch set changes for the same gateway.
-  revision ? "hotfix.14",
+  revision ? "hotfix.15",
 }: let
   # A correction release (2026.7.1-2) is its base release's code, so the patches'
   # release gates read the base.
@@ -23,6 +23,9 @@
   # This test invokes its sibling patcher; retain their directory in the store
   # for both the initial build and downstream plugin-graft rechecks.
   agentScopedCompactionTest = "${./.}/${baseNameOf ./test-agent-scoped-compaction-model.mjs}";
+  # Both skill readers exercise the same store and scratch hardlink fixtures.
+  skillTreeTest = "${./.}/${baseNameOf ./test-skill-tree-store-hardlinks.mjs}";
+  skillCompanionTest = "${./.}/${baseNameOf ./test-skill-companion-store-hardlinks.mjs}";
   copyLayer = import ../copy-layer.nix {inherit lib;};
 in
   assert lib.assertMsg (lib.versionAtLeast upstreamVersion "2026.10.1")
@@ -55,7 +58,11 @@ in
         ${node} ${./patch-cloud-worker-gateway-url.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-cloud-worker-gateway-url.mjs} "${root}"
         ${node} ${./patch-skill-tree-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
-        ${node} ${./test-skill-tree-store-hardlinks.mjs} "${root}"
+        ${node} ${skillTreeTest} "${root}"
+        ${node} ${./patch-knowledge-bundled-ontology-hardlinks.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${./test-knowledge-bundled-ontology-hardlinks.mjs} "${root}"
+        ${node} ${./patch-skill-companion-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${skillCompanionTest} "${root}"
         ${node} ${./patch-skill-delivery-description.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-skill-delivery-description.mjs} "${root}"
         ${node} ${./test-node-bootstrap-layout.mjs} "${root}"
@@ -107,6 +114,8 @@ in
             nodeBootstrapLayout = "openclaw-nix-node-bootstrap-layout-v1";
             cloudWorkerGatewayUrl = "openclaw-nix-cloud-worker-gateway-url-v1";
             skillTreeStoreHardlinks = "openclaw-nix-skill-tree-store-hardlinks-v1";
+            knowledgeBundledOntologyHardlinks = "openclaw-nix-knowledge-bundled-ontology-hardlinks-v1";
+            skillCompanionStoreHardlinks = "openclaw-nix-skill-companion-store-hardlinks-v1";
             skillDeliveryDescription = "openclaw-nix-skill-delivery-description-v1";
             codexCyberAccessProgram = "openclaw-nix-codex-cyber-access-program-v1";
             pluginRuntimeOwnerGeneration = "openclaw-nix-plugin-runtime-owner-generation-v1";
@@ -120,7 +129,9 @@ in
           hotfixTests = {
             nodeBootstrapLayout = ./test-node-bootstrap-layout.mjs;
             cloudWorkerGatewayUrl = ./test-cloud-worker-gateway-url.mjs;
-            skillTreeStoreHardlinks = ./test-skill-tree-store-hardlinks.mjs;
+            skillTreeStoreHardlinks = skillTreeTest;
+            knowledgeBundledOntologyHardlinks = ./test-knowledge-bundled-ontology-hardlinks.mjs;
+            skillCompanionStoreHardlinks = skillCompanionTest;
             skillDeliveryDescription = ./test-skill-delivery-description.mjs;
             codexCyberAccessProgram = ./test-codex-cyber-access-program.mjs;
             pluginRuntimeOwnerGeneration = ./test-plugin-runtime-owner-generation.mjs;

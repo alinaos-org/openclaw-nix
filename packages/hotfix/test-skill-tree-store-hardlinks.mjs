@@ -1,46 +1,54 @@
-// Behavioural check for patch-skill-tree-store-hardlinks.mjs on the installed tree: a
-// hardlinked skill inside the (store) package root is readable, one outside the store
-// is still refused.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { withStoreSkill } from "./skill-hardlink-fixtures.mjs";
 
 const [root] = process.argv.slice(2);
 const dist = path.join(root, "dist");
+const chunks = fs.readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.[cm]?js$/.test(entry.name))
+  .map((entry) => path.join(entry.parentPath, entry.name))
+  .filter((file) => fs.readFileSync(file, "utf8").includes("async function readSkillBundleTree("));
+assert(chunks.length, "no skill tree reader found");
+
+const outside = fs.mkdtempSync(path.join(os.tmpdir(), "skill-hardlink-"));
+try {
+  fs.writeFileSync(path.join(outside, "SKILL.md"), "hardlink probe\n");
+  fs.linkSync(path.join(outside, "SKILL.md"), path.join(outside, "second.md"));
+  await withStoreSkill(root, async (directory, relative) => {
+    for (const file of chunks) {
+      const text = fs.readFileSync(file, "utf8");
+      const name = path.relative(dist, file);
+      // The standalone recovery and older SQLite worker inline a private reader.
+      // Check their patched call below. The live bundle and worker export the reader.
+      if (/^(?:bundle-[^/]+|worker\/worker-chunk-[^/]+)\.mjs$/.test(name)) {
+        const exports = /export\s*\{([^}]*)\}\s*;?\s*$/.exec(text)?.[1] ?? "";
+        const alias = /\breadSkillBundleTree as ([\w$]+)/.exec(exports)?.[1];
+        assert(alias, `${name}: readSkillBundleTree export missing`);
+        const mod = await import(pathToFileURL(file).href);
+        if (name.startsWith("worker/")) {
+          const init = /,\s*([\w$]+)\s*=\s*[\w$]+\(\(\(\)\s*=>\s*\{[^}]*SkillTreeDirectoryError\s*=\s*class/.exec(text)?.[1];
+          const initExport = exports.split(",").map((pair) => pair.trim().split(" as ")).find(([local]) => local === init);
+          assert(initExport, `${name}: worker initializer missing`);
+          mod[initExport[1] ?? init]();
+        }
+        const read = mod[alias];
+        const files = await read(directory);
+        const companion = files.find((entry) => entry.path === relative);
+        assert(companion, `${name}: store companion missing from bundle`);
+        assert.deepEqual(Buffer.from(companion.content, companion.encoding), fs.readFileSync(path.join(directory, relative)));
+        await assert.rejects(read(outside), /error=hardlink: hardlinked path not allowed/);
+      }
+      assert.equal([...text.matchAll(/hardlinks:\s*isImmutableNixStoreRoot\([\w$]+\.rootReal\) \? "allow" : "reject"/g)].length, 1,
+        `${name}: skill tree reader does not check the store root`);
+    }
+  });
+} finally {
+  fs.rmSync(outside, { recursive: true, force: true });
+}
 const receipt = JSON.parse(fs.readFileSync(path.join(root, ".skill-tree-store-hardlinks-hotfix.json"), "utf8"));
 assert.equal(receipt.id, "openclaw-nix-skill-tree-store-hardlinks-v1");
-const chunk = receipt.patchedFiles.find((name) => name.startsWith("bundle-"));
-const text = fs.readFileSync(path.join(dist, chunk), "utf8");
-const alias = /\breadSkillBundleTree as ([\w$]+)/.exec(/export\s*\{([^}]*)\}/.exec(text)?.[1] ?? "")?.[1];
-assert(alias, "bundle chunk no longer exports readSkillBundleTree");
-assert.equal([...text.matchAll(/hardlinks:\s*isImmutableNixStoreRoot\([\w$]+\.rootReal\) \? "allow" : "reject"/g)].length, 1,
-  "skill tree reader does not check the store root");
-const readSkillBundleTree = (await import(pathToFileURL(path.join(dist, chunk)).href))[alias];
-
-function hardlinkedSkill(parent) {
-  const dir = fs.mkdtempSync(path.join(parent, "skill-hardlink-"));
-  fs.writeFileSync(path.join(dir, "SKILL.md"), "---\nname: probe\ndescription: hardlink probe\n---\nbody\n");
-  fs.linkSync(path.join(dir, "SKILL.md"), path.join(dir, ".second-link"));
-  return dir;
-}
-
-// Outside the store the hardlink is still refused.
-const outside = hardlinkedSkill(os.tmpdir());
-await assert.rejects(readSkillBundleTree(outside), /error=hardlink: hardlinked path not allowed/);
-fs.rmSync(outside, { recursive: true, force: true });
-
-// Inside the package root (a store path while it builds) it is allowed.
-if (fs.realpathSync(root).startsWith("/nix/store/")) {
-  const inside = hardlinkedSkill(root);
-  try {
-    const files = await readSkillBundleTree(inside);
-    assert.deepEqual(files.map((file) => file.path).sort(), [".second-link", "SKILL.md"]);
-  } finally {
-    fs.rmSync(inside, { recursive: true, force: true });
-  }
-} else {
-  console.log("Skill tree: package root is not in /nix/store here; store-side case skipped");
-}
+assert.deepEqual(receipt.patchedFiles.toSorted(), chunks.map((file) => path.relative(dist, file)).sort());
 console.log(`Skill tree: store hardlinks allowed, others refused (${receipt.patchedFiles.join(", ")})`);

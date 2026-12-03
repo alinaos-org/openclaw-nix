@@ -17,7 +17,7 @@ const dist = path.join(root, "dist");
 
 const MARKER = "/* openclaw-nix-skill-tree-store-hardlinks-v1 */";
 const header = /async function readSkillBundleTree\(([\w$]+),\s*[\w$]+,\s*([\w$]+)\)\s*\{/g;
-const readCall = /const ([\w$]+)\s*=\s*await ([\w$]+)\.read\(([\w$]+)\.relativePath,\s*\{\s*hardlinks:\s*(?:"reject"|\x60reject\x60),\s*symlinks(?::\s*([\w$]+))?,\s*maxBytes:\s*SKILL_LIBRARY_MAX_FILE_BYTES\s*\}\)/g;
+const readCall = /(?:const|let) ([\w$]+)\s*=\s*await ([\w$]+)\.read\(([\w$]+)\.relativePath,\s*\{\s*hardlinks:\s*(?:"reject"|\x60reject\x60),\s*symlinks(?::\s*([\w$]+))?,\s*maxBytes:\s*([\w$]+)\s*\}\)/g;
 const helper = [
   `function isImmutableNixStoreRoot(rootReal) { ${MARKER}`,
   "\treturn typeof rootReal === \"string\" && rootReal.startsWith(\"/nix/store/\");",
@@ -30,33 +30,55 @@ const once = (text, pattern, name) => {
   return hits[0];
 };
 
-const patchedFiles = [];
-for (const name of fs.readdirSync(dist).filter((entry) => entry.endsWith(".mjs")).sort()) {
-  const file = path.join(dist, name);
-  if (fs.lstatSync(file).isSymbolicLink()) continue;
+const edits = new Map();
+for (const source of fs.readdirSync(dist, { recursive: true, withFileTypes: true })) {
+  if (!source.isFile() || !/\.[cm]?js$/.test(source.name)) continue;
+  const file = path.join(source.parentPath, source.name);
+  const name = path.relative(dist, file);
   const text = fs.readFileSync(file, "utf8");
-  if (!text.includes("async function readSkillBundleTree(")) continue;
-  const [signature, directory, options] = once(text, header, name);
-  const [call, read, safeRoot, entry, symlinks = "symlinks"] = once(text, readCall, name);
   assert(!text.includes(MARKER), `${name} is already patched`);
-  const walked = once(text, new RegExp(`for\\s*\\(const ${escape(entry)} of ([\\w$]+)\\.entries\\)\\s*\\{`, "g"), name)[1];
+  if (!text.includes("async function readSkillBundleTree(") && !text.includes("Skill tree file could not be read:")) continue;
+  const match = once(text, header, name);
+  const [signature, directory, options] = match;
+  const nested = name.includes("/");
+  // Keep the legacy top-level anchors. Inlined workers reuse short names for
+  // unrelated functions, so scope their binding checks to the tree reader.
+  let body = text;
+  if (nested) {
+    const end = text.indexOf("Skill tree link target is not an included regular file:", match.index);
+    assert(end > match.index, `${name}: expected guarded file read in readSkillBundleTree`);
+    body = text.slice(match.index, end);
+  }
+  const [call, read, safeRoot, entry, symlinks = "symlinks", limit] = once(body, readCall, name);
+  const walked = once(body, new RegExp(`for\\s*\\((?:const|let) ${escape(entry)} of ([\\w$]+)\\.entries\\)\\s*\\{`, "g"), name)[1];
+  const walk = nested ? "[\\w$]+" : "walkDirectory";
+  const open = nested ? "[\\w$]+" : "root";
+  const pathModule = nested ? "[\\w$]+" : "path";
+  if (!nested) assert.equal(limit, "SKILL_LIBRARY_MAX_FILE_BYTES", `${name}: skill file byte limit changed`);
   for (const shape of [
-    `const ${escape(walked)}\\s*=\\s*await walkDirectory\\(${escape(directory)},`,
-    `const ${escape(symlinks)}\\s*=\\s*${escape(options)}\\?\\.symlinks\\s*\\?\\?\\s*(?:"reject"|\\x60reject\\x60);`,
-    `const ${escape(safeRoot)}\\s*=\\s*await root\\(${escape(directory)}\\)\\.catch\\(`,
-    `path\\.relative\\(${escape(safeRoot)}\\.rootReal,\\s*${escape(read)}\\.realPath\\)`,
-  ]) once(text, new RegExp(shape, "g"), name);
+    `(?:const |let |,\\s*)${escape(walked)}\\s*=\\s*await ${walk}\\(${escape(directory)},`,
+    `(?:const|let) ${escape(symlinks)}\\s*=\\s*${escape(options)}\\?\\.symlinks\\s*\\?\\?\\s*(?:"reject"|\\x60reject\\x60)[,;]`,
+    `(?:const|let) ${escape(safeRoot)}\\s*=\\s*await ${open}\\(${escape(directory)}\\)\\.catch\\(`,
+    `${pathModule}\\.relative\\(${escape(safeRoot)}\\.rootReal,\\s*${escape(read)}\\.realPath\\)`,
+  ]) once(body, new RegExp(shape, "g"), name);
+  assert(!text.includes("function isImmutableNixStoreRoot("), `${name}: helper name already taken`);
   const replacement = call.replace(/hardlinks:\s*["\x60]reject["\x60],/,
     () => `hardlinks: isImmutableNixStoreRoot(${safeRoot}.rootReal) ? "allow" : "reject", ${MARKER}`);
-  fs.writeFileSync(file, text.replace(signature, () => `${helper}\n${signature}`).replace(call, () => replacement));
-  patchedFiles.push(name);
+  const patched = body.replace(signature, () => `${helper}\n${signature}`).replace(call, () => replacement);
+  edits.set(name, nested ? text.slice(0, match.index) + patched + text.slice(match.index + body.length) : patched);
 }
-assert(patchedFiles.some((name) => /^bundle-.*\.mjs$/.test(name)), "skill bundle chunk not patched");
-// 9.8-9.9 bundle a second copy into package-update-activation-recovery.mjs; 10.1's
-// recovery runtime no longer carries one, so only the live chunk is patched.
+const patchedFiles = [...edits.keys()].sort();
+const topLevel = patchedFiles.filter((name) => !name.includes("/"));
+assert(topLevel.some((name) => /^bundle-.*\.mjs$/.test(name)), "skill bundle chunk not patched");
+// 9.8-9.9 also bundle a top-level copy into the update-recovery runtime.
 const recoveryCopy = !atLeast(version, "2026.10.1");
-if (recoveryCopy) assert(patchedFiles.includes("package-update-activation-recovery.mjs"), "update-recovery copy not patched");
-assert.equal(patchedFiles.length, recoveryCopy ? 2 : 1, `unexpected skill tree readers: ${patchedFiles.join(", ")}`);
+if (recoveryCopy) assert(topLevel.includes("package-update-activation-recovery.mjs"), "update-recovery copy not patched");
+assert.equal(topLevel.length, recoveryCopy ? 2 : 1, `unexpected top-level skill tree readers: ${topLevel.join(", ")}`);
+if (atLeast(version, "2026.12.1")) {
+  assert.equal(patchedFiles.filter((name) => /^worker\/worker-chunk-[^/]+\.mjs$/.test(name)).length, 1,
+    "expected one bundled worker copy of readSkillBundleTree");
+}
+for (const [name, patched] of edits) fs.writeFileSync(path.join(dist, name), patched);
 
 fs.writeFileSync(path.join(root, ".skill-tree-store-hardlinks-hotfix.json"), JSON.stringify({
   id: "openclaw-nix-skill-tree-store-hardlinks-v1", upstreamVersion: version, patchedFiles,
