@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.11";
   expectedIntegrity = "";
   packageName = "@openclaw/featherless-provider";
-  version = "2026.12.1";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/featherless-provider/-/featherless-provider-2026.12.1.tgz";
-  npmIntegrity = "sha512-8wkCannEkOU2HmRjm5n8oQ93A0Bp7Ak+D8spruK+Pu0TBORHfehbK1OGMOe0EXpHI9sssHIhSlYTG/F4gExrsg==";
-  npmShasum = "2fbf2f86508cafac667a0302cc6087d94884727d";
-  nixHash = "sha256-XlkMZEboVkJay1RfXxcg5mdYJPyrTKujoCfR3xFI8+c=";
+  version = "2026.12.2";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/featherless-provider/-/featherless-provider-2026.12.2.tgz";
+  npmIntegrity = "sha512-NVVIzt4bcCZlQ8xl0hjAw29ZVBennpdIlmSD2n8VQM8Htv0joSokT53XWD2ItR31n2UR0o/Tm+Nln9nRal2o9Q==";
+  npmShasum = "cde79a2242c66311bc84ed686073935c0421da41";
+  nixHash = "sha256-FSZZR8SBDUm5eBM30lm4rmlbTMC1ZwQBsrnyBqs9WiI=";
   dependencyMode = "none";
   manifestId = "featherless";
-  openclawCompat = ">=2026.12.1";
-  peerOpenClaw = ">=2026.12.1";
+  openclawCompat = ">=2026.12.2";
+  peerOpenClaw = ">=2026.12.2";
   runtimeExtensions = [
     "./dist/index.js"
   ];
