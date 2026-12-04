@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/chutes-provider";
-  version = "2026.12.1";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/chutes-provider/-/chutes-provider-2026.12.1.tgz";
-  npmIntegrity = "sha512-JBlXallAYuz0glPhVoUbcADWxOqDpxXVNrWgXYY4hvEjQ24jXymx9j5HtD0AjwQre+Rm6LI0cdgQU77IuAciJA==";
-  npmShasum = "06f72f90ecf39c931955b5428b33988b1b05e3ee";
-  nixHash = "sha256-7gkcd5AJViMI3DBPLsF41R+gkUovwTpw+cc9hFgGsF0=";
+  version = "2026.12.2";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/chutes-provider/-/chutes-provider-2026.12.2.tgz";
+  npmIntegrity = "sha512-Yws5AuAhiQ8KbgW+19RMPq7QvYmEOPO5l8H3nemJH3JP6WbI+YY9wbj62y9czxHfc6qLAZ03qfrDuF666hdubQ==";
+  npmShasum = "a07ef463484c899937af61df07803a163cf235aa";
+  nixHash = "sha256-60Quf6u+p37z0ZWOqGCOAph3+UMAqM9xBQYkHcQItFY=";
   dependencyMode = "none";
   manifestId = "chutes";
-  openclawCompat = ">=2026.12.1";
-  peerOpenClaw = ">=2026.12.1";
+  openclawCompat = ">=2026.12.2";
+  peerOpenClaw = ">=2026.12.2";
   runtimeExtensions = [
     "./dist/index.js"
   ];
