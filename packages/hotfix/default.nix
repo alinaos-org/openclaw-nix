@@ -59,7 +59,8 @@ in
         ${node} ${./test-cloud-worker-gateway-url.mjs} "${root}"
         ${node} ${./patch-skill-tree-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
         ${node} ${skillTreeTest} "${root}"
-        ${node} ${./patch-knowledge-bundled-ontology-hardlinks.mjs} "${root}" "${upstreamVersion}"
+        # Knowledge's bundled ontology loads when hardlinked (upstream's own fix
+        # from 2026.12.3; a check, no patch).
         ${node} ${./test-knowledge-bundled-ontology-hardlinks.mjs} "${root}"
         ${node} ${./patch-skill-companion-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
         ${node} ${skillCompanionTest} "${root}"
@@ -114,7 +115,6 @@ in
             nodeBootstrapLayout = "openclaw-nix-node-bootstrap-layout-v1";
             cloudWorkerGatewayUrl = "openclaw-nix-cloud-worker-gateway-url-v1";
             skillTreeStoreHardlinks = "openclaw-nix-skill-tree-store-hardlinks-v1";
-            knowledgeBundledOntologyHardlinks = "openclaw-nix-knowledge-bundled-ontology-hardlinks-v1";
             skillCompanionStoreHardlinks = "openclaw-nix-skill-companion-store-hardlinks-v1";
             skillDeliveryDescription = "openclaw-nix-skill-delivery-description-v1";
             codexCyberAccessProgram = "openclaw-nix-codex-cyber-access-program-v1";

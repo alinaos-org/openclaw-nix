@@ -146,19 +146,23 @@
     removeWhen = "Upstream accepts hard links from an immutable store.";
   };
 
+  # Not a patch since 2026.12.3: upstream's fix, checked on the final tree.
   knowledgeBundledOntologyHardlinks = {
-    patch = ./patch-knowledge-bundled-ontology-hardlinks.mjs;
-    marker = "openclaw-nix-knowledge-bundled-ontology-hardlinks-v1";
+    patch = null;
+    marker = null;
     since = "2026.12.1";
     fixes = ''
       Knowledge loses its default ontology and refuses typed writes when store
-      optimisation hardlinks knowledge-default.yaml. A dedicated bundled reader
-      accepts that hardlink. Symlinks and hardlinked vault files stay refused.
+      optimisation hardlinks knowledge-default.yaml. openclaw-nix patched a
+      dedicated bundled reader for 2026.12.1 and 2026.12.2; 2026.12.3 ships
+      upstream's fix (990496474, the backport of #211357), so this is a check that
+      a hardlinked bundled ontology loads while symlinks and hardlinked vault files
+      stay refused.
     '';
     test = ./test-knowledge-bundled-ontology-hardlinks.mjs;
     upstream = "https://github.com/openclaw/openclaw/pull/211357";
-    upstreamStatus = "openclaw/openclaw#211280 fixed by #211357 on main at 0a26106, not in 2026.12.2";
-    removeWhen = "The pinned OpenClaw release contains 0a26106 or an equivalent bundled-only hardlink policy.";
+    upstreamStatus = "fixed in 2026.12.3 (990496474)";
+    removeWhen = "Never needed as a patch again; drop the check if Knowledge stops shipping a bundled ontology file.";
   };
 
   skillCompanionStoreHardlinks = {

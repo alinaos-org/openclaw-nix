@@ -1,5 +1,5 @@
-// Behavioural check for patch-knowledge-bundled-ontology-hardlinks.mjs on the installed
-// tree. Knowledge's own SampleVault scans an empty vault with the plugin-files location
+// Behavioural check, on the installed tree, of upstream's bundled-ontology hardlink fix
+// (2026.12.3; openclaw-nix patched it for 2026.12.1 and 2026.12.2). Knowledge's own SampleVault scans an empty vault with the plugin-files location
 // pointed at a scratch package whose knowledge-default.yaml is (a) hardlinked: the
 // bundled ontology must load; (b) a symlink: still refused; and a hardlinked vault
 // ontology.yaml is still refused (vault reads keep rejecting hard links). The build's
