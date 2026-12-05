@@ -5,9 +5,15 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { withStoreSkill } from "./skill-hardlink-fixtures.mjs";
 
+// Every entry under dir, through real directories only. A plugin graft links
+// node_modules/openclaw back to the tree, and readdirSync's recursive mode follows
+// directory links, round that cycle until the heap runs out.
+const entriesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((entry) => entry.isDirectory() ? [entry, ...entriesUnder(path.join(dir, entry.name))] : [entry]);
+
 const [root] = process.argv.slice(2);
 const dist = path.join(root, "dist");
-const chunks = fs.readdirSync(dist, { recursive: true, withFileTypes: true })
+const chunks = entriesUnder(dist)
   .filter((entry) => entry.isFile() && /\.[cm]?js$/.test(entry.name))
   .map((entry) => path.join(entry.parentPath, entry.name))
   .filter((file) => fs.readFileSync(file, "utf8").includes("async function readSkillBundleTree("));

@@ -4,6 +4,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
+// Every entry under dir, through real directories only. A plugin graft links
+// node_modules/openclaw back to the tree, and readdirSync's recursive mode follows
+// directory links, round that cycle until the heap runs out.
+const entriesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((entry) => entry.isDirectory() ? [entry, ...entriesUnder(path.join(dir, entry.name))] : [entry]);
+
 const [root, version] = process.argv.slice(2);
 assert(root && /^\d{4}\.\d+\.\d+$/.test(version) && version.localeCompare("2026.12.1", "en", { numeric: true }) >= 0,
   "skill companion hotfix is qualified from 2026.12.1");
@@ -14,7 +20,7 @@ const identityError = "Skill resource directory changed after preparation";
 const expected = "skills/runtime/discovery.worker.js";
 const readCall = /await ([\w$]+)\.read\(([\w$]+)\.relativePath,\{maxBytes:\2\.maxBytes,symlinks:`reject`,hardlinks:`reject`\}\)/g;
 const candidates = [];
-for (const entry of fs.readdirSync(dist, { recursive: true, withFileTypes: true })) {
+for (const entry of entriesUnder(dist)) {
   if (!entry.isFile() || !/\.[cm]?js$/.test(entry.name)) continue;
   const file = path.join(entry.parentPath, entry.name);
   const text = fs.readFileSync(file, "utf8");

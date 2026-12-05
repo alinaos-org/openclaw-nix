@@ -9,6 +9,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
+// Every entry under dir, through real directories only. A plugin graft links
+// node_modules/openclaw back to the tree, and readdirSync's recursive mode follows
+// directory links, round that cycle until the heap runs out.
+const entriesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((entry) => entry.isDirectory() ? [entry, ...entriesUnder(path.join(dir, entry.name))] : [entry]);
+
 const [root, version] = process.argv.slice(2);
 // Qualified from this release on; anchors below fail if upstream moves the code.
 const atLeast = (version, minimum) => { const a = String(version).split(".").map(Number), b = minimum.split(".").map(Number); for (let i = 0; i < b.length; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
@@ -31,7 +37,7 @@ const once = (text, pattern, name) => {
 };
 
 const edits = new Map();
-for (const source of fs.readdirSync(dist, { recursive: true, withFileTypes: true })) {
+for (const source of entriesUnder(dist)) {
   if (!source.isFile() || !/\.[cm]?js$/.test(source.name)) continue;
   const file = path.join(source.parentPath, source.name);
   const name = path.relative(dist, file);
