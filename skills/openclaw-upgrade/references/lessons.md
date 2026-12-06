@@ -159,13 +159,22 @@ against live state.
 
 A start can bring a gateway up with its cron scheduler dead. On 2026.12.3 one gateway
 logged `failed to start: Error: database is locked` (subsystem `gateway/cron`) at
-startup, answered `/readyz` 200, and ran no jobs. `cron.status` is not proof the
-scheduler runs: it reads the job store, so it still reports `enabled: true` with a
-`nextWakeAtMs` when no timer is armed. The proof is the gateway's JSON log since the
-unit's main process started: a `cron: started` line (module `cron`) and no
-`gateway/cron` "failed to start" line. If cron failed to start, restart the gateway
-once; the next start logs `cron: staggering missed jobs` and `cron: started`. A host
-profile's post-activation check should fail a gateway without that line.
+startup, answered `/readyz` 200, and ran no jobs. Neither `/readyz` nor `cron.status` is
+proof the scheduler runs. Cron starts after readiness, as post-ready maintenance
+(seconds to about 40 s after `/readyz` on one host). `cron.status` reads the job store,
+so it still reports `enabled: true` with a `nextWakeAtMs` when no timer is armed. The
+proof is the gateway's JSON log since the unit's main process started: a `cron: started`
+line (module `cron`) and no `gateway/cron` "failed to start" line. A `cron: staggering
+missed jobs` line precedes it only when jobs came due while the gateway was down.
+Rolling logs are pruned after 24 hours, so for a gateway up longer than that a missing
+line proves nothing; use `cron.list` instead: an enabled job that ran since the start
+(`lastRunAtMs`) proves the scheduler, and one overdue by minutes (`nextRunAtMs` in the
+past, no `runningAtMs`) disproves it. A host profile's post-activation check should
+allow a grace window after readiness, then fail a gateway with a "failed to start" line,
+no `cron: started` line in a log that covers the start, or an overdue enabled job. If
+cron failed to start, restart the gateway once, under the [rules](../SKILL.md#rules)
+(the approval the host profile names, never by an agent inside that gateway) and after
+clearing the [restart hazards](#restart-hazards), running sessions first.
 
 ## What a version sweep misses
 
