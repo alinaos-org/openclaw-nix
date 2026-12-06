@@ -134,8 +134,10 @@ step ends with what must be true before the next.
 10. **Startup.** For each gateway: unit state and restart count, the running package and
     version, and its real log sink (an empty journal proves nothing when output goes to
     a file). Wait for readiness, not just an active unit. Check the host's config
-    preservation, hooks and skills, [stray plugin installs](references/lessons.md#stray-plugin-installs)
-    and [native UI](references/lessons.md#native-control-ui).
+    preservation, hooks and skills, [stray plugin installs](references/lessons.md#stray-plugin-installs),
+    [native UI](references/lessons.md#native-control-ui) and that each gateway's
+    [cron scheduler started](references/lessons.md#first-start-on-a-new-release)
+    (readiness and `cron.status` do not show it).
 11. **Versions.** Resolve every wrapper and running process to its package and version
     and compare with the follow-or-freeze decisions. A keep-old instance keeps its old
     process until restarted, and a fenced binary refuses to run without its own state
