@@ -171,17 +171,26 @@ unit's main process started: a `cron: started` line (module `cron`) and no
 `gateway/cron` "failed to start" line. A `cron: staggering missed jobs` line precedes it
 only when jobs came due while the gateway was down. Rolling logs are pruned after 24
 hours, so for a gateway up longer than that a missing line proves nothing; use
-`cron.list` instead: an enabled job that ran since the start (`lastRunAtMs`) proves the
-scheduler, and one overdue by minutes disproves it. Compare against the scheduler's due
-time, the later of `nextRunAtMs` and `state.admissionDeferred.retryAtMs` (an `idleOnly`
-job defers while its agent is busy), and count a job with `queuedAtMs` or `runningAtMs`
-as active, not overdue. A host profile's post-activation check should skip a gateway
-with cron disabled, allow a grace window after readiness, then fail a gateway with a
-"failed to start" line, no `cron: started` line in a log that covers the start, or an
-overdue enabled job. If cron failed to start, restart the gateway once, under the
-[rules](../SKILL.md#rules) (the approval the host profile names, never by an agent
-inside that gateway) and after clearing the [restart hazards](#restart-hazards), running
-sessions first.
+`cron.list` instead. An enabled job with a `lastRunAtMs` or `runningAtMs` since the start
+proves the scheduler; an older `runningAtMs` is a marker the start's run recovery clears
+(or, after a failed start, never cleared), not proof. An overdue job is weaker evidence
+than it looks, because `cron.list` cannot tell a queued job from a missed one. The
+scheduler counts a job with `queuedAtMs` as active, but every `cron.list` projection
+(and `cron.get`) strips `state.queuedAtMs`, and `cron.status` has no queue count. A due
+job waits queued with no `runningAtMs` behind full run slots (`maxConcurrentRuns`, 8 on
+2026.12.3), and also while its agent is preparing or its conversation is busy, with no
+other job running; its `nextRunAtMs` stays at the missed slot meanwhile. Compare against
+the scheduler's due time, the later of `nextRunAtMs` and
+`state.admissionDeferred.retryAtMs` (an `idleOnly` job defers while its agent is busy),
+and let an overdue job count against the scheduler only when nothing proves it (no
+`cron: started` line and no run since the start) and it is past that due time by a
+margin of minutes beyond the grace window. A host profile's post-activation check should
+skip a gateway with cron disabled, allow a grace window after readiness, then fail a
+gateway with a "failed to start" line, no `cron: started` line in a log that covers the
+start, or, with no such proof, an enabled job overdue past the margin. If cron failed to
+start, restart the gateway once, under the [rules](../SKILL.md#rules) (the approval the
+host profile names, never by an agent inside that gateway) and after clearing the
+[restart hazards](#restart-hazards), running sessions first.
 
 ## What a version sweep misses
 
