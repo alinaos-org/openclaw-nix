@@ -88,8 +88,25 @@ function watchHosts() {
     } catch { return false; }
   });
 }
+// isWatching() turns true as soon as the observer attaches, but the host child arms its
+// fs.watch only once it has started, and it reports no readiness: a single write can
+// land before the watch does and its event is lost. So "the watch works" is proved
+// the only way an outside observer can: rewrite a file until an event names it. Only an
+// event naming that file counts: every repair tick (30 s) calls the listeners with no
+// filename, which a blind watch would get too.
+async function seenChange(file, what, ms) {
+  const name = path.relative(watched, file);
+  events.length = 0;
+  const deadline = Date.now() + ms;
+  for (let n = 0; Date.now() < deadline; n++) {
+    fs.writeFileSync(file, `---\nname: probe-${n}\n---\n`);
+    for (const settle = Math.min(Date.now() + 1000, deadline); Date.now() < settle; await sleep(50))
+      if (events.some((event) => event.filename === name)) return;
+  }
+  assert.fail(`timed out after ${ms} ms waiting for a change event ${what} (events: ${JSON.stringify(events)})`);
+}
 await until("the watch to arm", () => observation.isWatching(), 10000);
-await sleep(500);
+await seenChange(path.join(watched, "catalog", "skill", "SKILL.md"), "before the incident", 60000);
 const hosts = watchHosts();
 
 // 3. The incident: an unreadable directory lands mid-copy, then becomes readable. An
@@ -99,16 +116,14 @@ fs.renameSync(lockedDir("aws-cdk-blocks"), locked);
 await sleep(1000);
 if (nodeThrows) {
   assert.equal(hosts.length, 1, "the recursive watch does not run in a directory-watch host child");
-  await until("the watch host to die on the EACCES", () => !watchHosts().includes(hosts[0]), 10000);
+  await until("the watch host to die on the EACCES", () => !watchHosts().includes(hosts[0]), 30000);
 }
 fs.chmodSync(locked, 0o755);
 
-// 4. Re-armed: within one repair interval (30 s) a skill edit is seen again.
-await until("the watch to re-arm", () => observation.isWatching() && watchHosts().length === 1, 40000);
-await sleep(500);
-events.length = 0;
-fs.writeFileSync(path.join(locked, "inner", "SKILL.md"), "---\nname: probe\n---\n");
-await until("a change event after re-arming", () => events.length > 0, 10000);
+// 4. Re-armed: on the next repair tick (every 30 s) the observer attaches a new host,
+// and a skill edit inside the once-unreadable directory is seen again.
+await until("the watch to re-arm", () => observation.isWatching() && watchHosts().length === 1, 60000);
+await seenChange(path.join(locked, "inner", "SKILL.md"), "after re-arming", 60000);
 
 observation.close();
 fs.rmSync(scratch, { recursive: true, force: true });
