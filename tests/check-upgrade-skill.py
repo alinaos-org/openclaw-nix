@@ -1,5 +1,5 @@
 """Check an assembled openclaw-upgrade skill: frontmatter, script syntax, links, anchors
-and pinned rules.
+and pinned or forbidden rules.
 
     check-upgrade-skill.py <skill dir>
 """
@@ -59,17 +59,28 @@ pinned = [
      "the cron-started check must be scoped to gateways with cron enabled"),
     ("references/lessons.md", r"`nextRunAtMs` and `state\.admissionDeferred\.retryAtMs`",
      "an overdue job must be judged against the scheduler's due time"),
-    ("references/lessons.md", r"`queuedAtMs` or `runningAtMs`",
-     "a queued or running job must count as active, not overdue"),
+    ("references/lessons.md", r"every `cron\.list` projection \(and `cron\.get`\) strips `state\.queuedAtMs`",
+     "a check must not rely on queuedAtMs, which cron.list never returns"),
+    ("references/lessons.md", r"`lastRunAtMs` or `runningAtMs` since the start proves the scheduler",
+     "a run or a running job since the start must count as proof"),
+    ("references/lessons.md", r"only when nothing proves it .{0,80}past that due time by a margin",
+     "an overdue job must fail a gateway only without proof and past a margin"),
     ("SKILL.md", r"on each gateway with cron enabled, that its \[cron scheduler started\]",
      "step 10's cron check must be scoped to gateways with cron enabled"),
-    ("references/host-profile.md", r"cron-started check\]\([^)]*\) with its grace window for gateways with cron enabled",
-     "the host profile's cron check must be scoped to gateways with cron enabled"),
+    ("references/host-profile.md",
+     r"cron-started check\]\([^)]*\) with its grace window and overdue margin for gateways with cron enabled",
+     "the host profile's cron check must be scoped to gateways with cron enabled and name its margin"),
 ]
-for file, pattern, rule in pinned:
-    text = re.sub(r"\s+", " ", (root / file).read_text(encoding="utf8"))
-    if not re.search(pattern, text):
-        problems.append(f"{file}: {rule}")
+# Rules a review found wrong, so a rewrite cannot bring them back.
+forbidden = [
+    ("references/lessons.md", r"count a job with `queuedAtMs`",
+     "cron.list strips queuedAtMs, so a check cannot count a queued job by it"),
+]
+for rules, wanted in ((pinned, True), (forbidden, False)):
+    for file, pattern, rule in rules:
+        text = re.sub(r"\s+", " ", (root / file).read_text(encoding="utf8"))
+        if bool(re.search(pattern, text)) != wanted:
+            problems.append(f"{file}: {rule}")
 
 for problem in problems:
     print(problem)
