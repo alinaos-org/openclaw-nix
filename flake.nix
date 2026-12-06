@@ -315,7 +315,7 @@
         then pkgs.runCommand "openclaw-copy-layers" {} "touch $out"
         else throw "copy layers: ${lib.concatStringsSep "; " problems}";
       # The skill assembled with a fixture host profile: frontmatter, script syntax,
-      # and every relative link and anchor in its documents.
+      # every relative link and anchor in its documents, and rules a review pinned.
       upgrade-skill = let
         skill = mkUpgradeSkill {
           inherit pkgs;

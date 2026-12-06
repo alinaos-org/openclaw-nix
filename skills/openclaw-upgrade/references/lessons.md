@@ -162,19 +162,26 @@ logged `failed to start: Error: database is locked` (subsystem `gateway/cron`) a
 startup, answered `/readyz` 200, and ran no jobs. Neither `/readyz` nor `cron.status` is
 proof the scheduler runs. Cron starts after readiness, as post-ready maintenance
 (seconds to about 40 s after `/readyz` on one host). `cron.status` reads the job store,
-so it still reports `enabled: true` with a `nextWakeAtMs` when no timer is armed. The
-proof is the gateway's JSON log since the unit's main process started: a `cron: started`
-line (module `cron`) and no `gateway/cron` "failed to start" line. A `cron: staggering
-missed jobs` line precedes it only when jobs came due while the gateway was down.
-Rolling logs are pruned after 24 hours, so for a gateway up longer than that a missing
-line proves nothing; use `cron.list` instead: an enabled job that ran since the start
-(`lastRunAtMs`) proves the scheduler, and one overdue by minutes (`nextRunAtMs` in the
-past, no `runningAtMs`) disproves it. A host profile's post-activation check should
-allow a grace window after readiness, then fail a gateway with a "failed to start" line,
-no `cron: started` line in a log that covers the start, or an overdue enabled job. If
-cron failed to start, restart the gateway once, under the [rules](../SKILL.md#rules)
-(the approval the host profile names, never by an agent inside that gateway) and after
-clearing the [restart hazards](#restart-hazards), running sessions first.
+so after a failed start it still reports `enabled: true` with a `nextWakeAtMs`. Its
+`enabled` is the gateway-wide `cron.enabled`, though, and it scopes every check below:
+a gateway with `enabled: false` still logs `cron: started` (with `enabled: false`) but
+arms no timer, so its enabled jobs stay overdue by design (`triggersEnabled` is a
+separate switch). On a gateway with cron enabled, the proof is its JSON log since the
+unit's main process started: a `cron: started` line (module `cron`) and no
+`gateway/cron` "failed to start" line. A `cron: staggering missed jobs` line precedes it
+only when jobs came due while the gateway was down. Rolling logs are pruned after 24
+hours, so for a gateway up longer than that a missing line proves nothing; use
+`cron.list` instead: an enabled job that ran since the start (`lastRunAtMs`) proves the
+scheduler, and one overdue by minutes disproves it. Compare against the scheduler's due
+time, the later of `nextRunAtMs` and `state.admissionDeferred.retryAtMs` (an `idleOnly`
+job defers while its agent is busy), and count a job with `queuedAtMs` or `runningAtMs`
+as active, not overdue. A host profile's post-activation check should skip a gateway
+with cron disabled, allow a grace window after readiness, then fail a gateway with a
+"failed to start" line, no `cron: started` line in a log that covers the start, or an
+overdue enabled job. If cron failed to start, restart the gateway once, under the
+[rules](../SKILL.md#rules) (the approval the host profile names, never by an agent
+inside that gateway) and after clearing the [restart hazards](#restart-hazards), running
+sessions first.
 
 ## What a version sweep misses
 

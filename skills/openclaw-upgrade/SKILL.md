@@ -135,8 +135,8 @@ step ends with what must be true before the next.
     version, and its real log sink (an empty journal proves nothing when output goes to
     a file). Wait for readiness, not just an active unit. Check the host's config
     preservation, hooks and skills, [stray plugin installs](references/lessons.md#stray-plugin-installs),
-    [native UI](references/lessons.md#native-control-ui) and that each gateway's
-    [cron scheduler started](references/lessons.md#first-start-on-a-new-release)
+    [native UI](references/lessons.md#native-control-ui) and, on each gateway with cron
+    enabled, that its [cron scheduler started](references/lessons.md#first-start-on-a-new-release)
     (readiness and `cron.status` do not show it).
 11. **Versions.** Resolve every wrapper and running process to its package and version
     and compare with the follow-or-freeze decisions. A keep-old instance keeps its old
