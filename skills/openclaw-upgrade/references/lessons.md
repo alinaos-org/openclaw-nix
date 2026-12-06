@@ -157,6 +157,16 @@ restore --force` of an old snapshot under the new release (it writes the marker 
 running doctor), a declarative twin or stray CLI on the new binary, and a manual doctor
 against live state.
 
+A start can bring a gateway up with its cron scheduler dead. On 2026.12.3 one gateway
+logged `failed to start: Error: database is locked` (subsystem `gateway/cron`) at
+startup, answered `/readyz` 200, and ran no jobs. `cron.status` is not proof the
+scheduler runs: it reads the job store, so it still reports `enabled: true` with a
+`nextWakeAtMs` when no timer is armed. The proof is the gateway's JSON log since the
+unit's main process started: a `cron: started` line (module `cron`) and no
+`gateway/cron` "failed to start" line. If cron failed to start, restart the gateway
+once; the next start logs `cron: staggering missed jobs` and `cron: started`. A host
+profile's post-activation check should fail a gateway without that line.
+
 ## What a version sweep misses
 
 Bumping every pinned version finds only what already exists at an older version. These
