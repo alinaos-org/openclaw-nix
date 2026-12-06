@@ -1,4 +1,5 @@
-"""Check an assembled openclaw-upgrade skill: frontmatter, script syntax, links and anchors.
+"""Check an assembled openclaw-upgrade skill: frontmatter, script syntax, links, anchors
+and pinned rules.
 
     check-upgrade-skill.py <skill dir>
 """
@@ -50,6 +51,25 @@ for doc in sorted(root.rglob("*.md")):
             problems.append(f"{doc.relative_to(root)}: broken link {target}")
         elif anchor and path.suffix == ".md" and anchor not in anchors(path):
             problems.append(f"{doc.relative_to(root)}: no heading for {target}")
+
+# Rules a review corrected, so a rewrite cannot drop them silently. Text is compared
+# with whitespace collapsed, so rewrapping a paragraph does not trip a check.
+pinned = [
+    ("references/lessons.md", r"`enabled` is the gateway-wide `cron\.enabled`",
+     "the cron-started check must be scoped to gateways with cron enabled"),
+    ("references/lessons.md", r"`nextRunAtMs` and `state\.admissionDeferred\.retryAtMs`",
+     "an overdue job must be judged against the scheduler's due time"),
+    ("references/lessons.md", r"`queuedAtMs` or `runningAtMs`",
+     "a queued or running job must count as active, not overdue"),
+    ("SKILL.md", r"on each gateway with cron enabled, that its \[cron scheduler started\]",
+     "step 10's cron check must be scoped to gateways with cron enabled"),
+    ("references/host-profile.md", r"cron-started check\]\([^)]*\) with its grace window for gateways with cron enabled",
+     "the host profile's cron check must be scoped to gateways with cron enabled"),
+]
+for file, pattern, rule in pinned:
+    text = re.sub(r"\s+", " ", (root / file).read_text(encoding="utf8"))
+    if not re.search(pattern, text):
+        problems.append(f"{file}: {rule}")
 
 for problem in problems:
     print(problem)

@@ -34,8 +34,9 @@ One file an agent can act on without the conversation that wrote it. Sections:
 - **Activation**: the command, what it restarts, how to watch it finish, and how to
   restart a keep-old instance.
 - **Verification**: the version check, the canaries, the native UI check and a
-  [cron-started check](lessons.md#first-start-on-a-new-release) with its grace window,
-  with exact commands; secrets go through the environment, never argv.
+  [cron-started check](lessons.md#first-start-on-a-new-release) with its grace window
+  for gateways with cron enabled, with exact commands; secrets go through the
+  environment, never argv.
 - **Hazards and history**: incidents, timings and standing decisions particular to the
   host, with dates.
 
