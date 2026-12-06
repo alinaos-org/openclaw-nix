@@ -137,7 +137,7 @@ step ends with what must be true before the next.
     preservation, hooks and skills, [stray plugin installs](references/lessons.md#stray-plugin-installs),
     [native UI](references/lessons.md#native-control-ui) and, on each gateway with cron
     enabled, that its [cron scheduler started](references/lessons.md#first-start-on-a-new-release)
-    (readiness and `cron.status` do not show it).
+    (readiness, `cron.status` and runs since the start do not show it).
 11. **Versions.** Resolve every wrapper and running process to its package and version
     and compare with the follow-or-freeze decisions. A keep-old instance keeps its old
     process until restarted, and a fenced binary refuses to run without its own state

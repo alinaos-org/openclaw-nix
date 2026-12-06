@@ -61,20 +61,36 @@ pinned = [
      "an overdue job must be judged against the scheduler's due time"),
     ("references/lessons.md", r"every `cron\.list` projection \(and `cron\.get`\) strips `state\.queuedAtMs`",
      "a check must not rely on queuedAtMs, which cron.list never returns"),
-    ("references/lessons.md", r"`lastRunAtMs` or `runningAtMs` since the start proves the scheduler",
-     "a run or a running job since the start must count as proof"),
-    ("references/lessons.md", r"only when nothing proves it .{0,80}past that due time by a margin",
-     "an overdue job must fail a gateway only without proof and past a margin"),
+    ("references/lessons.md", r"A run since the start is not proof\. A manual run",
+     "a run since the start must not count as proof: a manual run fakes it"),
+    ("references/lessons.md",
+     r"Neither `cron\.list` nor `cron\.runs` records whether a run was scheduled or manual",
+     "the lesson must say no read tells a manual run from a scheduled one"),
+    ("references/lessons.md",
+     r"only when the log cannot confirm `cron: started` and it is past that due time by a margin",
+     "an overdue job must fail a gateway only without log proof and past a margin"),
+    ("references/lessons.md",
+     r"when the log cannot confirm the start, an enabled time-scheduled job overdue past the"
+     r" margin, whatever runs it shows since the start",
+     "the host check must fail an overdue time-scheduled job whatever runs it shows"),
     ("SKILL.md", r"on each gateway with cron enabled, that its \[cron scheduler started\]",
      "step 10's cron check must be scoped to gateways with cron enabled"),
+    ("SKILL.md", r"runs since the start do not show it",
+     "step 10 must not let a run since the start stand for a started scheduler"),
     ("references/host-profile.md",
-     r"cron-started check\]\([^)]*\) with its grace window and overdue margin for gateways with cron enabled",
-     "the host profile's cron check must be scoped to gateways with cron enabled and name its margin"),
+     r"cron-started check\]\([^)]*\) with its grace window and overdue margin for gateways"
+     r" with cron enabled, taking proof from the log only",
+     "the host profile's cron check must be scoped to cron enabled, name its margin and"
+     " take proof from the log only"),
 ]
 # Rules a review found wrong, so a rewrite cannot bring them back.
 forbidden = [
     ("references/lessons.md", r"count a job with `queuedAtMs`",
      "cron.list strips queuedAtMs, so a check cannot count a queued job by it"),
+    ("references/lessons.md", r"since the start proves the scheduler",
+     "a manual run sets lastRunAtMs with no timer armed, so a run since the start proves nothing"),
+    ("references/lessons.md", r"no run since the start\)",
+     "a run since the start must not excuse an overdue job"),
 ]
 for rules, wanted in ((pinned, True), (forbidden, False)):
     for file, pattern, rule in rules:

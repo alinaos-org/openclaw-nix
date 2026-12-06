@@ -163,33 +163,42 @@ startup, answered `/readyz` 200, and ran no jobs. Neither `/readyz` nor `cron.st
 proof the scheduler runs. Cron starts after readiness, as post-ready maintenance
 (seconds to about 40 s after `/readyz` on one host). `cron.status` reads the job store,
 so after a failed start it still reports `enabled: true` with a `nextWakeAtMs`. Its
-`enabled` is the gateway-wide `cron.enabled`, though, and it scopes every check below:
-a gateway with `enabled: false` still logs `cron: started` (with `enabled: false`) but
+`enabled` is the gateway-wide `cron.enabled`, though, and it scopes every check below: a
+gateway with `enabled: false` still logs `cron: started` (with `enabled: false`) but
 arms no timer, so its enabled jobs stay overdue by design (`triggersEnabled` is a
 separate switch). On a gateway with cron enabled, the proof is its JSON log since the
 unit's main process started: a `cron: started` line (module `cron`) and no
 `gateway/cron` "failed to start" line. A `cron: staggering missed jobs` line precedes it
 only when jobs came due while the gateway was down. Rolling logs are pruned after 24
-hours, so for a gateway up longer than that a missing line proves nothing; use
-`cron.list` instead. An enabled job with a `lastRunAtMs` or `runningAtMs` since the start
-proves the scheduler; an older `runningAtMs` is a marker the start's run recovery clears
-(or, after a failed start, never cleared), not proof. An overdue job is weaker evidence
-than it looks, because `cron.list` cannot tell a queued job from a missed one. The
-scheduler counts a job with `queuedAtMs` as active, but every `cron.list` projection
-(and `cron.get`) strips `state.queuedAtMs`, and `cron.status` has no queue count. A due
-job waits queued with no `runningAtMs` behind full run slots (`maxConcurrentRuns`, 8 on
-2026.12.3), and also while its agent is preparing or its conversation is busy, with no
-other job running; its `nextRunAtMs` stays at the missed slot meanwhile. Compare against
-the scheduler's due time, the later of `nextRunAtMs` and
-`state.admissionDeferred.retryAtMs` (an `idleOnly` job defers while its agent is busy),
-and let an overdue job count against the scheduler only when nothing proves it (no
-`cron: started` line and no run since the start) and it is past that due time by a
-margin of minutes beyond the grace window. A host profile's post-activation check should
-skip a gateway with cron disabled, allow a grace window after readiness, then fail a
-gateway with a "failed to start" line, no `cron: started` line in a log that covers the
-start, or, with no such proof, an enabled job overdue past the margin. If cron failed to
-start, restart the gateway once, under the [rules](../SKILL.md#rules) (the approval the
-host profile names, never by an agent inside that gateway) and after clearing the
+hours, so for a gateway up longer than that a missing line proves nothing, and nothing
+else proves the scheduler started. A run since the start is not proof. A manual run
+(`cron.run`, the CLI or Control UI "Run now", an agent's cron tool) checks only that the
+cron service is not stopped, and a failed start leaves it not stopped, so the run
+executes and sets `lastRunAtMs` (and `runningAtMs` while it runs) with no timer armed.
+Event, on-exit and stream jobs run without the timer too. Neither `cron.list` nor
+`cron.runs` records whether a run was scheduled or manual. What `cron.list` can show is
+a missed slot: an enabled time-scheduled job (not `event`, `on-exit` or `stream`) past
+its due time. A manual run in the default `force` (or `if-enabled`) mode keeps the job's
+`nextRunAtMs`, so it does not hide that, but a `due` run can advance it, so judge every
+time-scheduled job, not one. An overdue job is weaker evidence than it looks, because
+`cron.list` cannot tell a queued job from a missed one. The scheduler counts a job with
+`queuedAtMs` as active, but every `cron.list` projection (and `cron.get`) strips
+`state.queuedAtMs`, and `cron.status` has no queue count. A due job waits queued with no
+`runningAtMs` behind full run slots (`maxConcurrentRuns`, 8 on 2026.12.3), and also
+while its agent is preparing or its conversation is busy, with no other job running; its
+`nextRunAtMs` stays at the missed slot meanwhile. Compare against the scheduler's due
+time, the later of `nextRunAtMs` and `state.admissionDeferred.retryAtMs` (an `idleOnly`
+job defers while its agent is busy), and let an overdue job count against the scheduler
+only when the log cannot confirm `cron: started` and it is past that due time by a
+margin of minutes beyond the grace window; after a confirmed start it counts as queued.
+A host profile's post-activation check should skip a gateway with cron disabled, allow a
+grace window after readiness, then fail a gateway with a "failed to start" line, no
+`cron: started` line in a log that covers the start, or, when the log cannot confirm the
+start, an enabled time-scheduled job overdue past the margin, whatever runs it shows
+since the start. That last fail can also be a long queue on a busy gateway, so look at
+its running sessions before a restart. If cron failed to start, restart the gateway
+once, under the [rules](../SKILL.md#rules) (the approval the host profile names, never
+by an agent inside that gateway) and after clearing the
 [restart hazards](#restart-hazards), running sessions first.
 
 ## What a version sweep misses
