@@ -88,12 +88,12 @@ function watchHosts() {
     } catch { return false; }
   });
 }
-// isWatching() turns true as soon as the observer attaches, but the host child arms its
-// fs.watch only once it has started, and it reports no readiness: a single write can
-// land before the watch does and its event is lost. So "the watch works" is proved
-// the only way an outside observer can: rewrite a file until an event names it. Only an
-// event naming that file counts: every repair tick (30 s) calls the listeners with no
-// filename, which a blind watch would get too.
+// isWatching() turns true as soon as the observer attaches, before the host child has
+// armed its fs.watch. The host does report arming: the listeners get one call with no
+// filename and event "change". But a watch that fell back to the wrong directory (see
+// step 4) reports arming the same way, and the listeners also get no-filename calls on
+// every repair tick and when a host is lost. So "the watch works" is proved end to end:
+// rewrite a file until an event names it. Only an event naming that file counts.
 async function seenChange(file, what, ms) {
   const name = path.relative(watched, file);
   events.length = 0;
@@ -110,7 +110,8 @@ await seenChange(path.join(watched, "catalog", "skill", "SKILL.md"), "before the
 const hosts = watchHosts();
 
 // 3. The incident: an unreadable directory lands mid-copy, then becomes readable. An
-// in-process watch (2026.11.x) dies here, in uncaughtException above.
+// in-process watch (2026.11.x) dies here, in uncaughtException above; the 1 s sleep
+// gives it the time to, so it fails with the incident's own stack.
 const locked = path.join(watched, "catalog", "aws-cdk-blocks");
 fs.renameSync(lockedDir("aws-cdk-blocks"), locked);
 await sleep(1000);
@@ -120,8 +121,18 @@ if (nodeThrows) {
 }
 fs.chmodSync(locked, 0o755);
 
-// 4. Re-armed: on the next repair tick (every 30 s) the observer attaches a new host,
-// and a skill edit inside the once-unreadable directory is seen again.
+// 4. Re-armed: on a repair tick (every 30 s, on the wall clock) the observer attaches a
+// new host, and a skill edit inside the once-unreadable directory is seen again.
+//
+// The worst case takes two ticks. If a tick lands between the old host's death and the
+// chmod above (the 1 s sleep makes that window about 1 s), the new host's initial
+// recursive scan still meets the 0300 directory and Node throws EACCES. The host answers
+// "path unavailable", and the observer falls back to a non-recursive watch of the
+// parent (scratch). isWatching() is true and there is one host, but nothing under
+// nix-skills is watched until the next tick re-attaches the real path, 30 s later. The
+// old 10 s wait for the event ran out there (the CI flake). So each wait below can take
+// up to a tick (30 s) plus a host start; the 60 s budgets leave a tick of margin for a
+// loaded builder. Do not tighten them below about two ticks.
 await until("the watch to re-arm", () => observation.isWatching() && watchHosts().length === 1, 60000);
 await seenChange(path.join(locked, "inner", "SKILL.md"), "after re-arming", 60000);
 
