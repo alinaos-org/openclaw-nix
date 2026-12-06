@@ -159,7 +159,9 @@ against live state.
 
 A start can bring a gateway up with its cron scheduler dead. On 2026.12.3 one gateway
 logged `failed to start: Error: database is locked` (subsystem `gateway/cron`) at
-startup, answered `/readyz` 200, and ran no jobs. Neither `/readyz` nor `cron.status` is
+startup, answered `/readyz` 200, and ran no jobs.
+
+Neither `/readyz` nor `cron.status` is
 proof the scheduler runs. Cron starts after readiness, as post-ready maintenance
 (seconds to about 40 s after `/readyz` on one host). `cron.status` reads the job store,
 so after a failed start it still reports `enabled: true` with a `nextWakeAtMs`. Its
@@ -171,16 +173,20 @@ unit's main process started: a `cron: started` line (module `cron`) and no
 `gateway/cron` "failed to start" line. A `cron: staggering missed jobs` line precedes it
 only when jobs came due while the gateway was down. Rolling logs are pruned after 24
 hours, so for a gateway up longer than that a missing line proves nothing, and nothing
-else proves the scheduler started. A run since the start is not proof. A manual run
+else proves the scheduler started.
+
+A run since the start is not proof. A manual run
 (`cron.run`, the CLI or Control UI "Run now", an agent's cron tool) checks only that the
 cron service is not stopped, and a failed start leaves it not stopped, so the run
 executes and sets `lastRunAtMs` (and `runningAtMs` while it runs) with no timer armed.
-Event, on-exit and stream jobs run without the timer too. Neither `cron.list` nor
-`cron.runs` records whether a run was scheduled or manual. What `cron.list` can show is
+Event, on-exit and stream jobs run without the timer too. `cron.list` does not
+record whether a run was scheduled or manual. What `cron.list` can show is
 a missed slot: an enabled time-scheduled job (not `event`, `on-exit` or `stream`) past
 its due time. A manual run in the default `force` (or `if-enabled`) mode keeps the job's
 `nextRunAtMs`, so it does not hide that, but a `due` run can advance it, so judge every
-time-scheduled job, not one. An overdue job is weaker evidence than it looks, because
+time-scheduled job, not one.
+
+An overdue job is weaker evidence than it looks, because
 `cron.list` cannot tell a queued job from a missed one. The scheduler counts a job with
 `queuedAtMs` as active, but every `cron.list` projection (and `cron.get`) strips
 `state.queuedAtMs`, and `cron.status` has no queue count. A due job waits queued with no
@@ -191,6 +197,7 @@ time, the later of `nextRunAtMs` and `state.admissionDeferred.retryAtMs` (an `id
 job defers while its agent is busy), and let an overdue job count against the scheduler
 only when the log cannot confirm `cron: started` and it is past that due time by a
 margin of minutes beyond the grace window; after a confirmed start it counts as queued.
+
 A host profile's post-activation check should skip a gateway with cron disabled, allow a
 grace window after readiness, then fail a gateway with a "failed to start" line, no
 `cron: started` line in a log that covers the start, or, when the log cannot confirm the
