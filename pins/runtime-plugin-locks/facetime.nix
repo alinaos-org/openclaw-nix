@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.4";
   expectedIntegrity = "";
   packageName = "@openclaw/facetime";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/facetime/-/facetime-2026.12.3.tgz";
-  npmIntegrity = "sha512-pljQw1HlnJ+syHqlAlUZFDApLbl9h+ZDwitJNURKdsi/LCQaKLxrDZSWCj3Cc8bxzShDaH8OG+UScgdrAxsqzQ==";
-  npmShasum = "2374e3dc1d7c3ab4d0b268739acce0236b425212";
-  nixHash = "sha256-m5P787mSVz9ImScJsOup3sZzBbC4XpUyd4clHDdi8qc=";
+  version = "2026.12.4";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/facetime/-/facetime-2026.12.4.tgz";
+  npmIntegrity = "sha512-8WQ0J+WZnjrKQyV6RtWebVPgAYeLzLrFGlqcmKtdY2YHVh+qRlszKm/cX8bsAVRz1S0VstGux8r+ioGUFFAQCQ==";
+  npmShasum = "5aaf5148a83a4a737244c70da9fd2c452eb46a3c";
+  nixHash = "sha256-U0gUH5kkMw1JOSUO5CXcuVcYHAi+olkeugV6H27UIiU=";
   dependencyMode = "bundled";
   manifestId = "facetime";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.4";
+  peerOpenClaw = ">=2026.12.4";
   runtimeExtensions = [
     "./dist/index.js"
   ];
