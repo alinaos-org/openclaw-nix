@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.6";
   expectedIntegrity = "";
   packageName = "@openclaw/typesafe";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/typesafe/-/typesafe-2026.12.3.tgz";
-  npmIntegrity = "sha512-ZYdKhN2dIJgdmrgxrZpBpTyt+iGQz4WFcGNPK1ECLnZGmkQLxRNqaFr9OdHsqgJlxbkLT8Fsa+9Unw4firHBmw==";
-  npmShasum = "178b0c0009d1ea2db033b5dad460ae19840ef371";
-  nixHash = "sha256-73hN+DShPLNnj95gjH2KYvsDp9PlrE6A94RmqQ1uZJw=";
+  version = "2026.12.4";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/typesafe/-/typesafe-2026.12.4.tgz";
+  npmIntegrity = "sha512-mOfqB9VbrLuHDcNLdGzucv6J9LDZPIeLa/5YeauFAtXg4KpzKb/ZJ4S+gu+Pc447lVFZiYM+9IdEatWHGBBqwg==";
+  npmShasum = "a6339d69b6e19a35be5987df1026ead69901d034";
+  nixHash = "sha256-U4VioRdnXtJ/89NqDzMW+3M0Or/Ced8ric0A6gjzeAQ=";
   dependencyMode = "bundled";
   manifestId = "typesafe";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.4";
+  peerOpenClaw = ">=2026.12.4";
   runtimeExtensions = [
     "./dist/index.js"
   ];

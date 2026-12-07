@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/volcengine-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/volcengine-provider/-/volcengine-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-cEB/KAsfpTGaFY0iOAONvD7UaBkODlW9Gcc7JKteeNCv+rJQoH0D8wBLzH91PrZXbh799Z/hTWOGuqAmrGVyAw==";
-  npmShasum = "2fb43cd227d917489ff9e4c470972b7fac91fda0";
-  nixHash = "sha256-Dl0fc5fHcfuB6GYPtkWuu5/aWF2XgLr4hZsUvEe3BTQ=";
+  version = "2026.12.4";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/volcengine-provider/-/volcengine-provider-2026.12.4.tgz";
+  npmIntegrity = "sha512-DKJI1uKWi+Yx3uUjWeidwiWL+WnZ0/6CZ+BKrWwJlixGWGfDFchuR/F7fZ0rcf7/hFGmiAx6P+dtc/0WCSQrpQ==";
+  npmShasum = "6122e76bb97a9618d669f433c3e63ba59d4b290f";
+  nixHash = "sha256-s/jmVR0BahC6pqpJXw4OR4jRsIyw7CEzaeJm+30uWkU=";
   dependencyMode = "none";
   manifestId = "volcengine";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.4";
+  peerOpenClaw = ">=2026.12.4";
   runtimeExtensions = [
     "./dist/index.js"
   ];
