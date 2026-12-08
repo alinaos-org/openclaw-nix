@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.4.25";
   expectedIntegrity = "";
   packageName = "@openclaw/acpx";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/acpx/-/acpx-2026.12.3.tgz";
-  npmIntegrity = "sha512-/mNRCFBlVsp1HmbTNrZUYrUOaNPWzulyOOl512YqDCglSMEdMasZILVOLNniEiVMudytbzBZSuPAc4o8wy4iPw==";
-  npmShasum = "2efd3f28974d217f2e4cf722fd3d14a847643a43";
-  nixHash = "sha256-kXfBzGbnwJrjdlJXI08sU0w/tKTT1lRZcAaFjJ4QFhU=";
+  version = "2026.12.5";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/acpx/-/acpx-2026.12.5.tgz";
+  npmIntegrity = "sha512-EGCwhGdgf4HHcGVWav/uqj8qpGt89bsi7H/Dv9/GgAreXkVWJf8WDEoJopIkdU3KEqyHPzSKRrPR2HBZtbk16g==";
+  npmShasum = "36dacbfe4e3bfec8f2c20b3e40a6319e94926ebd";
+  nixHash = "sha256-gwiuTLtJ4XQO5QGYv3kSyCZzWZhu/KGY+cCsXDuZSSA=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-fB+etUhNQFNZa3uIYjGVSEIMtWPCJxDWOqIZF2ppRTg=";
+  npmDepsHash = "sha256-dUS148ONesEWXtt+v1pYOwGBulmK6DNTnUqcVXtsJ2s=";
   npmPackageLockFile = "acpx.package-lock.json";
-  npmPackageLockSha256 = "258197441118e41f1b2ceb890a6655908eb711eb3b481b506d3e53de56a49445";
+  npmPackageLockSha256 = "c8707197c808be60276bf96f7ebaa9dff8cc323d6ca5136ffe7f6d233d361939";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.5-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.5/openclaw-2026.12.5-dependency-evidence.zip";
+    assetNixHash = "sha256-sRnfluaOWdcFpf2szwj6Gziq7LJIVTY154mPgR7grTA=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "7dea2a3e6a26f18ffb892546843155b42ca26fb5";
+    generatedAt = "2026-12-08T01:41:06.562Z";
   };
   manifestId = "acpx";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.5";
+  peerOpenClaw = ">=2026.12.5";
   runtimeExtensions = [
     "./dist/index.js"
   ];

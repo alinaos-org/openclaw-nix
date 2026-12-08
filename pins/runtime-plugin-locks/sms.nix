@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/sms";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/sms/-/sms-2026.12.3.tgz";
-  npmIntegrity = "sha512-8wOoUlHVDBdF3silXt3d9uCkD0N0hdrAzL3E5i4t81I0avks0xwfHvoEiCkxVrLuKF+J+xFBvJSE/H2LqsVrVw==";
-  npmShasum = "c2fa05c244541f49b7641722837a156fe445b741";
-  nixHash = "sha256-FNU6WtEHHSqtqHZqI7kmXgZzYH7g6XyN+kyJc9XOrFE=";
+  version = "2026.12.5";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/sms/-/sms-2026.12.5.tgz";
+  npmIntegrity = "sha512-gcgoEfyLQeJvBkqBdfgJv+NgkwF7eBOeiYwAztWlAE2r93NBSXhDjjyfRJBJW+w48+1CVPdd97YNqNhGsrnZsA==";
+  npmShasum = "5f5e3ae376a70e0157cfc8f26764f9ee78e37220";
+  nixHash = "sha256-jHbahjXnLyk3bUPBDtA9hFtoxdnn4aYjFLWuju+d6bI=";
   dependencyMode = "bundled";
   manifestId = "sms";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.5";
+  peerOpenClaw = ">=2026.12.5";
   runtimeExtensions = [
     "./dist/index.js"
   ];
