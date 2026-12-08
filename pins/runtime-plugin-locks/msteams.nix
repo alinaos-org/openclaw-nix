@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/msteams";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/msteams/-/msteams-2026.12.3.tgz";
-  npmIntegrity = "sha512-oITinKGDqvibacA3PvXaO9pVKo3ib301kaPPlXIG+a8zlEpmwTTbBRNALR2fA01qMwnfiJmgUUwdBlrdSe2TdQ==";
-  npmShasum = "d94e64eb11afc84bc5d429ce8880dacd9fe9c25c";
-  nixHash = "sha256-rYUqN4Bt61MWEj5jJdlGwns4IleVfp2yktzTZIU2D6Q=";
+  version = "2026.12.5";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/msteams/-/msteams-2026.12.5.tgz";
+  npmIntegrity = "sha512-Q+fiZlH164ldM1CpFwMgd4Y33xxKDjuchj13m6c6iE79uabEc/2CeBT42NAMbbN1hk9A9u6qg37JaTmGzG5aSg==";
+  npmShasum = "02b167b3a5b49e22c854d4576580f28b5bf19111";
+  nixHash = "sha256-07K+ehSD40z4gJwLdgzX4zeollytupCpPIo7YUOxRHE=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-E+hn2eCZyfK3+j5tJTAR+xuRQceNTDwf5gkXX6Qv7nQ=";
+  npmDepsHash = "sha256-yDUPHHqD+MUTzSszenisBMyEG3n6/vuohdfSlzztT4o=";
   npmPackageLockFile = "msteams.package-lock.json";
-  npmPackageLockSha256 = "5a30544a85a13e7250fa468ab87d5b11ad6237a60cb6622abd1603c6de90fd42";
+  npmPackageLockSha256 = "fae13f6c2f94dfc1bee327f690f86318a1e193a629db704334c06c9a7cf5640b";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.5-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.5/openclaw-2026.12.5-dependency-evidence.zip";
+    assetNixHash = "sha256-sRnfluaOWdcFpf2szwj6Gziq7LJIVTY154mPgR7grTA=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "7dea2a3e6a26f18ffb892546843155b42ca26fb5";
+    generatedAt = "2026-12-08T01:41:06.562Z";
   };
   manifestId = "msteams";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.5";
+  peerOpenClaw = ">=2026.12.5";
   runtimeExtensions = [
     "./dist/index.cjs"
   ];
