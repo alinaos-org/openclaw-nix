@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.6.2";
   expectedIntegrity = "";
   packageName = "@openclaw/llama-cpp-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/llama-cpp-provider/-/llama-cpp-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-BVVKwXZOxh3HxlrIGOcGMuWgXxPn+WqOajQMj9r1+O0wIG2ppS/KxATgh/9Z2dWUseA72ll8OywTXPTMw4hRPA==";
-  npmShasum = "c6e9c30fded3d22020a71692023507ed5d75d2b7";
-  nixHash = "sha256-qM0xVvsEWpdztBbeGOlIHnyG1m2C3JuzmW4oxnd1uhI=";
+  version = "2026.12.6";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/llama-cpp-provider/-/llama-cpp-provider-2026.12.6.tgz";
+  npmIntegrity = "sha512-FLPe4N+1FlnPI7nwdR1ak2TwOsQHlLOYvpqn5VQBcbvc/o+fMAXgR9/cx97TVGUbXlhO0kml5ztt5fAyKMlpDQ==";
+  npmShasum = "f36b9850c7528b13442b50c44d42c1fb0c0fe6a5";
+  nixHash = "sha256-l/L8iRn55RiXjNthczTjhCay8qvMeYZQn31nyjf6Sgw=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-DGfFhVaZDXXjyrouCv8eeiAdMbMvwrI8+t+v/Go41uU=";
+  npmDepsHash = "sha256-krXAKicJ3GR5rbPcdrVLRJXjHSUZrfitYYFsPBNQLgo=";
   npmPackageLockFile = "llamaCpp.package-lock.json";
-  npmPackageLockSha256 = "0f833b6c19da0795da94165b89d0e2b998283872b057f60a07cc7aff576daa76";
+  npmPackageLockSha256 = "501f67e23605bf6ce1fd784a1ce2cbd57374ce4fbcc845f1ce912cffff1a80a6";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.6-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.6/openclaw-2026.12.6-dependency-evidence.zip";
+    assetNixHash = "sha256-BLu9oblhcu7RlSJH/fyegx0AMudfEB210MgqBByiOyg=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "d2bdde99bd3e4ff2907e70c001901982f83492ce";
+    generatedAt = "2026-12-08T21:07:39.253Z";
   };
   manifestId = "llama-cpp";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.6";
+  peerOpenClaw = ">=2026.12.6";
   runtimeExtensions = [
     "./dist/index.js"
   ];

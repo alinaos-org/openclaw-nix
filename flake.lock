@@ -71,11 +71,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796286145,
-        "narHash": "sha256-niY2bhpXJdmSHbav6NI7De5IGgJOLpB0T+buxucRJeo=",
+        "lastModified": 1796802380,
+        "narHash": "sha256-KGTa1kgKl4PFWnBfhAUkMuW3wP+4Bzc80y2siDAObns=",
         "owner": "alinaos-org",
         "repo": "nix-openclaw-tools",
-        "rev": "5ff3106db25a1192e87c54ed3a5c3f5374e0876f",
+        "rev": "a8a40c2b291c2081568686fd9a42a91f37a96d5c",
         "type": "github"
       },
       "original": {
