@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.5.28";
   expectedIntegrity = "";
   packageName = "@openclaw/copilot";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/copilot/-/copilot-2026.12.3.tgz";
-  npmIntegrity = "sha512-/KOLTHPYHJzuGp1U5ZG3y2+KE1y7RLOAmk1coHXxW1G0uDYvRYg/cx+TErnKacf4t2TOrt2ntjqc2AcTTntdig==";
-  npmShasum = "4a012b2af4b6cd44b2dbd270787305a381da8077";
-  nixHash = "sha256-yac4UKWGavDy6lYLWfjiF4VId7wR34pwiOHYPwM+1yI=";
+  version = "2026.12.7";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/copilot/-/copilot-2026.12.7.tgz";
+  npmIntegrity = "sha512-gTGqBpCVnmX7ZfXrF3oDas29sZBDGOrYE5FqKAe7JPMqfP5n9D4rXEM6o0eSZEPr6BwVt1XiqNxXY4l719AU8Q==";
+  npmShasum = "d1c20f430bf8b596076dd4280a35515c2b24c2cb";
+  nixHash = "sha256-22vEf0byr+Qfuj2wfUTZ4QCblsZL3RERNnpfqI9zhmE=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-WvTQybI6x3wKArRuiVdM3Dn6bm3Xz5fh/tkK8kCDrwo=";
+  npmDepsHash = "sha256-3/9p/2G1In15rTOMXDETk8K87ovJzciC1lmFjSqP05U=";
   npmPackageLockFile = "copilot.package-lock.json";
-  npmPackageLockSha256 = "d5cf662ee5144d2efad6893e28aee396edd8aeeb63f934887dfd8bb85ad8edec";
+  npmPackageLockSha256 = "f552863c15059ae3b4c71229f2f5d6d5f515b278e3e1e554eb0a8aca9ddc7a03";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.7-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.7/openclaw-2026.12.7-dependency-evidence.zip";
+    assetNixHash = "sha256-REZeZiFgDNX0pMqx7I2mTAO5KT8o7Eu9hAs3oBLNklc=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "717efdcffbbea0a66b5c6113889e1d0562550e3c";
+    generatedAt = "2026-12-09T21:44:32.484Z";
   };
   manifestId = "copilot";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.7";
+  peerOpenClaw = ">=2026.12.7";
   runtimeExtensions = [
     "./dist/index.js"
   ];
