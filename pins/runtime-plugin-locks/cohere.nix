@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/cohere-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/cohere-provider/-/cohere-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-nlo0gNIMULhG6IU3Y54IgZKgL1mTMSWVEm026d80L20ODfWidYfiDxr4uyChuijNmLQ7NkbuVqL46w0cnu1xhA==";
-  npmShasum = "ad1cebce87c4b90f1641b87daed3c787e6c1e103";
-  nixHash = "sha256-Bp2mq3JLEcPpbXybI7bnJ3rWI5SYNK2JWEqOKuKNnYI=";
+  version = "2026.12.10";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/cohere-provider/-/cohere-provider-2026.12.10.tgz";
+  npmIntegrity = "sha512-zSfobY1Od+SeH4+aJ2c4H2JBKIB9/CCudR/Z38A4Xr2ckDK04k0/hbhfmUNr2y13C3ZC6s721nDDB2+WXduUow==";
+  npmShasum = "42514b0ff50f2e3b37f4d55275306d30c08b1347";
+  nixHash = "sha256-hZvTJF+iBoNGZyL8AOh1M3K8vPapMa/Cxr2MFSh6ZCc=";
   dependencyMode = "none";
   manifestId = "cohere";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.10";
+  peerOpenClaw = ">=2026.12.10";
   runtimeExtensions = [
     "./dist/index.js"
   ];
