@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.7";
   expectedIntegrity = "";
   packageName = "@openclaw/nextcloud-talk";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/nextcloud-talk/-/nextcloud-talk-2026.12.3.tgz";
-  npmIntegrity = "sha512-alB8O79svyKl3f1X6NtbUVJSoLGuh3MVTi46PqffzN6mAGM6OeQGFZpkSywmkXgHaQoGIQ7oAU/R5zcETSyzrg==";
-  npmShasum = "f0c1e2fe6152007e5422392193ad724497c2d630";
-  nixHash = "sha256-dH1NxkHPS3gEp/KatpLGKuwHsN3cy0rFhaYTmdZvbWE=";
+  version = "2026.12.11";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/nextcloud-talk/-/nextcloud-talk-2026.12.11.tgz";
+  npmIntegrity = "sha512-jJIUBVesysGKFWOl0s1Kpx3zmaZdWuzFB4MjHrWpi3PmIcmOESYN/ZUE0NVdCC36ooTqgkkWQMoM+6JoihaIuQ==";
+  npmShasum = "39b99aab0ce40396353328b7e0f24393a5c3c735";
+  nixHash = "sha256-35E3sZLucUXzcm3qm8bo8yqQiE4A63I2OAy3PkEjpJQ=";
   dependencyMode = "bundled";
   manifestId = "nextcloud-talk";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.11";
+  peerOpenClaw = ">=2026.12.11";
   runtimeExtensions = [
     "./dist/index.js"
   ];

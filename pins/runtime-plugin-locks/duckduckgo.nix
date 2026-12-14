@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/duckduckgo-plugin";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/duckduckgo-plugin/-/duckduckgo-plugin-2026.12.3.tgz";
-  npmIntegrity = "sha512-ffXOIeZW5ngwn528YmSzEBHrjvlwncI2Lj8kZVHypCJh91rah7/Zzh7pDM/V6mCySk098AJSjUrX7J2wTsvSYw==";
-  npmShasum = "ab769264dcadd366b408fa6f884953aecd30f30b";
-  nixHash = "sha256-sfP6RTuu5UNP08zfJmPn1aEYZ6jfcV39Bc3iKDpWTUw=";
+  version = "2026.12.11";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/duckduckgo-plugin/-/duckduckgo-plugin-2026.12.11.tgz";
+  npmIntegrity = "sha512-uto8S4Ivj46VokMSdh8IM+K4sznB8vHZ/lGh7PMJlPPZdFtqD4febBy3eNtOigG1oM3f0cIq/U1v5TEdGJu9lQ==";
+  npmShasum = "5e15ee5232241decd7bb0e83f5603020ca5a3a65";
+  nixHash = "sha256-i66FTpVMYhQE2etgZFA/dJl7NeK6y9xXib7VVUwngRg=";
   dependencyMode = "none";
   manifestId = "duckduckgo";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.11";
+  peerOpenClaw = ">=2026.12.11";
   runtimeExtensions = [
     "./dist/index.js"
   ];
