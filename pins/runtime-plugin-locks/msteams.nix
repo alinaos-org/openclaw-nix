@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/msteams";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/msteams/-/msteams-2026.12.3.tgz";
-  npmIntegrity = "sha512-oITinKGDqvibacA3PvXaO9pVKo3ib301kaPPlXIG+a8zlEpmwTTbBRNALR2fA01qMwnfiJmgUUwdBlrdSe2TdQ==";
-  npmShasum = "d94e64eb11afc84bc5d429ce8880dacd9fe9c25c";
-  nixHash = "sha256-rYUqN4Bt61MWEj5jJdlGwns4IleVfp2yktzTZIU2D6Q=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/msteams/-/msteams-2026.12.12.tgz";
+  npmIntegrity = "sha512-jTnTW7I45pDfX1dQHPj99IFRhAWLS64/FIkltYpfgAEjv0k8rM72N/+9uwek+ih//bZTtw4Tjx4/znCErDBrCw==";
+  npmShasum = "635f1b516dc4affc0fb6ec81a9fd0b13acc9a0bc";
+  nixHash = "sha256-pt45HerJ6GpA6En+oNX2zDQmpweLoMzGmxuTgezryNk=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-E+hn2eCZyfK3+j5tJTAR+xuRQceNTDwf5gkXX6Qv7nQ=";
+  npmDepsHash = "sha256-NlkGPOWpcn/OCAVuShefZQzQYAX9zn7kWcPzsX8Yz84=";
   npmPackageLockFile = "msteams.package-lock.json";
-  npmPackageLockSha256 = "5a30544a85a13e7250fa468ab87d5b11ad6237a60cb6622abd1603c6de90fd42";
+  npmPackageLockSha256 = "8ac330726ba685d1c9a246aceecde7a3f51d73dd0af44f11febc3b816d7e89fc";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.12-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.12/openclaw-2026.12.12-dependency-evidence.zip";
+    assetNixHash = "sha256-WtEJHrMQz6exreBLW4FiUYB2NVaAxsGhO4ciNr8Vyg4=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "7ee53dbe2ecd10dd503a769da5d1395b4fa25e36";
+    generatedAt = "2026-12-15T05:27:58.930Z";
   };
   manifestId = "msteams";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.cjs"
   ];
@@ -46,7 +46,7 @@
     "@microsoft/teams.api" = "2.1.1";
     "@microsoft/teams.apps" = "2.1.1";
     express = "5.3.0";
-    typebox = "1.4.3";
+    typebox = "1.4.5";
     zod = "4.6.7";
   };
   optionalDependencies = {};

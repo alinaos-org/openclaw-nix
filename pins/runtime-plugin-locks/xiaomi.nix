@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/xiaomi-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/xiaomi-provider/-/xiaomi-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-yBMSRnaGVmBgg1CKCvPQM/g+8xhuVbdA1LoERgSsXLCDTOKKM7Ww0RSHh5RHtLkGwMA27bR78hoDTDU6ndZgXg==";
-  npmShasum = "12c15f16f80d7ec79a682a97913ed4aad141d55f";
-  nixHash = "sha256-lZ+PIbaHUa7JCg5jzm288JXWqZ5gRs7L9ZHgrxGfig4=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/xiaomi-provider/-/xiaomi-provider-2026.12.12.tgz";
+  npmIntegrity = "sha512-KM4txb1QhW8NU2I4pjOT6LeMGiUd8UZtiWhHbFPOp14j9amts9sYcuQKv0nH/u0s9ipsZ475K3Z67fUTjy4KIA==";
+  npmShasum = "d5df990d2545b025dbc680811c98019ccf66eaf6";
+  nixHash = "sha256-UMcq+HXic8SN3fmOWn00lSUWvhYWDfcbCOjwmq24/BA=";
   dependencyMode = "none";
   manifestId = "xiaomi";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

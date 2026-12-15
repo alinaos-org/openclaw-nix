@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/deepinfra-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/deepinfra-provider/-/deepinfra-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-9g6GtBR0KpXSmcUKZgcipZhXDf/SofqpjIPjQH7BQCTPr5o8pbfHH4L41OV3MhsMznIXhJFlIV92VOeFzDLCIg==";
-  npmShasum = "3919fbc9112442f3fcef67c710236bd25d320d83";
-  nixHash = "sha256-JVGfzu2vR1zYs/Gv0SCvHYHAO8u+cP2VUeWKOrAAmqc=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/deepinfra-provider/-/deepinfra-provider-2026.12.12.tgz";
+  npmIntegrity = "sha512-UqRZxrNR9FVClEr3zmB1PFtU7bJn4057VHxfeNL9hk4l2FHc79FYVLjhMp1CyaQtBuZmLJ0nUmW/52hUYwdK5Q==";
+  npmShasum = "65946cf6b27b0534aaaaec9c6276b3537cbf6eb8";
+  nixHash = "sha256-wgnI3f5IfxZbadZNxbazP1ThHIU/pE0eocL5BhSkWkg=";
   dependencyMode = "none";
   manifestId = "deepinfra";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];
