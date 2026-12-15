@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/tlon";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/tlon/-/tlon-2026.12.3.tgz";
-  npmIntegrity = "sha512-0SI4TN6hr4PISMzv/BSf9g/cC2Jq0utDCXt0sV83RfKfBNajE5i0py0yswyUkM5GVJU8YzEkDy1J0Ooav7oivg==";
-  npmShasum = "28902b82bb75f250ddc4040da472b560faa1b99f";
-  nixHash = "sha256-QedViwRAr6kpiD2tfPy5bsGzYsdSbzX/sjSVSCBgC5w=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/tlon/-/tlon-2026.12.12.tgz";
+  npmIntegrity = "sha512-0oYHKvGY1Hci1BlBx3RxR6yoLnCaZUldDGYHo++JUKQuOGyDZzoK3xxOKxbyAI72g7OB6+jr+wqxuivPDKbB4Q==";
+  npmShasum = "f565440269f564fa4908c4d9f9fce6a2e19586b9";
+  nixHash = "sha256-wt58La0RD9MVzgzSU1ew+T+eG/AejvaiRFJFXYiOb/Q=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-FBxgHO0F+haMutb1QG6uYv8aXA60qtgcfBzfVNzficE=";
+  npmDepsHash = "sha256-wO80DlFjd/gbHJ0w4J3vJggnsHNCOopMS5hJKcJr28Y=";
   npmPackageLockFile = "tlon.package-lock.json";
-  npmPackageLockSha256 = "a15559cd20980a67c21291b5a79fc6fd8ad5802108267bedd5b652421f32a4fe";
+  npmPackageLockSha256 = "b394468f78f75873664714bf7cbd8f5bb30a84f748b1d70a38d70f0aa3488c69";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.3-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.3/openclaw-2026.12.3-dependency-evidence.zip";
-    assetNixHash = "sha256-jpHm5dytUGP0OpYlZH+AQMBRpmESy02nb5RkgBnlgvk=";
+    assetName = "openclaw-2026.12.12-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.12/openclaw-2026.12.12-dependency-evidence.zip";
+    assetNixHash = "sha256-WtEJHrMQz6exreBLW4FiUYB2NVaAxsGhO4ciNr8Vyg4=";
     source = "release";
-    sourceSha = "c690870c055d6fa0c7b421b5e95ed207b2f79704";
-    generatedAt = "2026-12-04T23:54:41.335Z";
+    sourceSha = "7ee53dbe2ecd10dd503a769da5d1395b4fa25e36";
+    generatedAt = "2026-12-15T05:27:58.930Z";
   };
   manifestId = "tlon";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -44,7 +44,7 @@
   dependencies = {
     "@aws-sdk/client-s3" = "3.1161.0";
     "@aws-sdk/s3-request-presigner" = "3.1161.0";
-    "@tloncorp/tlon-skill" = "0.9.1";
+    "@tloncorp/tlon-skill" = "0.9.2";
     "@urbit/aura" = "3.0.0";
     zod = "4.6.7";
   };

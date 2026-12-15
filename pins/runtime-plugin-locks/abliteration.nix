@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.10.6";
   expectedIntegrity = "";
   packageName = "@openclaw/abliteration-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/abliteration-provider/-/abliteration-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-hikRwwHxhOWudqJA/ay4YOrAAKY+k+8J+f9rh9Yr80iqNqXSGpepnAar/5It/EOOUMnFaQFPjsAQCWOXj49Ebw==";
-  npmShasum = "379e820a47cc3dca0eb260137e3133baa66da88d";
-  nixHash = "sha256-T+DbLEdE5TQOOvxvDcBj41LuTnRSNMODzXMJJTxFjaw=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/abliteration-provider/-/abliteration-provider-2026.12.12.tgz";
+  npmIntegrity = "sha512-+4DhgxJMBxgSINQ6Zaz5l47PJ4W2koKD+oq9zuQpURM1878wrlhku1ewUUOC2lIBVbK/AxGrxHmQ9E1E+0ueEg==";
+  npmShasum = "02bfaebed9421230fd715d4796815c690e046418";
+  nixHash = "sha256-itVgRx9baP8Tzdn+K+lybgU05nvJ7kAzJqDwyByi8T8=";
   dependencyMode = "none";
   manifestId = "abliteration";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

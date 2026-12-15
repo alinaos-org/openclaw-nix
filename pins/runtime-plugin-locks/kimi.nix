@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/kimi-provider";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/kimi-provider/-/kimi-provider-2026.12.3.tgz";
-  npmIntegrity = "sha512-SD4fViVweQ62VNP8MQy/IQuz9wHiax5s2N2s+zGXcF0fxF5rfeP6kX488ShJcqrfOuMPN0dPqIeco9IN57PsVA==";
-  npmShasum = "942f0b50d16c36183407e0cc59f63bb8acd524d3";
-  nixHash = "sha256-0woVhzdSO31Q+obiufHFsLhjNML2zhD/uPPtva6GRQM=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/kimi-provider/-/kimi-provider-2026.12.12.tgz";
+  npmIntegrity = "sha512-MlVsb71CA5kE1tkLdQOeasO3bVavJLCyPM48hfu0TTFykot+/aStlvXIm9QkKVA2L0jVVJqsf3Eh+weN0K9+Ng==";
+  npmShasum = "d7b93d7fc77e745101fa66c81e23a39b78e13578";
+  nixHash = "sha256-y6wBbUYBrV8xrQ1U4R86SJCR77Glfwn3sd52hZ2wOhk=";
   dependencyMode = "none";
   manifestId = "kimi";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];

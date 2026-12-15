@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.25";
   expectedIntegrity = "";
   packageName = "@openclaw/whatsapp";
-  version = "2026.12.3";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/whatsapp/-/whatsapp-2026.12.3.tgz";
-  npmIntegrity = "sha512-oI81Vvjq0VUptpamJ4NQVpm2ojGGgh+DRCn6B4wyByAzzHhQdM3UfFNoI+z83LMWX/uuoAz083WmVLD2nlx4LA==";
-  npmShasum = "7c1e4d15e13454b0fd4943866db723081a25bd36";
-  nixHash = "sha256-0ZFR9G1bTcN/5KieHy+X7GIN2Fk/PbBhIwX/oVLxqdI=";
+  version = "2026.12.12";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/whatsapp/-/whatsapp-2026.12.12.tgz";
+  npmIntegrity = "sha512-QXbDYRFhFjoFvQfqrkIpA7V6+PonVtArZS05OISXRPFsfCXxqWn/ZGvVEWEsdfQ1qH/CklAERQLSxTNLHnh/kw==";
+  npmShasum = "8567561bbbcadf48407674035b77e91c8933ad47";
+  nixHash = "sha256-94xuLyMXNAxpq4Q+kCptQVQ/K+gGD61IrKLnOcSsqs0=";
   dependencyMode = "bundled";
   manifestId = "whatsapp";
-  openclawCompat = ">=2026.12.3";
-  peerOpenClaw = ">=2026.12.3";
+  openclawCompat = ">=2026.12.12";
+  peerOpenClaw = ">=2026.12.12";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -36,11 +36,11 @@
     ];
   };
   dependencies = {
-    "@solidjs/web" = "2.0.0-rc.18";
+    "@solidjs/web" = "2.0.5";
     audio-decode = "3.12.0";
     baileys = "7.0.0-rc14";
-    solid-js = "2.0.0-rc.18";
-    typebox = "1.4.3";
+    solid-js = "2.0.5";
+    typebox = "1.4.5";
   };
   optionalDependencies = {};
   bundleDependencies = [
@@ -52,6 +52,7 @@
   ];
   bundledPackageRoots = [
     "node_modules/@solidjs/web"
+    "node_modules/@solidjs/web/node_modules/csstype"
     "node_modules/@solidjs/web/node_modules/seroval"
     "node_modules/@solidjs/web/node_modules/seroval-plugins"
     "node_modules/audio-decode"
@@ -146,7 +147,6 @@
     "node_modules/baileys/node_modules/ws"
     "node_modules/solid-js"
     "node_modules/solid-js/node_modules/@solidjs/signals"
-    "node_modules/solid-js/node_modules/csstype"
     "node_modules/solid-js/node_modules/seroval"
     "node_modules/solid-js/node_modules/seroval-plugins"
     "node_modules/typebox"
