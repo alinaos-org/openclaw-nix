@@ -427,4 +427,45 @@
     upstreamStatus = "not reported: upstream keeps a child within its requester by design. 2026.10.10 adds an operator grant, agents.entries.<id>.subagents.delegateToolsTo, that waives the requester's own tools.deny for named native targets, but only for deny-only requesters on a Gateway-native surface (an inherited allowlist refuses the spawn), and it waives the whole local deny, not only the target's MCP servers. 2026.12.1: still inherits ctx.inheritedToolAllowlist/Denylist unchanged";
     removeWhen = "Upstream lets a cross-agent child keep the target agent's own scoped MCP servers (or the host moves to delegateToolsTo and its restrictions fit), or nova stops scoping MCP servers to single agents.";
   };
+
+  crabboxNoManagedFallback = {
+    patch = ./patch-crabbox-no-managed-fallback.mjs;
+    marker = "openclaw-nix-crabbox-no-managed-fallback-v1";
+    since = "2026.12.3";
+    fixes = ''
+      Crabbox: when the configured binary's `--version` probe is below the plugin's
+      CRABBOX_MIN_VERSION (0.83.2 on 2026.12.3, 0.85.1 on 2026.12.12) or fails,
+      ensureManagedCrabboxBinary runs something else: PATH discovery (fallbackBinary),
+      a managed Crabbox cached under <state>/tools/crabbox/<version>/, or upstream's
+      release downloaded from GitHub into that directory. Every runtime caller goes
+      through it (the cloud-worker provider's binary resolver, the sandbox backend,
+      `openclaw crabbox model-run`, the CLI runtime's lazy delegate). nova's prod on
+      2026.12.3 logged 'Crabbox configured binary "/run/current-system/sw/bin/crabbox-aws-guarded"
+      was not used (probe status "outdated": version 0.67.0 ...); using managed binary
+      ".../tools/crabbox/0.83.2/linux-amd64/crabbox"', which bypasses alinaos's guarded
+      wrapper (account, AMI, subnet, security group, CIDR and SSH-port checks, no static
+      credentials, single-instance and lease guards) and alina-team's crabbox patches.
+
+      The patch throws right after the preferred probe, with upstream's own wording
+      plus the reason ('Crabbox configured binary "<path>" was not used (probe status
+      ...); this Nix-deployed gateway runs only the Crabbox it is configured with ...'),
+      before any fallback probe, cache lookup or download. No escape hatch. doctor's
+      crabbox/cloud-worker-profiles check is the other unattended install path (its
+      repair installs the managed binary, and the config overlay runs `doctor --fix` on
+      the first start of each release): detection no longer probes (executes) a cached
+      managed binary and so no longer passes a profile because of one, its finding and
+      fix hint say the gateway refuses the binary, and the repair returns skipped with
+      that reason. Left as is: findManagedCrabboxBinary and installManagedBinary stay
+      defined (only the dead tail of ensureManagedCrabboxBinary reaches them), and an
+      operator can still point a profile's settings.binary at any executable, including
+      an old managed download in the state directory. One implementation chunk
+      (dist/crabbox-managed-binary-*.mjs, no worker copy on 2026.12.3 or 2026.12.12);
+      cli-runtime-api-*.mjs and a second crabbox-managed-binary-*.mjs only re-export or
+      lazily delegate to it, which the patch checks.
+    '';
+    test = ./test-crabbox-no-managed-fallback.mjs;
+    upstream = null;
+    upstreamStatus = "not reported: upstream intends the managed fallback; 2026.12.12 still falls back to the deployment, the cache and a download";
+    removeWhen = "Upstream can turn the managed Crabbox fallback and download off (a config switch or Nix mode that operators control), or these gateways stop running the crabbox plugin.";
+  };
 }

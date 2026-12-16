@@ -95,6 +95,13 @@ in
         # losing them to the requester's inherited deny and allowlist.
         ${node} ${./patch-spawn-target-owned-mcp.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-spawn-target-owned-mcp.mjs} "${root}"
+
+        # Crabbox: run only the configured Crabbox. A configured binary below the
+        # plugin's floor (or one whose version probe fails) is refused, never replaced
+        # by PATH discovery, a cached managed Crabbox or a download from GitHub; doctor
+        # neither runs the cached one nor installs one.
+        ${node} ${./patch-crabbox-no-managed-fallback.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${./test-crabbox-no-managed-fallback.mjs} "${root}"
       '';
       passthru =
         (gateway.passthru or {})
@@ -111,6 +118,7 @@ in
             missingPluginAutoInstall = "openclaw-nix-missing-plugin-auto-install-v1";
             mcpOAuthIssuerBinding = "openclaw-nix-mcp-oauth-issuer-binding-v1";
             spawnTargetOwnedMcp = "openclaw-nix-spawn-target-owned-mcp-v1";
+            crabboxNoManagedFallback = "openclaw-nix-crabbox-no-managed-fallback-v1";
           };
           # Layers that change dist/extensions afterwards (a plugin graft)
           # rerun these on their final tree.
@@ -127,6 +135,7 @@ in
             mcpOAuthIssuerBinding = ./test-mcp-oauth-issuer-binding.mjs;
             mcpSdkFloor = ./test-mcp-sdk-floor.mjs;
             spawnTargetOwnedMcp = ./test-spawn-target-owned-mcp.mjs;
+            crabboxNoManagedFallback = ./test-crabbox-no-managed-fallback.mjs;
           };
           # What each patch fixes, its test, upstream status and removal condition.
           hotfixRegister = import ./register.nix;
