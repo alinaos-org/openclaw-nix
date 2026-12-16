@@ -174,6 +174,25 @@
     removeWhen = "Never needed as a patch again; drop the check if Knowledge stops shipping a bundled ontology file.";
   };
 
+  skillReadStoreHardlinks = {
+    patch = ./patch-skill-read-store-hardlinks.mjs;
+    marker = "openclaw-nix-skill-read-store-hardlinks-v1";
+    since = "2026.12.9";
+    fixes = ''
+      From 2026.12.9 the read tool opens a path inside a known skill folder through
+      the skill's prepared read root with hardlinks rejected. Store optimisation
+      hardlinks every bundled skill file, so reading any bundled SKILL.md failed with
+      "hardlinked path not allowed". Hardlinks are accepted when the root's prepared
+      canonical path is in /nix/store; writable roots keep the refusal. Patches every
+      copy: the main read-file-page chunk, the spawn-broker and file-tool workers, and
+      two worker chunks (five sites in 2026.12.12).
+    '';
+    test = ./test-skill-read-store-hardlinks.mjs;
+    upstream = null;
+    upstreamStatus = "not reported";
+    removeWhen = "The pinned OpenClaw release reads hardlinked files under immutable skill roots through the read tool while still refusing them under writable roots.";
+  };
+
   skillCompanionStoreHardlinks = {
     patch = ./patch-skill-companion-store-hardlinks.mjs;
     marker = "openclaw-nix-skill-companion-store-hardlinks-v1";

@@ -60,6 +60,10 @@ in
         ${node} ${./test-knowledge-bundled-ontology-hardlinks.mjs} "${root}"
         ${node} ${./patch-skill-companion-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
         ${node} ${skillCompanionTest} "${root}"
+        # Read tool (2026.12.9 on): a hardlinked file under a skill root in the
+        # immutable Nix store reads; writable skill roots keep the refusal.
+        ${node} ${./patch-skill-read-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${./test-skill-read-store-hardlinks.mjs} "${root}"
         ${node} ${./patch-skill-delivery-description.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-skill-delivery-description.mjs} "${root}"
         ${node} ${./test-node-bootstrap-layout.mjs} "${root}"
@@ -112,6 +116,7 @@ in
             nodeBootstrapLayout = "openclaw-nix-node-bootstrap-layout-v1";
             cloudWorkerGatewayUrl = "openclaw-nix-cloud-worker-gateway-url-v1";
             skillCompanionStoreHardlinks = "openclaw-nix-skill-companion-store-hardlinks-v1";
+            skillReadStoreHardlinks = "openclaw-nix-skill-read-store-hardlinks-v1";
             skillDeliveryDescription = "openclaw-nix-skill-delivery-description-v1";
             codexCyberAccessProgram = "openclaw-nix-codex-cyber-access-program-v1";
             pluginRuntimeOwnerGeneration = "openclaw-nix-plugin-runtime-owner-generation-v1";
@@ -128,6 +133,7 @@ in
             skillTreeStoreHardlinks = skillTreeTest;
             knowledgeBundledOntologyHardlinks = ./test-knowledge-bundled-ontology-hardlinks.mjs;
             skillCompanionStoreHardlinks = skillCompanionTest;
+            skillReadStoreHardlinks = ./test-skill-read-store-hardlinks.mjs;
             skillDeliveryDescription = ./test-skill-delivery-description.mjs;
             codexCyberAccessProgram = ./test-codex-cyber-access-program.mjs;
             pluginRuntimeOwnerGeneration = ./test-plugin-runtime-owner-generation.mjs;
