@@ -7,6 +7,14 @@
 // inlines it (the shared generated module, and worker bundles carrying their own
 // copy), so validation, aliases and discovery all defer to the external plugin,
 // and remove the bundled plugin trees.
+//
+// From 2026.12.9 (upstream #206098, #207003) the metadata is packed and decoded
+// on demand: the generated module exports a literal array of entries whose
+// schema getters read packed rows by fixed index, and no copy parses
+// RAW_BUNDLED_CHANNEL_CONFIG_METADATA. There the array itself is filtered, in the
+// generated module only. Worker bundles keep their own minified copy, as the
+// worker copy did under the RAW layout through 2026.12.3 (it parsed a renamed
+// variable the RAW anchor never matched).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,6 +56,30 @@ for (const file of scripts(path.join(root, "dist"))) {
   fs.writeFileSync(file, text.split(ANCHOR).join(FILTERED));
   patchedFiles.push(name);
 }
+let layout = "raw";
+if (patchedFiles.length === 0) {
+  // Packed layout (2026.12.9 on).
+  layout = "packed";
+  const modules = fs.readdirSync(path.join(root, "dist"))
+    .filter((name) => /^bundled-channel-config-metadata\.generated-[^/]+\.m?js$/.test(name));
+  assert.equal(modules.length, 1, `expected one bundled channel config metadata module, found: ${modules.join(", ") || "none"}`);
+  const name = path.join("dist", modules[0]);
+  const file = path.join(root, name);
+  const text = fs.readFileSync(file, "utf8");
+  const START = "const GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA=[";
+  const END = "];export{GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA as";
+  assert.equal(count(text, MARKER), 0, `${name} is already patched`);
+  assert(text.includes("function readChannel(") && text.includes("loadPackedChannelRows()"), `${name}: not the packed metadata layout`);
+  assert.equal(count(text, START), 1, `${name}: expected one ${START}`);
+  assert.equal(count(text, END), 1, `${name}: expected one ${END}`);
+  assert(text.indexOf(START) < text.indexOf(END), `${name}: metadata array bounds out of order`);
+  for (const id of ids) {
+    assert.equal(count(text, `channelId:\`${id}\``), 1, `${name}: the bundled channel metadata has no "${id}"; drop it from replaceBundledChannels`);
+  }
+  fs.writeFileSync(file, text.replace(END, () =>
+    `]${MARKER}.filter((entry) => !${JSON.stringify(ids)}.includes(entry.channelId));export{GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA as`));
+  patchedFiles.push(name);
+}
 assert(
   patchedFiles.some((name) => /^dist\/bundled-channel-config-metadata\.generated-[^/]+\.m?js$/.test(name)),
   "bundled channel config metadata module not found",
@@ -64,6 +96,6 @@ for (const id of ids) {
 }
 
 fs.writeFileSync(path.join(root, ".replace-bundled-channels.json"), JSON.stringify({
-  id: "openclaw-nix-replace-bundled-channels-v1", channels: ids, patchedFiles, removed,
+  id: "openclaw-nix-replace-bundled-channels-v1", layout, channels: ids, patchedFiles, removed,
 }, null, 2) + "\n");
 console.log(`Replaced bundled channels ${ids.join(", ")}: metadata filtered in ${patchedFiles.join(", ")}; removed ${removed.join(", ")}`);

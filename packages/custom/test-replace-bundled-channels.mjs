@@ -23,7 +23,13 @@ for (const id of ids) {
 
 for (const name of receipt.patchedFiles) {
   const text = fs.readFileSync(path.join(root, name), "utf8");
-  assert.equal(count(text, `${ANCHOR}${MARKER}.filter(`), count(text, ANCHOR), `${name}: an unfiltered copy remains`);
+  if (receipt.layout === "packed") {
+    // One filtered array, closing right before the export (2026.12.9 on).
+    assert.equal(count(text, `]${MARKER}.filter(`), 1, `${name}: the metadata array is not filtered`);
+    assert.equal(count(text, ANCHOR), 0, `${name}: unexpected RAW metadata in the packed layout`);
+  } else {
+    assert.equal(count(text, `${ANCHOR}${MARKER}.filter(`), count(text, ANCHOR), `${name}: an unfiltered copy remains`);
+  }
 }
 for (const tree of receipt.removed) {
   assert.equal(fs.lstatSync(path.join(root, tree), {throwIfNoEntry: false}), undefined, `${tree} still exists`);
