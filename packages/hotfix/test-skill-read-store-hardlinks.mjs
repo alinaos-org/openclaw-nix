@@ -7,6 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
+import v8 from "node:v8";
 import { withStoreSkill } from "./skill-hardlink-fixtures.mjs";
 
 const [root] = process.argv.slice(2);
@@ -41,27 +43,42 @@ const captureSkillReadRoot = exportOf(roots, fs.readFileSync(path.join(dist, roo
 assert.equal(typeof captureReadFilePage, "function");
 assert.equal(typeof captureSkillReadRoot, "function");
 
-const read = (directory, relative) => captureReadFilePage(path.join(directory, relative),
+const inProcess = (directory, relative) => captureReadFilePage(path.join(directory, relative),
   { skillRoot: { ...captureSkillReadRoot(directory), relativePath: relative } });
+// The read tool sends hardlinked files (nlink != 1) to an isolated reader, so the
+// file-tool worker is the copy a bundled SKILL.md read actually runs.
+const workerFile = path.join(dist, "worker/file-tool-read.worker.mjs");
+assert(fs.existsSync(workerFile), "worker/file-tool-read.worker.mjs not found");
+const inWorker = async (directory, relative) => {
+  const options = { skillRoot: { ...captureSkillReadRoot(directory), relativePath: relative } };
+  const run = spawnSync(process.execPath, [workerFile, path.join(directory, relative), "page", JSON.stringify(options)],
+    { maxBuffer: 64 << 20, timeout: 60_000 });
+  assert.equal(run.status, 0, `file-tool worker exited ${run.status}: ${run.stderr}`);
+  const result = v8.deserialize(run.stdout);
+  if (result.error) throw result.error;
+  return result;
+};
 
-await withStoreSkill(root, async (directory, relative) => {
-  assert(fs.realpathSync(directory).startsWith("/nix/store/"), "store fixture must resolve into /nix/store");
-  assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
-  const result = await read(directory, relative);
-  assert.deepEqual(Buffer.from(result.buffer), fs.readFileSync(path.join(directory, relative)));
-});
+for (const [name, read] of [["in-process", inProcess], ["file-tool worker", inWorker]]) {
+  await withStoreSkill(root, async (directory, relative) => {
+    assert(fs.realpathSync(directory).startsWith("/nix/store/"), "store fixture must resolve into /nix/store");
+    assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
+    const result = await read(directory, relative);
+    assert.deepEqual(Buffer.from(result.buffer), fs.readFileSync(path.join(directory, relative)), `${name}: store read`);
+  });
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "skill-read-"));
-try {
-  const file = path.join(scratch, "SKILL.md");
-  fs.writeFileSync(file, "writable skill\n");
-  assert.deepEqual(Buffer.from((await read(scratch, "SKILL.md")).buffer), fs.readFileSync(file));
-  fs.linkSync(file, path.join(scratch, "copy.md"));
-  await assert.rejects(read(scratch, "SKILL.md"), /hardlink/i);
-  const disguised = "/nix/store/" + path.relative("/nix/store", fs.realpathSync(scratch));
-  assert(disguised.startsWith("/nix/store/../"), disguised);
-  await assert.rejects(read(disguised, "SKILL.md"), /hardlink/i);
-} finally {
-  fs.rmSync(scratch, { recursive: true, force: true });
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "skill-read-"));
+  try {
+    const file = path.join(scratch, "SKILL.md");
+    fs.writeFileSync(file, "writable skill\n");
+    assert.deepEqual(Buffer.from((await read(scratch, "SKILL.md")).buffer), fs.readFileSync(file), `${name}: plain read`);
+    fs.linkSync(file, path.join(scratch, "copy.md"));
+    await assert.rejects(read(scratch, "SKILL.md"), /hardlink/i, `${name}: writable hardlink`);
+    const disguised = "/nix/store/" + path.relative("/nix/store", fs.realpathSync(scratch));
+    assert(disguised.startsWith("/nix/store/../"), disguised);
+    await assert.rejects(read(disguised, "SKILL.md"), /hardlink/i, `${name}: disguised root`);
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
 }
 console.log(`Skill read: store hardlinks read at ${receipt.sites} site(s); writable and disguised roots refused`);
