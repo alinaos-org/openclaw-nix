@@ -41,9 +41,17 @@ const FACTORY = "async function createMcpOAuthClientProvider(";
 // store, asks for a redirect when the tokens' own issuer binding fails, then takes
 // store.clientInformation; tokens() returns store.tokens when that binding holds.
 // From 2026.11.5 tokens() first returns nothing (or throws) while another attempt's
-// refresh claim is open, between the assertCurrent() and that return.
+// refresh claim is open, between the assertCurrent() and that return. By 2026.12.12
+// that throw is the store's mcpOAuthAuthorizationRequiredError(identity, admission,
+// `uncertainRefresh`) (a minified import in the worker copies; 12.6's changelog has the
+// uncertain-refresh sign-in prompt), accepted from 2026.12.4 since 12.4-12.11 were
+// never packaged, and tokens() opens with a suppressStoredTokens early return.
+const uncertainRefreshThrow = [
+  String.raw`(?:new\s+)?Error\((?:"|\x60)MCP OAuth refresh outcome is uncertain; sign in again\.(?:"|\x60)\)`,
+  ...(atLeast(version, "2026.12.4") ? [String.raw`[\w$]+\(\s*[\w$]+\.identity\s*,\s*[\w$]+\.admission\s*,\s*(?:"|\x60)uncertainRefresh(?:"|\x60)\s*\)`] : []),
+].join("|");
 const clientRead = /(async clientInformation\(\)\s*\{\s*(?:const|let)\s+([\w$]+)\s*=\s*await readStore\(\);\s*[\w$]+\.login\?\.assertCurrent\(\)[;,]\s*(?:if\s*\(\s*!canReuseStoredTokens\(\2\)\s*\)\s*|canReuseStoredTokens\(\2\)\s*\|\|\s*)assertAuthorizationRedirectAllowed\(\);\s*(?:const|let)\s+[\w$]+\s*=\s*)\2\.clientInformation;/g;
-const refreshClaimGuard = String.raw`(?:[\w$]+\.login\?\.assertCurrent\(\);\s*if\s*\(|if\s*\(\s*[\w$]+\.login\?\.assertCurrent\(\)\s*,\s*)\2\.refreshClaim\s*&&\s*\2\.refreshClaim\s*!==\s*[\w$]+\.refreshBoundary\?\.claim\s*\)\s*\{\s*if\s*\(\s*[\w$]+\.allowAuthorizationRedirect\s*\)\s*return;?\s*throw\s+(?:new\s+)?Error\((?:"|\x60)MCP OAuth refresh outcome is uncertain; sign in again\.(?:"|\x60)\);?\s*\}\s*return\s*`;
+const refreshClaimGuard = String.raw`(?:[\w$]+\.login\?\.assertCurrent\(\);\s*if\s*\(|if\s*\(\s*[\w$]+\.login\?\.assertCurrent\(\)\s*,\s*)\2\.refreshClaim\s*&&\s*\2\.refreshClaim\s*!==\s*[\w$]+\.refreshBoundary\?\.claim\s*\)\s*\{\s*if\s*\(\s*[\w$]+\.allowAuthorizationRedirect\s*\)\s*return;?\s*throw\s+(?:${uncertainRefreshThrow});?\s*\}\s*return\s*`;
 const tokensRead = new RegExp(String.raw`(async tokens\(\)\s*\{[^]{0,400}?(?:const|let)\s+([\w$]+)\s*=\s*await readStore\(\);\s*(?:[\w$]+\.login\?\.assertCurrent\(\);\s*return\s*|return\s*[\w$]+\.login\?\.assertCurrent\(\)\s*,\s*|${refreshClaimGuard})canReuseStoredTokens\(\2\)\s*\?\s*)\2\.tokens(\s*:\s*void 0)`, "g");
 const count = (text, needle) => text.split(needle).length - 1;
 

@@ -125,25 +125,34 @@
     removeWhen = "Upstream configures the enrollment URL separately from pairing.";
   };
 
+  # Not a patch since 2026.12.12: upstream's fix, checked on the final tree.
   skillTreeStoreHardlinks = {
-    patch = ./patch-skill-tree-store-hardlinks.mjs;
-    marker = "openclaw-nix-skill-tree-store-hardlinks-v1";
+    patch = null;
+    marker = null;
     since = "2026.9.8";
     fixes = ''
-      Cloud workers: skill bundles refuse hardlinked files, and Nix store optimisation
-      hardlinks every identical store file, so every worker turn failed. Allow hard
-      links only under /nix/store (immutable, world-readable). The default still refuses symlinks.
-      The patch captures the reader's local names from the signature and read call,
-      and checks the corresponding symlink default, safe root, entries loop and real
-      path exactly once in both the spaced and 2026.11.10 compact builds.
+      Cloud workers: skill bundles refused hardlinked files, and Nix store optimisation
+      hardlinks every identical store file, so every worker turn failed. openclaw-nix
+      allowed hard links under /nix/store in readSkillBundleTree from 2026.9.8 through
+      2026.12.3. Upstream's fix (#213446, 25a74331a0, first in 2026.12.9) adds an
+      allowHardlinks hook that readSkillResourceFiles fills from the opened root:
+      bundled skills, bundled-plugin skill trees and /nix/store roots in Nix mode
+      accept hard links; other roots, library imports and published revisions stay
+      strict. So this is a check that upstream's delivery (and every worker copy of
+      the reader) still accepts a hardlinked store skill and refuses a hardlinked
+      writable one.
 
-      The patch also finds inlined readers recursively, including the 2026.12.1
-      worker chunk. The test exercises the exported bundle and worker readers.
+      Narrower than the old patch: a non-bundled store skill root outside Nix mode
+      (OPENCLAW_NIX_MODE=0, as on nova's prod, merlin and studio) and a skill library
+      import from a store directory now refuse hard links. Neither occurs on nova on
+      2026-12-15: its custom skill catalogs (nix-skills, nix-openclaw/skills) and
+      runtime plugins (~/.openclaw-*/runtime-plugins) are single-link copies. A host
+      that loads a skill straight from /nix/store outside Nix mode needs the patch back.
     '';
     test = ./test-skill-tree-store-hardlinks.mjs;
-    upstream = null;
-    upstreamStatus = "not reported";
-    removeWhen = "Upstream accepts hard links from an immutable store.";
+    upstream = "https://github.com/openclaw/openclaw/pull/213446";
+    upstreamStatus = "fixed in 2026.12.9 (25a74331a0); not in 2026.12.4-2026.12.8";
+    removeWhen = "Never needed as a patch again; drop the check if readSkillResourceFiles stops reading skill trees from disk.";
   };
 
   # Not a patch since 2026.12.3: upstream's fix, checked on the final tree.
@@ -190,7 +199,8 @@
       delivery is built. From 2026.11.5 upstream mangles local names in dist, so the
       anchors match the builder's shape with any identifiers there; each shape must
       still occur exactly once. On 2026.11.10 the compact object still carries
-      description, revision and files in that order.
+      description, revision and files in that order. From 2026.12.9 files is built
+      inline (`files:<bundle>.files.map(...)`), so that release on uses its own anchor.
 
       Not covered, as before: the copies of prepareSkillResourceDelivery in
       dist/worker/worker-chunk-*.mjs and, through 2026.11.9, sqlite-store.worker.mjs (reached only with
@@ -259,11 +269,14 @@
       On 2026.12.1 the compact anchors capture the local bindings within six labelled
       source modules in four chunks. The projected fallback occurs twice; each of
       the other thirteen edits occurs once. The admission chunk must import
-      normalizeOptionalString or declare it as a top-level function.
+      normalizeOptionalString or declare it as a top-level function. From 2026.12.6
+      admission loads the published runtime through params.context.loadReplyDispatchRuntime
+      (2026.12.12 also awaits waitForPendingAgentModel first in the same try block), so
+      the owner is declared just before that load, gated from 2026.12.6.
     '';
     test = ./test-plugin-runtime-owner-generation.mjs;
     upstream = "https://github.com/openclaw/openclaw/pull/177903";
-    upstreamStatus = "PR last checked open on 2026-11-17; 2026.12.1 still omits the authenticated owner at admission";
+    upstreamStatus = "PR last checked open on 2026-12-15; 2026.12.12 still omits the authenticated owner at admission";
     removeWhen = "An OpenClaw release carries the authenticated runtime plugin owner into the run-prepared generation.";
   };
 

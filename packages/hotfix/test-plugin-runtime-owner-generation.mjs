@@ -34,6 +34,35 @@ assert(
   admissionSource.includes("runtimePluginOwnerIds: [runtimePluginOwnerId]"),
   `${admission}: authenticated owner is not passed to prepared runtime acquisition`,
 );
+// The owner must be declared once, before its use, in a block that encloses the
+// runtime acquisition. From 2026.12.6 the declaration sits before the published
+// runtime load rather than right after `try {` (2026.12.12 first awaits
+// waitForPendingAgentModel in the same try block).
+{
+  const declarations = [];
+  const uses = [];
+  (function walk(node, blocks) {
+    if (node.type === "VariableDeclarator" && node.id.name === "runtimePluginOwnerId") {
+      declarations.push({ node, block: blocks.at(-1) });
+    }
+    if (node.type === "Property" && node.key?.name === "runtimePluginOwnerIds"
+      && node.value.type === "ArrayExpression" && node.value.elements[0]?.name === "runtimePluginOwnerId") {
+      uses.push({ node, blocks });
+    }
+    const inner = node.type === "BlockStatement" ? [...blocks, node] : blocks;
+    for (const value of Object.values(node)) {
+      for (const child of Array.isArray(value) ? value : [value]) {
+        if (child && typeof child.type === "string") walk(child, inner);
+      }
+    }
+  })(parse(admissionSource, { ecmaVersion: "latest", sourceType: "module" }), []);
+  assert.equal(declarations.length, 1, `${admission}: expected one runtimePluginOwnerId declaration`);
+  assert.equal(uses.length, 1, `${admission}: expected one owner selection`);
+  const [declaration] = declarations;
+  assert(declaration.block, `${admission}: owner declared outside a block`);
+  assert(uses[0].blocks.includes(declaration.block), `${admission}: owner selection is outside the declaring block`);
+  assert(declaration.node.start < uses[0].node.start, `${admission}: owner selected before it is declared`);
+}
 
 // For a release qualification run, pass the patch script as a second argument
 // to exercise its build-time guard on a private copy of the admission chunk.
