@@ -47,14 +47,22 @@ const [artifactModule] = packerCandidates;
 const artifactSource = fs.readFileSync(path.join(dist, artifactModule), "utf8");
 assert.equal(count(artifactSource, packerAnchor), 1, `node bootstrap packer selection repeated in ${artifactModule}`);
 if (packageFilesSelection) assert(!artifactSource.includes(launcherAnchor), `${artifactModule} still has BOOTSTRAP_LAUNCHER_FILES`);
-const inventoryImports = [...artifactSource.matchAll(/from\s*"(?:\.\/|(?:\.\.\/)+)(package-dist-inventory-[^"\/]+\.mjs)"/g)];
-assert.equal(inventoryImports.length, 1, "expected one package dist inventory import");
-const inventoryModule = inventoryImports[0][1];
-
 // Readable through 11.4 (entry/relativePath/rules); the inventory chunk is minified
 // from 11.5 on, so take the names from the code: the rules are collectRelativeFiles'
 // third parameter.
 const symlinkThrow = /if\s*\(([\w$]+)\.isSymbolicLink\(\)\)\s*throw new Error\(`Unsafe package dist path: \$\{([\w$]+)\}`\);/g;
+
+// The packer's collectPackageDistInventory comes from the inventory chunk that holds
+// collectRelativeFiles. By 2026.12.12 rolldown splits the inventory path constants
+// into a package-dist-inventory-contract chunk that the packer imports as well;
+// any other inventory import still fails here.
+const inventoryImports = [...artifactSource.matchAll(/from\s*"(?:\.\/|(?:\.\.\/)+)(package-dist-inventory-[^"\/]+\.mjs)"/g)].map((match) => match[1]);
+const walkerImports = inventoryImports.filter((name) => count(fs.readFileSync(path.join(dist, name), "utf8"), symlinkThrow) > 0);
+assert.equal(walkerImports.length, 1, `expected one package dist inventory import with collectRelativeFiles, found: ${inventoryImports.join(", ") || "none"}`);
+const [inventoryModule] = walkerImports;
+for (const name of inventoryImports.filter((name) => name !== inventoryModule)) {
+  assert(/^package-dist-inventory-contract-[^\/]+\.mjs$/.test(name), `unexpected package dist inventory import ${name} in ${artifactModule}`);
+}
 const walkerHeader = /async function collectRelativeFiles\([\w$]+,\s*[\w$]+,\s*([\w$]+),\s*[\w$]+\)\s*\{/g;
 const patchedFiles = [];
 for (const name of fs.readdirSync(dist).filter((entry) => entry.endsWith(".mjs")).sort()) {

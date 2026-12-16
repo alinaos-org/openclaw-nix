@@ -100,8 +100,22 @@ function authSource(file, source, callee) {
 
 // The SDK auth() each copy calls (an import, or bundled in the same file) must carry
 // the issuer binding this patch relies on; every call site reaches the same one.
+// By 2026.12.12 a worker copy holds only the provider and exports its factory; the
+// one chunk that imports that factory makes the auth() calls.
 function pairedSdk(file, source) {
   const callees = new Set([...source.matchAll(/await\s+([\w$]+)\(\s*[\w$]+\s*,\s*\{\s*serverUrl:/g)].map((m) => m[1]));
+  if (callees.size === 0) {
+    const alias = [...source.matchAll(/export\s*\{([^}]*)\}/g)].flatMap(([, list]) => list.split(","))
+      .map((entry) => entry.trim().split(/\s+as\s+/)).find(([inner]) => inner === "createMcpOAuthClientProvider");
+    assert(alias, `${file}: no SDK auth() call sites and the provider factory is not exported`);
+    const exportedAs = alias[1] ?? alias[0];
+    const dir = path.dirname(file);
+    const callers = fs.readdirSync(dir).filter((f) => /\.m?js$/.test(f)).map((f) => path.join(dir, f)).filter((other) =>
+      other !== file && importsOf(read(other)).some(({from, names}) =>
+        path.resolve(dir, from) === file && names.some(({name}) => name === exportedAs)));
+    assert.equal(callers.length, 1, `${file}: chunks importing its createMcpOAuthClientProvider (${callers.map((f) => path.basename(f)).join(", ")})`);
+    return pairedSdk(callers[0], read(callers[0]));
+  }
   const targets = new Set([...callees].map((callee) => authSource(file, source, callee)).filter(Boolean));
   assert.equal(targets.size, 1, `${file}: SDK auth() call sites changed (${[...callees].join(", ")})`);
   return [...targets][0];
@@ -133,6 +147,12 @@ const normalizeOptionalString = (await import(pathToFileURL(importTarget(sourceF
 const requiredError = importsOf(read(sourceFile)).find(({names}) => names.some(({local}) => local === "mcpOAuthAuthorizationRequiredError"));
 const mcpOAuthAuthorizationRequiredError = requiredError && (await import(pathToFileURL(importTarget(sourceFile, requiredError.from)).href))[
   requiredError.names.find(({local}) => local === "mcpOAuthAuthorizationRequiredError").name];
+// By 2026.12.12 clientInformation() asks the store's projectMcpOAuthCredentialsStatus
+// whether a login is replacing an authorized set (a minified import in the worker
+// copies) before it drops a client registered for another callback.
+const credentialsStatus = importsOf(read(sourceFile)).find(({names}) => names.some(({local}) => local === "projectMcpOAuthCredentialsStatus"));
+const projectMcpOAuthCredentialsStatus = credentialsStatus && (await import(pathToFileURL(importTarget(sourceFile, credentialsStatus.from)).href))[
+  credentialsStatus.names.find(({local}) => local === "projectMcpOAuthCredentialsStatus").name];
 const sdkAuthFile = pairedSdk(sourceFile, read(sourceFile));
 // A 2.x package may re-export auth under its public name from a private chunk.
 const authImport = read(sourceFile).match(/await\s+import\((["'\x60])(@modelcontextprotocol\/client)\1\)/);
@@ -191,8 +211,18 @@ function providerFactory(name, source, store, {baseline = false} = {}) {
   assert(reader && mutator, `${name}: store helper names not found`);
   const required = region.match(/allowAuthorizationRedirect\s*!==\s*(?:true|!0)\s*\)\s*\{?\s*throw\s+(?!(?:new\s+)?Error\()([\w$]+)\(/)?.[1];
   assert(!required || typeof mcpOAuthAuthorizationRequiredError === "function", `${name}: mcpOAuthAuthorizationRequiredError not found`);
+  const status = region.match(/allowAuthorizationRedirect\s*[!=]==\s*(?:true|!0)\s*(?:\|\||&&)\s*([\w$]+)\(\s*[\w$]+\s*\)\.state\s*[!=]==/)?.[1];
+  assert(!status || typeof projectMcpOAuthCredentialsStatus === "function", `${name}: projectMcpOAuthCredentialsStatus not found`);
+  // By 2026.12.12 redirectToAuthorization() refuses an authorization URL longer than
+  // a module constant set outside the region (MAX_AUTHORIZATION_URL_LENGTH=8192; in a
+  // worker copy, a minified name assigned in the chunk's init).
+  const urlLimit = region.match(/\.href\.length\s*>\s*([A-Za-z_$][\w$]*)/)?.[1];
+  const urlLimitValue = urlLimit && Number(source.match(new RegExp(`(?<![\\w$.])${escape(urlLimit)}\\s*=\\s*(\\d+)\\b`))?.[1]);
+  assert(!urlLimit || urlLimitValue > 0, `${name}: authorization URL limit ${urlLimit} not found`);
   return vm.runInNewContext(`${region}\n;createMcpOAuthClientProvider`, {
     ...(required ? {[required]: mcpOAuthAuthorizationRequiredError} : {}),
+    ...(status ? {[status]: projectMcpOAuthCredentialsStatus} : {}),
+    ...(urlLimit ? {[urlLimit]: urlLimitValue} : {}),
     URL, AbortSignal, structuredClone,
     readMcpOAuthStore: store.readMcpOAuthStore,
     mutateMcpOAuthStore: store.mutateMcpOAuthStore,

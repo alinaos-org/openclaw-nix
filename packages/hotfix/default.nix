@@ -12,7 +12,7 @@
   stdenvNoCC,
   gateway,
   # Bump when the patch set changes for the same gateway.
-  revision ? "hotfix.15",
+  revision ? "hotfix.16",
 }: let
   # A correction release (2026.7.1-2) is its base release's code, so the patches'
   # release gates read the base.
@@ -51,13 +51,12 @@ in
 
         # Cloud workers: make the Nix layout packable as the node bootstrap,
         # give node enrollment its own gateway URL
-        # (OPENCLAW_CLOUD_WORKER_GATEWAY_URL), allow Nix-store hard links in
-        # shipped skill trees, and clamp skill descriptions to the worker
-        # protocol's 1024-character limit.
+        # (OPENCLAW_CLOUD_WORKER_GATEWAY_URL), and clamp skill descriptions to the
+        # worker protocol's 1024-character limit. Shipped skill trees deliver with
+        # Nix-store hard links (upstream's own fix from 2026.12.9; a check, no patch).
         ${node} ${./patch-node-bootstrap-layout.mjs} "${root}" "${gateway.passthru.upstreamSource}" "${upstreamVersion}"
         ${node} ${./patch-cloud-worker-gateway-url.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-cloud-worker-gateway-url.mjs} "${root}"
-        ${node} ${./patch-skill-tree-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
         ${node} ${skillTreeTest} "${root}"
         # Knowledge's bundled ontology loads when hardlinked (upstream's own fix
         # from 2026.12.3; a check, no patch).
@@ -114,7 +113,6 @@ in
             stopBudget = "openclaw-nix-stop-budget-v1";
             nodeBootstrapLayout = "openclaw-nix-node-bootstrap-layout-v1";
             cloudWorkerGatewayUrl = "openclaw-nix-cloud-worker-gateway-url-v1";
-            skillTreeStoreHardlinks = "openclaw-nix-skill-tree-store-hardlinks-v1";
             skillCompanionStoreHardlinks = "openclaw-nix-skill-companion-store-hardlinks-v1";
             skillDeliveryDescription = "openclaw-nix-skill-delivery-description-v1";
             codexCyberAccessProgram = "openclaw-nix-codex-cyber-access-program-v1";

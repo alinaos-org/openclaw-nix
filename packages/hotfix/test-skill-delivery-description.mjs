@@ -23,6 +23,16 @@ assert.equal(
   1,
   "delivery builder does not call the clamp",
 );
+// The clamped field must sit in prepareSkillResourceDelivery's own push, ahead of the
+// schema check, and leave no unclamped skill description in the builder. Since 12.9 the
+// pushed object builds `files` inline (`files:d.files.map(...)`), so check the span from
+// the builder's header to its schema check rather than the object's closing braces.
+const builderStart = text.search(/\basync function prepareSkillResourceDelivery\(/);
+const schemaCheck = text.indexOf("Selected skill catalog exceeds the worker resource contract.", builderStart);
+assert(builderStart >= 0 && schemaCheck > builderStart, "delivery builder or its schema check moved");
+const builder = text.slice(builderStart, schemaCheck);
+assert.equal(builder.split("clampSkillDeliveryDescription(").length - 1, 1, "clamp is not inside the delivery builder");
+assert.equal([...builder.matchAll(/\bdescription:\s*[\w$]+\.description\b/g)].length, 0, "delivery builder still ships an unclamped description");
 
 // Validate against the real protocol schema the gateway and worker both check.
 const schemaChunk = /from\s*"\.\/(skill-resources-[^"]+\.mjs)"/.exec(text)?.[1];

@@ -36,8 +36,9 @@ try {
     assert.deepEqual(await read(directory, relative), bytes);
     assert(fs.lstatSync(path.join(linkRoot, linkPath)).isSymbolicLink());
     await assert.rejects(read(linkRoot, linkPath), /symlink/i);
+    // 2026.12.9 moved the identity check into openSkillReadRoot with a user-facing message.
     await assert.rejects(read(directory, relative, { identity: { realPath: directory, dev: "0", ino: "0" } }),
-      /Skill resource directory changed after preparation/);
+      /Skill resource directory changed after preparation|This skill's folder changed while it was in use/);
     await assert.rejects(read(directory, relative, { maxBytes: 1 }), /too large|exceed/i);
   });
   const file = path.join(scratch, "reference.md");

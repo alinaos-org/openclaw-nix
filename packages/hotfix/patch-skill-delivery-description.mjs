@@ -30,8 +30,12 @@ const helper = [
   "}",
 ].join("\n");
 // 11.4 and earlier: `description: skill.description, revision: bundle.revision, files`;
-// 11.5: `description: e.description, revision: s.revision, files: r`.
-const field = /\b(description:\s*)([\w$]+\.description),(\s*revision:\s*[\w$]+\.revision,\s*files(?::\s*[\w$]+)?\s*\}\);?)/g;
+// 11.5 to 12.8: `description: e.description, revision: s.revision, files: r`.
+// From 12.9 the files array is built inline, so the object no longer closes after it:
+// `description:t.description,revision:d.revision,files:d.files.map(({path:e,...})=>{`.
+const field = atLeast(version, "2026.12.9")
+  ? /\b(description:\s*)([\w$]+\.description),(\s*revision:\s*([\w$]+)\.revision,\s*files:\s*\4\.files\.map\(\(\{\s*path:)/g
+  : /\b(description:\s*)([\w$]+\.description),(\s*revision:\s*[\w$]+\.revision,\s*files(?::\s*[\w$]+)?\s*\}\);?)/g;
 const count = (text, pattern) => typeof pattern === "string" ? text.split(pattern).length - 1 : [...text.matchAll(pattern)].length;
 
 const patchedFiles = [];

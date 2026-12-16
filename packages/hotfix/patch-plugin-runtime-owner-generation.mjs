@@ -145,9 +145,24 @@ function replaceExact({ id, before, after, expectedCount, expectedFiles }) {
 const minified = atLeast(version, "2026.11.5");
 const pick = (readable, mangled) => (minified ? mangled : readable);
 
+// From 2026.12.6 admission loads the published runtime through an injectable
+// params.context.loadReplyDispatchRuntime (inlined by the bundler as
+// `await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)(`),
+// and from 2026.12.12 it first awaits waitForPendingAgentModel inside the same try
+// block, so the owner is declared right before that load statement instead of
+// after `try {`. It stays in the try block that defines the acquire closure.
+const injectableDispatch = atLeast(version, "2026.12.6");
+
 replaceExact({
   id: "admission-owner",
-  ...pick(
+  ...injectableDispatch ? {
+    before: `const n = await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)({
+\t\t\tagentId: e.activeSessionAgentId,`,
+    after: `
+\t\tconst runtimePluginOwnerId = normalizeOptionalString(e.client?.internal?.pluginRuntimeOwnerId); /* ${MARKER} */
+\t\tconst n = await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)({
+\t\t\tagentId: e.activeSessionAgentId,`,
+  } : pick(
     {
       before: `\ttry {
 \t\tconst publishedRuntime = await loadPublishedGatewayReplyDispatchRuntime({`,
