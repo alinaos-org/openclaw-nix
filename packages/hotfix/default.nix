@@ -20,9 +20,10 @@
   # The gateway's own Node, which the patched tree runs on.
   node = "${gateway.passthru.node}/bin/node";
   root = "$out/lib/openclaw";
-  # Both skill readers exercise the same store and scratch hardlink fixtures.
+  # The three skill readers exercise the same store and scratch hardlink fixtures.
   skillTreeTest = "${./.}/${baseNameOf ./test-skill-tree-store-hardlinks.mjs}";
   skillCompanionTest = "${./.}/${baseNameOf ./test-skill-companion-store-hardlinks.mjs}";
+  skillReadTest = "${./.}/${baseNameOf ./test-skill-read-store-hardlinks.mjs}";
   copyLayer = import ../copy-layer.nix {inherit lib;};
 in
   assert lib.assertMsg (lib.versionAtLeast upstreamVersion "2026.10.1")
@@ -63,7 +64,7 @@ in
         # Read tool (2026.12.9 on): a hardlinked file under a skill root in the
         # immutable Nix store reads; writable skill roots keep the refusal.
         ${node} ${./patch-skill-read-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
-        ${node} ${./test-skill-read-store-hardlinks.mjs} "${root}"
+        ${node} ${skillReadTest} "${root}"
         ${node} ${./patch-skill-delivery-description.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-skill-delivery-description.mjs} "${root}"
         ${node} ${./test-node-bootstrap-layout.mjs} "${root}"
@@ -133,7 +134,7 @@ in
             skillTreeStoreHardlinks = skillTreeTest;
             knowledgeBundledOntologyHardlinks = ./test-knowledge-bundled-ontology-hardlinks.mjs;
             skillCompanionStoreHardlinks = skillCompanionTest;
-            skillReadStoreHardlinks = ./test-skill-read-store-hardlinks.mjs;
+            skillReadStoreHardlinks = skillReadTest;
             skillDeliveryDescription = ./test-skill-delivery-description.mjs;
             codexCyberAccessProgram = ./test-codex-cyber-access-program.mjs;
             pluginRuntimeOwnerGeneration = ./test-plugin-runtime-owner-generation.mjs;
