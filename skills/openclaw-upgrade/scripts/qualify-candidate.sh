@@ -203,7 +203,9 @@ for root, dirs, files in os.walk(src):
     dir_modes.append((dst / rel, stat.S_IMODE(os.stat(root).st_mode) | stat.S_IRWXU))
     for name in files:
         s, d = pathlib.Path(root) / name, dst / rel / name
-        if s.is_symlink() or name.endswith((".sqlite-wal", ".sqlite-shm")) \
+        # Sockets and FIFOs (a browser's SingletonSocket in a workspace tmp dir)
+        # cannot be copied; only regular files are state.
+        if s.is_symlink() or not s.is_file() or name.endswith((".sqlite-wal", ".sqlite-shm")) \
                 or ".bak" in name or ".clobbered." in name or "pre-startup-migration" in name \
                 or name.endswith(("-lock.sqlite", ".lock", ".pid", ".sock")):
             continue
