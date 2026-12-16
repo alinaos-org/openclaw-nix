@@ -6,8 +6,6 @@
     "agents.defaults.thinkingDefault",
     "agents.defaults.verboseDefault",
     "agents.defaults.reasoningDefault",
-    "agents.defaults.compaction.model",
-    "agents.defaults.compaction.mode",
     "agents.defaults.mediaModels.**",
     "agents.defaults.subagents.**",
     "agents.defaults.maxConcurrent",
