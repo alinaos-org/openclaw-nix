@@ -354,63 +354,6 @@
     removeWhen = "An openclaw/openclaw release whose MCP OAuth provider itself treats client information and tokens without an issuer as absent.";
   };
 
-  agentScopedCompactionModel = {
-    patch = ./patch-agent-scoped-compaction-model.mjs;
-    marker = "openclaw-nix-agent-scoped-compaction-model-v1";
-    since = "2026.10.7";
-    fixes = ''
-      Compaction reads only agents.defaults.compaction.model
-      (resolveEmbeddedCompactionTarget); there is no per-agent override. An agent
-      whose primary model is denylisted to one provider (an Abliteration-only agent)
-      therefore still summarizes through the shared default. The compactPrepared
-      model-fallback retry also rebuilds its params without agentId in compact-*.mjs,
-      a worker chunk and, through 2026.11.9, sqlite-store.worker.mjs.
-
-      From 2026.11.5 on, the patch adds `model` to upstream's own strict per-agent
-      compaction object, agents.entries.<id>.compaction {maxSummaryChars}, in the
-      AgentEntryBaseSchema copies in zod-schema.core and config-doctor/feishu.js
-      and, through 2026.11.9, sqlite-store.worker.mjs. On 2026.11.10 the worker
-      pool's only schema copy is fully minified in dist/worker/worker-chunk-*.mjs.
-      It stays unpatched, as did worker-chunk-vlAFN93o.mjs on 2026.11.9.
-      Extending the existing object preserves maxSummaryChars. The patch resolves
-      the per-agent model ahead of the shared default in every copy of
-      resolveEmbeddedCompactionTarget and threads agentId into every retry copy.
-      It does not touch the memory flush: 11.5 retired
-      compaction.memoryFlush.model, flushes use the active session model, and no
-      per-agent memoryFlush is admitted.
-
-      From 2026.10.7 to 2026.11.4 the legacy anchor set also adds and resolves
-      agents.entries.<id>.compaction.memoryFlush.model (resolveMemoryFlushTiming,
-      resolveMemoryFlushPlanForRun's final model line, and prepareMemoryFlushAttempt's
-      agentId).
-
-      Targets are located by content and must sit in exactly the expected chunks. A
-      locked model selection skips every override. The direct-once gate and ChatGPT
-      V2 eligibility still read only the shared default. Known limit on 2026.11.5:
-      buildAfterTurnRuntimeContext passes no agentId, so a context engine's afterTurn
-      resolves the shared default (the built-in legacy engine has no afterTurn).
-      2026.11.6 still drops agentId in the compactPrepared retry and reads only
-      agents.defaults.compaction.model; it only renamed the worker-chunk retry's
-      DEFAULT_PROVIDER/DEFAULT_MODEL import aliases, which the patch now selects by
-      release gate and binds to the chunk's own import.
-      From 2026.11.7 the worker-chunk compactPrepared retry imports
-      resolveEmbeddedCompactionTarget as Qn and DEFAULT_PROVIDER/DEFAULT_MODEL as U/W
-      (2026.11.6: pn and R/z); the patch selects them by release and checks their bindings
-      in the retry chunk. On 2026.11.10 those imports are Sn and K/ie. The SQLite
-      store worker no longer bundles the schema, resolver or retry. The patch checks
-      for their absence there and applies the six remaining edits across six files.
-      From 2026.12.1 both retries pass agentId without provider or model defaults.
-      The worker call must import the resolver from the patched worker target chunk
-      (export o, local En on 2026.12.1). A missing selection still raises upstream's
-      no-model-configured error. The model and provider checks for request-boundary
-      compaction still read the shared defaults.
-    '';
-    test = ./test-agent-scoped-compaction-model.mjs;
-    upstream = null;
-    upstreamStatus = "not reported; the 2026.12.1 per-agent compaction schema still accepts only maxSummaryChars";
-    removeWhen = "Upstream resolves a per-agent compaction model (agents.entries.<id>.compaction.model or equivalent) in resolveEmbeddedCompactionTarget and carries agentId through the compactPrepared retry.";
-  };
-
   # Not a patch: a check on the final tree, rerun after a plugin graft.
   mcpSdkFloor = {
     patch = null;

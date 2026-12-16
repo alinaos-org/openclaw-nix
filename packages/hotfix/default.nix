@@ -20,9 +20,6 @@
   # The gateway's own Node, which the patched tree runs on.
   node = "${gateway.passthru.node}/bin/node";
   root = "$out/lib/openclaw";
-  # This test invokes its sibling patcher; retain their directory in the store
-  # for both the initial build and downstream plugin-graft rechecks.
-  agentScopedCompactionTest = "${./.}/${baseNameOf ./test-agent-scoped-compaction-model.mjs}";
   # Both skill readers exercise the same store and scratch hardlink fixtures.
   skillTreeTest = "${./.}/${baseNameOf ./test-skill-tree-store-hardlinks.mjs}";
   skillCompanionTest = "${./.}/${baseNameOf ./test-skill-companion-store-hardlinks.mjs}";
@@ -93,12 +90,6 @@ in
         # every @modelcontextprotocol/client copy is 2.3.1 or later.
         ${node} ${./test-mcp-sdk-floor.mjs} "${root}"
 
-        # Compaction: resolve agents.entries.<id>.compaction.model ahead of the shared
-        # agents.defaults override, and carry agentId into the compactPrepared retry
-        # (before 2026.11.5 also the memory-flush model).
-        ${node} ${./patch-agent-scoped-compaction-model.mjs} "${root}" "${upstreamVersion}"
-        ${node} ${agentScopedCompactionTest} "${root}"
-
         # sessions_spawn: an owner's cross-agent child gets the MCP servers the config
         # scopes to the target agent (codex.agents) and not to the requester, instead of
         # losing them to the requester's inherited deny and allowlist.
@@ -119,7 +110,6 @@ in
             pluginRuntimeOwnerGeneration = "openclaw-nix-plugin-runtime-owner-generation-v1";
             missingPluginAutoInstall = "openclaw-nix-missing-plugin-auto-install-v1";
             mcpOAuthIssuerBinding = "openclaw-nix-mcp-oauth-issuer-binding-v1";
-            agentScopedCompactionModel = "openclaw-nix-agent-scoped-compaction-model-v1";
             spawnTargetOwnedMcp = "openclaw-nix-spawn-target-owned-mcp-v1";
           };
           # Layers that change dist/extensions afterwards (a plugin graft)
@@ -136,7 +126,6 @@ in
             missingPluginAutoInstall = ./test-missing-plugin-auto-install.mjs;
             mcpOAuthIssuerBinding = ./test-mcp-oauth-issuer-binding.mjs;
             mcpSdkFloor = ./test-mcp-sdk-floor.mjs;
-            agentScopedCompactionModel = agentScopedCompactionTest;
             spawnTargetOwnedMcp = ./test-spawn-target-owned-mcp.mjs;
           };
           # What each patch fixes, its test, upstream status and removal condition.
