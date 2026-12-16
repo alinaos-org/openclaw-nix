@@ -324,6 +324,14 @@
   # with no files would run the whole UI suite.
   ownUiTestStep = lib.optionalString (ownUiTests != []) "-e ${lib.escapeShellArg ''/log_step "pnpm prune --prod"/i log_step "test: openclaw-nix Control UI changes" node node_modules/vitest/vitest.mjs run --config ui/vitest.config.ts ${lib.concatStringsSep " " ownUiTests}''} \\\n  ";
 
+  # From 2026.12.12 the gateway protocol's compiled validators
+  # (packages/gateway-protocol/src/compiled/protocol.generated, and the Control
+  # UI's) are no longer in the source tree: upstream's build-all generates them
+  # (scripts/prepare-protocol-validators.mjs) before tsdown. The recipe's
+  # gateway-build.sh predates that step. Gated so older releases keep their
+  # derivations and the cache.
+  protocolValidatorsStep = lib.optionalString (lib.versionAtLeast upstreamVersion "2026.12.12") "-e ${lib.escapeShellArg ''/log_step "build: plugins:assets:build"/i log_step "build: protocol-validators" node scripts/prepare-protocol-validators.mjs''} \\\n  ";
+
   gatewayBuild = runCommand "openclaw-gateway-build" {} ''
     cp ${gatewayRecipe}/scripts/gateway-build.sh $out
     chmod u+w $out
@@ -339,7 +347,7 @@
       -e '/log_step "build: plugin-sdk dts"/d' \
       -e '/log_step "build: write-plugin-sdk-entry-dts"/d' \
       -e ${lib.escapeShellArg ''/log_step "pnpm prune --prod"/i ${lib.concatMapStrings (t: "test -f ${t} && ") tests}log_step "test: downstream contracts" node node_modules/vitest/vitest.mjs run ${lib.concatStringsSep " " tests}''} \
-      ${ownUiTestStep}${upstreamUiTestSteps}-e 's#write-cli-compat\.ts#write-cli-startup-metadata.ts#g' \
+      ${protocolValidatorsStep}${ownUiTestStep}${upstreamUiTestSteps}-e 's#write-cli-compat\.ts#write-cli-startup-metadata.ts#g' \
       $out
     cat >> $out <<'EOF'
     log_step "materialize @openclaw/ai dependencies" ${aiDependencyMaterializer}/bin/openclaw-materialize-ai-dependencies
