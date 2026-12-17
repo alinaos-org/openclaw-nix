@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.10.3";
   expectedIntegrity = "";
   packageName = "@openclaw/muse";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/muse/-/muse-2026.12.12.tgz";
-  npmIntegrity = "sha512-Xq4tm1GzIB2JiKOA+SZzcG6M1OdUpt4RfPeO3hPHjuu3fpqwdWOMAI5Pul+FEpUWJULZ7Hvb6MKTGWBrdjGOqA==";
-  npmShasum = "8cd0cc483dcc8c705c1fc1b40cb64f641afdda5a";
-  nixHash = "sha256-X2HPJqHEc9W4+KZfYixlh/cUYc6ss8XGo0lf+cYhk7g=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/muse/-/muse-2026.12.14.tgz";
+  npmIntegrity = "sha512-+kcW55PIjvZhM22CwvV7kdT9JBoCKfFWBbTrzeCfNmV4YQIWnSFtmVITy/MaQcEbSPpSWZ+M8dzRLSPMjDOjXw==";
+  npmShasum = "33465f0441db784cef196de3f019cdefd0ff4629";
+  nixHash = "sha256-eByahqQRre2nJdfptI103OPw+267wa8lEFmZ8Gw1cAs=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-XQDwgBlfRfya5JAoLFZa5nAbBChdgmT+VcSE1Kb3ikQ=";
+  npmDepsHash = "sha256-sH3WVNICSU3N2rG5x44id8MrxNaYmqijkIO5j/Qo+aQ=";
   npmPackageLockFile = "muse.package-lock.json";
-  npmPackageLockSha256 = "c013e92831f67e488e89f8c0a700e54742e763b4e9c5004f8358f322b44416fe";
+  npmPackageLockSha256 = "e1c7e7bb27d5155c3ead7ff9294bb222702ebd007b8e36f589be116938b9661a";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.12-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.12/openclaw-2026.12.12-dependency-evidence.zip";
-    assetNixHash = "sha256-WtEJHrMQz6exreBLW4FiUYB2NVaAxsGhO4ciNr8Vyg4=";
+    assetName = "openclaw-2026.12.14-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.14/openclaw-2026.12.14-dependency-evidence.zip";
+    assetNixHash = "sha256-cRu4lFkFLzmM2F4GtNIiIk4CQ4YHt9hIMJvuSN4f7lI=";
     source = "release";
-    sourceSha = "7ee53dbe2ecd10dd503a769da5d1395b4fa25e36";
-    generatedAt = "2026-12-15T05:27:58.930Z";
+    sourceSha = "2b74bd89eaeb454340f892c909d8c50dba9dff15";
+    generatedAt = "2026-12-17T02:21:22.567Z";
   };
   manifestId = "muse";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];

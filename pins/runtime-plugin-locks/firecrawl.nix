@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/firecrawl-plugin";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/firecrawl-plugin/-/firecrawl-plugin-2026.12.12.tgz";
-  npmIntegrity = "sha512-yGOve5FVtNVRJCFkkO+HqCQ03GnMi0OVelGB1qdLvU9f5vudew1v8AI3W1F+TDj+0xE26nQiprX2LVlDQYRBGQ==";
-  npmShasum = "2bb08c6ff9a5b0d9ad78937ab58cf7a8f8eb28dc";
-  nixHash = "sha256-uU62KGU+vA9hlWoqqaT6xLSkMKbW30ZBynBDApzy0H4=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/firecrawl-plugin/-/firecrawl-plugin-2026.12.14.tgz";
+  npmIntegrity = "sha512-Ae5HaGOhlXnX2BKiwmQl4tJvu7D5QCkB9jil+bs24xn+I9itkeBgdq7YxHDGU0AYLnnD7vaEsRFOQVoLIozEbw==";
+  npmShasum = "3da4c499f9aaef22e30293a57b7fc89fea545d69";
+  nixHash = "sha256-qCv+3TzLPqOmR2td5bcXwp55hqHpE1J5yJp3wVu8YlE=";
   dependencyMode = "bundled";
   manifestId = "firecrawl";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];

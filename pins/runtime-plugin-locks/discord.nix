@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.5.26";
   expectedIntegrity = "";
   packageName = "@openclaw/discord";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/discord/-/discord-2026.12.12.tgz";
-  npmIntegrity = "sha512-4swqm9j76zkpmds7mRAADed+blWVNu2hDNpSjZPneN9stdAKUBvmII7Xb0jwsv+62AmsRJod78r9muVrrplJWA==";
-  npmShasum = "2986b088c39534e29c0a7841bc085dad0a1eeaff";
-  nixHash = "sha256-NCbPBbfMVfI+BqT204I25SIJJLkxdizMpQr3eOGtvig=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/discord/-/discord-2026.12.14.tgz";
+  npmIntegrity = "sha512-BkfBfIBQWkPZtDX+biJmwkrcp1OJSMAzHhyustkRGrnUldB4ro5PKpip5t4jazldYJXihBKBxZODmJUkswsHGQ==";
+  npmShasum = "2281027426c7655f27dee66ff1cc2b0234b878d2";
+  nixHash = "sha256-PnYaX/36MWrkI4NXbnqpyveMKxtyUOr2+X0I3OqERpk=";
   dependencyMode = "bundled";
   manifestId = "discord";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];
