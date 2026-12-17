@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.9";
   expectedIntegrity = "";
   packageName = "@openclaw/mattermost";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/mattermost/-/mattermost-2026.12.12.tgz";
-  npmIntegrity = "sha512-LRV9yWGlleuvWiSGktPCVn8wR51ngTAZuJZz8xro85kqLMU1aWFPWIR06stURQWmeXUDNFwcOg+QMgRZISpRQQ==";
-  npmShasum = "2a886ee01a9c0209e9fefbc7585a65f789723480";
-  nixHash = "sha256-QPPR2hvZcNzivG3DDraQEjTd12lS5k3Zr10BAhCZNhs=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/mattermost/-/mattermost-2026.12.14.tgz";
+  npmIntegrity = "sha512-v3hFb37xBVEMOGS6wHdmLVn0QXH+gg6MHT3EURfWY+Dh4IinjQ/59l15cTiL0LBgkGUscLFNu07KH7IZZJ4XNA==";
+  npmShasum = "979cfa38c9fea4ebaba2d9d919c5a5190192d290";
+  nixHash = "sha256-MTO6J5en7GlvUAgMHjtrx3rkIYwqSmNeKodxaxihD8M=";
   dependencyMode = "bundled";
   manifestId = "mattermost";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];

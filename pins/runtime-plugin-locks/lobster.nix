@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.25";
   expectedIntegrity = "";
   packageName = "@openclaw/lobster";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/lobster/-/lobster-2026.12.12.tgz";
-  npmIntegrity = "sha512-d+Cldsq9SjQTZHketRfHsxjC3a2oFV4X4jiwHedqplO0pXrpNLwRAI05mcur4j10Mc3LkSSB/3FmGF3WuAuMbQ==";
-  npmShasum = "b95818b8ea353d98504171f634fd979b2a1b0f4f";
-  nixHash = "sha256-Fpgmmnbu/rOfhV9RxeBnhOpgw1o6ZyUEcTQD4NVXLy8=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/lobster/-/lobster-2026.12.14.tgz";
+  npmIntegrity = "sha512-WPj3CvklyhYoaTYvXHvIgR+TbB2xbI6L1Mb2Re612+Q1ovnGMJJrg9OTkpZwRbjtQzk6CTEbM/BgRt3mgdEGoQ==";
+  npmShasum = "5028c264771347fc8e449409aab0b982c58e35eb";
+  nixHash = "sha256-oXSLpCVYz+fBSfklZeGHfRMFdGeP/JR4h6TnaldcdWk=";
   dependencyMode = "bundled";
   manifestId = "lobster";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];

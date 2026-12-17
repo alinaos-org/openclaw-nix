@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/comfy-provider";
-  version = "2026.12.12";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/comfy-provider/-/comfy-provider-2026.12.12.tgz";
-  npmIntegrity = "sha512-ZsxnkvMNf45psB1kTV8nuNrgXjQ4un8+DAqPZgIUqLhiqTa+F6pivpNF6yRE9Sq7A10LJOvYMof9WWJYzh3ccQ==";
-  npmShasum = "90b249bd3f25f9466f9d7fb57476efb83787720e";
-  nixHash = "sha256-8lgrIRzZYpt6G18h+OMVwYJeds9eluTXnqmTRVVivpE=";
+  version = "2026.12.14";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/comfy-provider/-/comfy-provider-2026.12.14.tgz";
+  npmIntegrity = "sha512-ZFOuKE5ZyljaE9+5ZrV39JXcfh3vmG5DfjBNhYjCXv5uHieMAV3lYSVy3a3pZwRu+qly7Aujn4bleoDvfPSlhg==";
+  npmShasum = "2001bce286a180986f500a14d8b96ede9afa0373";
+  nixHash = "sha256-v7oeao8FjTZ3Nkgwhy42mVux54EMLiDuxqwCDFtiwA4=";
   dependencyMode = "none";
   manifestId = "comfy";
-  openclawCompat = ">=2026.12.12";
-  peerOpenClaw = ">=2026.12.12";
+  openclawCompat = ">=2026.12.14";
+  peerOpenClaw = ">=2026.12.14";
   runtimeExtensions = [
     "./dist/index.js"
   ];
