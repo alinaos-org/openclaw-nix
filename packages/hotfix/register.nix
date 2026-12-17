@@ -366,11 +366,18 @@
       return, and the patch anchors past it. On 2026.11.10 the test calls auth
       through the client's public export and follows the re-export to verify the
       issuer binding in its defining chunk.
+
+      Fixed upstream in 2026.12.13 (#217676, e950b2a7dd): the provider reads a client
+      or token set without an issuer as absent (hasMcpOAuthIssuer), and also checks it
+      in state(), the credentials status projection and reauth. From 2026.12.13 the
+      patch writes its receipt with upstreamNative and changes nothing (its tokens()
+      anchor no longer matches), and the test runs the same scenarios on upstream's
+      provider copies, without the marker or the reverted baseline.
     '';
     test = ./test-mcp-oauth-issuer-binding.mjs;
-    upstream = null;
-    upstreamStatus = "not reported";
-    removeWhen = "An openclaw/openclaw release whose MCP OAuth provider itself treats client information and tokens without an issuer as absent.";
+    upstream = "https://github.com/openclaw/openclaw/pull/217676";
+    upstreamStatus = "fixed in 2026.12.13 (e950b2a7dd); patched through 2026.12.12";
+    removeWhen = "The release table has no release below 2026.12.13: then drop the patch and keep the test as a check on upstream's binding (patch = null).";
   };
 
   # Not a patch: a check on the final tree, rerun after a plugin graft.
@@ -382,7 +389,8 @@
       MCP OAuth (CVE-2026-104850, GHSA-6qxp-vccf-f47h): the build fails if any copy of
       @modelcontextprotocol/sdk in the final tree is older than 1.31.0, the line that
       binds saved OAuth client information and tokens to their authorization server and
-      that mcpOAuthIssuerBinding relies on. A copy is any node_modules/@modelcontextprotocol/sdk
+      that mcpOAuthIssuerBinding (through 2026.12.12) and upstream's hasMcpOAuthIssuer
+      check (from 2026.12.13) rely on. A copy is any node_modules/@modelcontextprotocol/sdk
       package: the pnpm store, plugin node_modules under dist/extensions and
       dist-runtime/extensions, and grafted plugins, following module links out of the
       tree. 2026.10.5 ships 1.32.0 (2026.9.x shipped 1.30.0, without the binding).

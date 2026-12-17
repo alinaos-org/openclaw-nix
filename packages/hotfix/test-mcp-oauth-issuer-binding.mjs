@@ -7,7 +7,10 @@
 // again and stores stamped values, which the next refresh uses. A set stamped for
 // this server refreshes; one stamped for another server reaches the SDK, which
 // discards it. The same unstamped set through the provider with the patch reverted
-// is refreshed, so the test fails if the patch stops taking effect.
+// is refreshed, so the test fails if the patch stops taking effect. From 2026.12.13
+// OpenClaw binds the stored values itself (#217676) and the patch stands down
+// (receipt.upstreamNative): the same scenarios then run on upstream's provider
+// copies, without the patch's marker or the reverted baseline.
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -19,6 +22,9 @@ const [root] = process.argv.slice(2);
 const receipt = JSON.parse(fs.readFileSync(path.join(root, ".mcp-oauth-issuer-binding-hotfix.json"), "utf8"));
 assert.equal(receipt.id, "openclaw-nix-mcp-oauth-issuer-binding-v1");
 const MARKER = `/* ${receipt.id} */`;
+const native = receipt.upstreamNative === true;
+const providerFiles = native ? receipt.providerFiles : receipt.patchedFiles;
+assert(Array.isArray(providerFiles) && providerFiles.length > 0, "receipt lists no MCP OAuth provider copies");
 const HELPER = "openclawNixMcpOAuthIssuerBound";
 // The SDK's issuer binding, as literals that survive minification: sdk 1.31 on
 // refuses client information stamped for another authorization server; client 2.x
@@ -122,7 +128,7 @@ function pairedSdk(file, source) {
 }
 
 // OpenClaw's store: its mutations and the row parser that validates each write.
-const sourceName = receipt.patchedFiles.find((name) => /^dist\/mcp-oauth-[^/]+\.mjs$/.test(name));
+const sourceName = providerFiles.find((name) => /^dist\/mcp-oauth-[^/]+\.mjs$/.test(name));
 assert(sourceName, "receipt lacks the MCP OAuth provider chunk");
 const sourceFile = path.join(root, sourceName);
 async function exported(prefix, name) {
@@ -153,6 +159,12 @@ const mcpOAuthAuthorizationRequiredError = requiredError && (await import(pathTo
 const credentialsStatus = importsOf(read(sourceFile)).find(({names}) => names.some(({local}) => local === "projectMcpOAuthCredentialsStatus"));
 const projectMcpOAuthCredentialsStatus = credentialsStatus && (await import(pathToFileURL(importTarget(sourceFile, credentialsStatus.from)).href))[
   credentialsStatus.names.find(({local}) => local === "projectMcpOAuthCredentialsStatus").name];
+// From 2026.12.13 the provider's own issuer check (hasMcpOAuthIssuer, from the status
+// module; a minified import in the worker copies).
+const issuerCheck = importsOf(read(sourceFile)).find(({names}) => names.some(({local}) => local === "hasMcpOAuthIssuer"));
+const hasMcpOAuthIssuer = issuerCheck && (await import(pathToFileURL(importTarget(sourceFile, issuerCheck.from)).href))[
+  issuerCheck.names.find(({local}) => local === "hasMcpOAuthIssuer").name];
+assert(!native || typeof hasMcpOAuthIssuer === "function", "hasMcpOAuthIssuer not found in the provider chunk's imports");
 const sdkAuthFile = pairedSdk(sourceFile, read(sourceFile));
 // A 2.x package may re-export auth under its public name from a private chunk.
 const authImport = read(sourceFile).match(/await\s+import\((["'\x60])(@modelcontextprotocol\/client)\1\)/);
@@ -191,7 +203,12 @@ function providerFactory(name, source, store, {baseline = false} = {}) {
     try { new vm.Script(source.slice(start, at + 1)); region = source.slice(start, at + 1); } catch {}
   }
   assert(region, `${name}: provider factory end not found`);
-  assert(region.includes(MARKER), `${name}: the issuer helper is outside the provider region`);
+  if (!native) assert(region.includes(MARKER), `${name}: the issuer helper is outside the provider region`);
+  assert(!(native && baseline), `${name}: no baseline without the patch`);
+  // Upstream's tokens() ends `return <issuer check>(store.tokens) && canReuseStoredTokens(store) ? ...`.
+  const issuer = native ? region.match(/return\s+([\w$]+)\(\s*[\w$]+\.tokens\s*\)\s*&&\s*canReuseStoredTokens\(/)?.[1] : undefined;
+  assert(!native || issuer, `${name}: upstream's issuer check in tokens() not found`);
+  const issuerDefined = issuer && new RegExp(`function ${escape(issuer)}\\(`).test(region);
   if (baseline) {
     let edits = 0;
     region = region.replace(new RegExp(`${HELPER}\\(([\\w$]+)\\.(clientInformation, assertAuthorizationRedirectAllowed|tokens)\\)`, "g"), (match, local, field) => {
@@ -223,6 +240,7 @@ function providerFactory(name, source, store, {baseline = false} = {}) {
     ...(required ? {[required]: mcpOAuthAuthorizationRequiredError} : {}),
     ...(status ? {[status]: projectMcpOAuthCredentialsStatus} : {}),
     ...(urlLimit ? {[urlLimit]: urlLimitValue} : {}),
+    ...(issuer && !issuerDefined ? {[issuer]: hasMcpOAuthIssuer} : {}),
     URL, AbortSignal, structuredClone,
     readMcpOAuthStore: store.readMcpOAuthStore,
     mutateMcpOAuthStore: store.mutateMcpOAuthStore,
@@ -297,11 +315,15 @@ const quietly = async (run) => {
   try { return await run(); } finally { console.warn = warn; }
 };
 
-for (const name of receipt.patchedFiles) {
+for (const name of providerFiles) {
   const file = path.join(root, name);
   const source = read(file);
-  assert.equal(count(source, MARKER), 1, `${name}: marker`);
-  assert.equal(count(source, `${HELPER}(`), 3, `${name}: helper and its two uses`);
+  if (native) {
+    assert.equal(count(source, MARKER), 0, `${name}: patched although upstream binds the issuer`);
+  } else {
+    assert.equal(count(source, MARKER), 1, `${name}: marker`);
+    assert.equal(count(source, `${HELPER}(`), 3, `${name}: helper and its two uses`);
+  }
   const sdk = pairedSdk(file, source);
   assert(BINDINGS.some((binding) => read(sdk).includes(binding)), `${name}: its SDK auth() (${path.relative(root, sdk)}) lacks the issuer binding`);
 
@@ -317,7 +339,7 @@ for (const name of receipt.patchedFiles) {
     assert.equal(store.get(KEY).clientInformation.client_id, "unstamped-client");
   }
   // The same without the patch: the SDK refreshes with the unstamped set.
-  {
+  if (!native) {
     const {store, net} = scenario(saved("unstamped"));
     const provider = await open(providerFactory(name, source, store, {baseline: true}), false);
     assert.equal(await quietly(() => auth(provider, {serverUrl: SERVER, fetchFn: net.fetchFn})), "AUTHORIZED", `${name}: baseline did not refresh`);
@@ -365,5 +387,5 @@ for (const name of receipt.patchedFiles) {
     assert.equal(net.posts(`${AS}/register`).length, 1);
   }
 }
-assert(warnings.some((w) => w.includes("no 'issuer' property") || w.includes("no 'issuer' stamp")), "the SDK did not flag the baseline's unstamped tokens");
-console.log(`MCP OAuth issuer binding: unstamped credentials refused, stamped ones used, mismatches discarded by the SDK in ${receipt.patchedFiles.join(", ")}`);
+assert(native || warnings.some((w) => w.includes("no 'issuer' property") || w.includes("no 'issuer' stamp")), "the SDK did not flag the baseline's unstamped tokens");
+console.log(`MCP OAuth issuer binding${native ? " (upstream's, from 2026.12.13)" : ""}: unstamped credentials refused, stamped ones used, mismatches discarded by the SDK in ${providerFiles.join(", ")}`);

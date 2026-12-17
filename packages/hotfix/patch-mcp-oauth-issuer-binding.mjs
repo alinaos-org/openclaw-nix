@@ -63,6 +63,27 @@ function* scripts(dir) {
   }
 }
 
+// From 2026.12.13 OpenClaw does this itself (#217676, e950b2a7dd): its provider reads
+// a client or token set without an issuer as absent (hasMcpOAuthIssuer), and also in
+// state(), the credentials status and reauth. Patch nothing; record the provider
+// copies so the test checks upstream's binding on each.
+if (atLeast(version, "2026.12.13")) {
+  const providerFiles = [];
+  for (const file of scripts(dist)) {
+    const definitions = count(fs.readFileSync(file, "utf8"), FACTORY);
+    if (definitions === 0) continue;
+    const name = path.relative(root, file);
+    assert.equal(definitions, 1, `createMcpOAuthClientProvider repeated in ${name}`);
+    providerFiles.push(name);
+  }
+  assert(providerFiles.some((name) => /^dist\/mcp-oauth-[^/]+\.mjs$/.test(name)), "MCP OAuth provider chunk not found");
+  fs.writeFileSync(path.join(root, ".mcp-oauth-issuer-binding-hotfix.json"), JSON.stringify({
+    id: "openclaw-nix-mcp-oauth-issuer-binding-v1", upstreamVersion: version, upstreamNative: true, patchedFiles: [], providerFiles,
+  }, null, 2) + "\n");
+  console.log(`MCP OAuth: upstream binds saved credentials to their issuer from 2026.12.13; nothing patched in ${providerFiles.join(", ")}`);
+  process.exit(0);
+}
+
 const patchedFiles = [];
 for (const file of scripts(dist)) {
   const text = fs.readFileSync(file, "utf8");
