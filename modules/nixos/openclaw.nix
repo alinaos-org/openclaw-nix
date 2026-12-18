@@ -401,14 +401,15 @@ in {
       )
       (lib.filterAttrs (_: inst: inst.sessionIcons.enable) enabled);
 
-    users.users = lib.mapAttrs' (name: inst:
-      lib.nameValuePair inst.user {
-        isSystemUser = true;
-        inherit (inst) group;
-        home = "/var/lib/openclaw/${name}";
-        description = "OpenClaw gateway ${name}";
-      })
-    enabled;
+    users.users =
+      lib.mapAttrs' (name: inst:
+        lib.nameValuePair inst.user {
+          isSystemUser = true;
+          inherit (inst) group;
+          home = "/var/lib/openclaw/${name}";
+          description = "OpenClaw gateway ${name}";
+        })
+      enabled;
     users.groups = lib.mapAttrs' (_: inst: lib.nameValuePair inst.group {}) enabled;
 
     systemd.services = lib.mapAttrs' (name: inst: lib.nameValuePair "openclaw-${name}" (unitFor name inst)) enabled;

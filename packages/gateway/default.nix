@@ -314,11 +314,11 @@
   # is skipped (vitest fails on a filter that matches no file), and an excluded
   # name the file no longer has is reported; both are build-log warnings.
   upstreamUiTestSteps = lib.concatStrings (lib.mapAttrsToList (test: names: let
-    warn = msg: "echo ${lib.escapeShellArg "openclaw-nix: warning: ${msg} (README, Session icons)"} >&2";
-    nameChecks = lib.concatMapStrings (n: "grep -qF -- ${lib.escapeShellArg n} ${test} || ${warn "${test} has no test named \"${n}\": ownUiTestExclusions is stale"}; ") names;
-    run = ''log_step "test: upstream Control UI ${baseNameOf test}" node node_modules/vitest/vitest.mjs run --config ui/vitest.config.ts ${test} -t ${lib.escapeShellArg "^(?!.*(${lib.concatStringsSep "|" names}))"}'';
-  in "-e ${lib.escapeShellArg ''/log_step "pnpm prune --prod"/i if test -f ${test}; then ${nameChecks}${run}; else ${warn "${test} is gone: its upstream tests did not run"}; fi''} \\\n  ")
-  ownUiTestExclusions);
+      warn = msg: "echo ${lib.escapeShellArg "openclaw-nix: warning: ${msg} (README, Session icons)"} >&2";
+      nameChecks = lib.concatMapStrings (n: "grep -qF -- ${lib.escapeShellArg n} ${test} || ${warn "${test} has no test named \"${n}\": ownUiTestExclusions is stale"}; ") names;
+      run = ''log_step "test: upstream Control UI ${baseNameOf test}" node node_modules/vitest/vitest.mjs run --config ui/vitest.config.ts ${test} -t ${lib.escapeShellArg "^(?!.*(${lib.concatStringsSep "|" names}))"}'';
+    in "-e ${lib.escapeShellArg ''/log_step "pnpm prune --prod"/i if test -f ${test}; then ${nameChecks}${run}; else ${warn "${test} is gone: its upstream tests did not run"}; fi''} \\\n  ")
+    ownUiTestExclusions);
 
   # The gateway-build.sh step for ownUiTests. None when the picker is off: vitest
   # with no files would run the whole UI suite.

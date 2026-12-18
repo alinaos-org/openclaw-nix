@@ -187,16 +187,17 @@ in {
         })
       synced;
 
-    systemd.user.timers = lib.mapAttrs' (name: inst:
-      lib.nameValuePair "openclaw-${name}-ui-sync" {
-        Unit.Description = "Nightly ${name} Control UI overlay to git";
-        Timer = {
-          OnCalendar = inst.configOverlay.sync.onCalendar;
-          RandomizedDelaySec = "5m";
-          Persistent = true;
-        };
-        Install.WantedBy = ["timers.target"];
-      })
-    synced;
+    systemd.user.timers =
+      lib.mapAttrs' (name: inst:
+        lib.nameValuePair "openclaw-${name}-ui-sync" {
+          Unit.Description = "Nightly ${name} Control UI overlay to git";
+          Timer = {
+            OnCalendar = inst.configOverlay.sync.onCalendar;
+            RandomizedDelaySec = "5m";
+            Persistent = true;
+          };
+          Install.WantedBy = ["timers.target"];
+        })
+      synced;
   };
 }

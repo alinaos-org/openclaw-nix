@@ -235,16 +235,16 @@ in {
       # stringLength counts bytes, which is never fewer than characters, so this
       # bound is conservative.
       ++ lib.concatLists (lib.mapAttrsToList (name: entry:
-        lib.mapAttrsToList (filename: source: {
-          assertion = builtins.stringLength (builtins.readFile source) <= cfg.bootstrapMaxChars;
-          message = ''
-            ${option ["workspaces" name "files" filename]} is
-            ${toString (builtins.stringLength (builtins.readFile source))} bytes; OpenClaw truncates bootstrap files
-            over ${toString cfg.bootstrapMaxChars} characters. Move rare reference material into a skill.
-          '';
-        })
-        entry.files)
-      cfg.workspaces);
+          lib.mapAttrsToList (filename: source: {
+            assertion = builtins.stringLength (builtins.readFile source) <= cfg.bootstrapMaxChars;
+            message = ''
+              ${option ["workspaces" name "files" filename]} is
+              ${toString (builtins.stringLength (builtins.readFile source))} bytes; OpenClaw truncates bootstrap files
+              over ${toString cfg.bootstrapMaxChars} characters. Move rare reference material into a skill.
+            '';
+          })
+          entry.files)
+        cfg.workspaces);
 
     system.activationScripts.openclawAgentFiles = {
       deps = ["users"];

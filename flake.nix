@@ -130,7 +130,9 @@
       # (modules/workstation/env-references.nix); each workstation instance's
       # requiredEnvironment starts from it.
       envReferencesOf = import ./modules/workstation/env-references.nix lib;
-      mkWorkstationModule = {optionPath ? ["services" "openclaw" "workstation"]}:
+      mkWorkstationModule = {
+        optionPath ? ["services" "openclaw" "workstation"],
+      }:
         import ./modules/workstation/module.nix {inherit self nix-openclaw optionPath;};
     };
 
@@ -225,16 +227,16 @@
           ++ lib.optional (named "test-" != sorted (map (e: base e.test) (lib.filter (e: e.test != null) entries)))
           "test files and registered tests differ"
           ++ lib.concatLists (lib.mapAttrsToList (name: e:
-            lib.optional (e.test == null && !(has e "untested")) "${name}: no test and no reason"
-            ++ lib.optional (!(has e "fixes")) "${name}: no description"
-            ++ lib.optional (!(has e "removeWhen")) "${name}: no removal condition"
-            ++ lib.optional (e.upstream == null && !(has e "upstreamStatus")) "${name}: no upstream status"
-            ++ lib.optional (e.patch != null && !(lib.hasInfix "./${base e.patch}" applied)) "${name}: default.nix does not apply it"
-            ++ lib.optional (e.patch == null && e.test == null) "${name}: neither a patch nor a test"
-            ++ lib.optional (e.patch == null && e.test != null && !(lib.elem (base e.test) rerun)) "${name}: a check without a patch is not rerun on grafted trees (passthru.hotfixTests)"
-            ++ lib.optional (e.patch == null && e.marker != null) "${name}: a check without a patch has no marker"
-            ++ lib.optional (e.test != null && !(lib.hasInfix "./${base e.test}" applied)) "${name}: default.nix does not run its test")
-          register)
+              lib.optional (e.test == null && !(has e "untested")) "${name}: no test and no reason"
+              ++ lib.optional (!(has e "fixes")) "${name}: no description"
+              ++ lib.optional (!(has e "removeWhen")) "${name}: no removal condition"
+              ++ lib.optional (e.upstream == null && !(has e "upstreamStatus")) "${name}: no upstream status"
+              ++ lib.optional (e.patch != null && !(lib.hasInfix "./${base e.patch}" applied)) "${name}: default.nix does not apply it"
+              ++ lib.optional (e.patch == null && e.test == null) "${name}: neither a patch nor a test"
+              ++ lib.optional (e.patch == null && e.test != null && !(lib.elem (base e.test) rerun)) "${name}: a check without a patch is not rerun on grafted trees (passthru.hotfixTests)"
+              ++ lib.optional (e.patch == null && e.marker != null) "${name}: a check without a patch has no marker"
+              ++ lib.optional (e.test != null && !(lib.hasInfix "./${base e.test}" applied)) "${name}: default.nix does not run its test")
+            register)
           ++ lib.optional (sorted (lib.attrValues p.gateway-hotfixed.passthru.hotfixes) != sorted (map (e: e.marker) patches))
           "the package's passthru.hotfixes and the register's markers differ";
       in
