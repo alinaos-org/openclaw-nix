@@ -292,27 +292,28 @@ in {
       # stopped) and a restart (from the gateway) in the same transaction, and
       # systemd refuses the whole restart. Each runs the same sync; the
       # inactive twin's unit stays stopped.
-      home-manager.users.${user}.systemd.user.services = lib.concatMapAttrs (name: inst: let
-        unit = suffix: gateway:
-          lib.nameValuePair "openclaw-${name}${suffix}-heartbeat-checklists" {
-            Unit = {
-              Description = "Write the Nix heartbeat checklists into OpenClaw gateway ${name}'s heartbeat scratch${lib.optionalString (suffix != "") " (declarative twin)"}";
-              After = [gateway];
-              PartOf = [gateway];
+      home-manager.users.${user}.systemd.user.services =
+        lib.concatMapAttrs (name: inst: let
+          unit = suffix: gateway:
+            lib.nameValuePair "openclaw-${name}${suffix}-heartbeat-checklists" {
+              Unit = {
+                Description = "Write the Nix heartbeat checklists into OpenClaw gateway ${name}'s heartbeat scratch${lib.optionalString (suffix != "") " (declarative twin)"}";
+                After = [gateway];
+                PartOf = [gateway];
+              };
+              Service = {
+                Type = "simple";
+                RemainAfterExit = true;
+                ExecStart = "${tool}/bin/openclaw-heartbeat-checklists sync ${name}";
+              };
+              Install.WantedBy = [gateway];
             };
-            Service = {
-              Type = "simple";
-              RemainAfterExit = true;
-              ExecStart = "${tool}/bin/openclaw-heartbeat-checklists sync ${name}";
-            };
-            Install.WantedBy = [gateway];
-          };
-      in
-        lib.listToAttrs (
-          [(unit "" "${gatewayUnitFor name}.service")]
-          ++ lib.optional inst.declarativeTwin.enable (unit "-declarative" "${gatewayUnitFor name}-declarative.service")
-        ))
-      instances;
+        in
+          lib.listToAttrs (
+            [(unit "" "${gatewayUnitFor name}.service")]
+            ++ lib.optional inst.declarativeTwin.enable (unit "-declarative" "${gatewayUnitFor name}-declarative.service")
+          ))
+        instances;
     })
   ];
 }

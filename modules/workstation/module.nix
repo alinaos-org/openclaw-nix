@@ -1106,10 +1106,10 @@ in {
       # gateway: a deliberate credential boundary, or a key that never arrives
       # (OPENAI_API_KEY under unsetOpenAIApiKey). openclaw-doctor fails on it too.
       warnings = lib.concatLists (lib.mapAttrsToList (name: inst: let
-        stripped = lib.intersectLists inst.requiredEnvironment (strippedEnvironmentFor inst);
-      in
-        lib.optional (stripped != []) "OpenClaw instance ${name}: its config needs ${lib.concatStringsSep ", " stripped}, which its unit removes (unsetEnvironment, or unsetOpenAIApiKey for OPENAI_API_KEY), so the reference stays unresolved")
-      cfg.instances);
+          stripped = lib.intersectLists inst.requiredEnvironment (strippedEnvironmentFor inst);
+        in
+          lib.optional (stripped != []) "OpenClaw instance ${name}: its config needs ${lib.concatStringsSep ", " stripped}, which its unit removes (unsetEnvironment, or unsetOpenAIApiKey for OPENAI_API_KEY), so the reference stays unresolved")
+        cfg.instances);
 
       assertions =
         lib.optional (interactiveInstance != null) {
@@ -1191,62 +1191,63 @@ in {
           packageFor interactiveInstance interactiveInstanceConfig
         );
 
-        programs.openclaw.instances = lib.mapAttrs' (name: inst:
-          lib.nameValuePair (upstreamInstanceNameFor name) {
-            enable = true;
-            gatewayPort = inst.gatewayPort;
-            # Graft ids load as bundled from inside the (grafted) package —
-            # keeping them in the load-path list would shadow the trusted copy.
-            runtimePlugins = lib.subtractLists graftIds inst.runtimePlugins;
-            # Default package = the batteries bundle minus the stale bundled
-            # tools (see staleBundledTools above), swapped for the keyed-store
-            # graft build when graftIds is set.
-            # The skills visibility matrix (modules/openclaw-skills.nix) is
-            # applied on top of the imported profile JSON: baseline becomes
-            # agents.defaults.skills, and matrix agents get baseline ++ extras
-            # (explicit per-agent lists REPLACE defaults in OpenClaw, so the
-            # merge must happen here).
-            config = let
-              base = inst.configTransform (lib.importJSON inst.configFile);
-              sk = cfg.skills;
-              visibleBaseline = lib.subtractLists inst.deniedSkills sk.baseline;
-              skillsFor = id: lib.unique (lib.subtractLists inst.deniedSkills (visibleBaseline ++ sk.agents.${id}));
-              applyAgent = agent:
-                if agent ? id && sk.agents ? ${agent.id}
-                then agent // {skills = skillsFor agent.id;}
-                else agent;
-              # Only what the host sets: an explicit empty skills list would hide
-              # every skill, and an empty agents.list leaves no agent (not even
-              # the implicit main).
-              agents' =
-                (base.agents or {})
-                // {
-                  defaults =
-                    (base.agents.defaults or {})
-                    // lib.optionalAttrs (sk.baseline != [] || inst.deniedSkills != []) {skills = visibleBaseline;}
-                    // lib.optionalAttrs cfg.skipBootstrap {
-                      skipBootstrap = true;
-                    };
-                }
-                // lib.optionalAttrs (base.agents ? list) {
-                  list = map applyAgent base.agents.list;
-                }
-                # The current schema's roster: entries keyed by agent id.
-                // lib.optionalAttrs (base.agents ? entries) {
-                  entries =
-                    lib.mapAttrs (
-                      id: agent:
-                        if sk.agents ? ${id}
-                        then agent // {skills = skillsFor id;}
-                        else agent
-                    )
-                    base.agents.entries;
-                };
-            in
-              base // {agents = agents';};
-            package = profilePackageFor name inst;
-          })
-        cfg.instances;
+        programs.openclaw.instances =
+          lib.mapAttrs' (name: inst:
+            lib.nameValuePair (upstreamInstanceNameFor name) {
+              enable = true;
+              gatewayPort = inst.gatewayPort;
+              # Graft ids load as bundled from inside the (grafted) package —
+              # keeping them in the load-path list would shadow the trusted copy.
+              runtimePlugins = lib.subtractLists graftIds inst.runtimePlugins;
+              # Default package = the batteries bundle minus the stale bundled
+              # tools (see staleBundledTools above), swapped for the keyed-store
+              # graft build when graftIds is set.
+              # The skills visibility matrix (modules/openclaw-skills.nix) is
+              # applied on top of the imported profile JSON: baseline becomes
+              # agents.defaults.skills, and matrix agents get baseline ++ extras
+              # (explicit per-agent lists REPLACE defaults in OpenClaw, so the
+              # merge must happen here).
+              config = let
+                base = inst.configTransform (lib.importJSON inst.configFile);
+                sk = cfg.skills;
+                visibleBaseline = lib.subtractLists inst.deniedSkills sk.baseline;
+                skillsFor = id: lib.unique (lib.subtractLists inst.deniedSkills (visibleBaseline ++ sk.agents.${id}));
+                applyAgent = agent:
+                  if agent ? id && sk.agents ? ${agent.id}
+                  then agent // {skills = skillsFor agent.id;}
+                  else agent;
+                # Only what the host sets: an explicit empty skills list would hide
+                # every skill, and an empty agents.list leaves no agent (not even
+                # the implicit main).
+                agents' =
+                  (base.agents or {})
+                  // {
+                    defaults =
+                      (base.agents.defaults or {})
+                      // lib.optionalAttrs (sk.baseline != [] || inst.deniedSkills != []) {skills = visibleBaseline;}
+                      // lib.optionalAttrs cfg.skipBootstrap {
+                        skipBootstrap = true;
+                      };
+                  }
+                  // lib.optionalAttrs (base.agents ? list) {
+                    list = map applyAgent base.agents.list;
+                  }
+                  # The current schema's roster: entries keyed by agent id.
+                  // lib.optionalAttrs (base.agents ? entries) {
+                    entries =
+                      lib.mapAttrs (
+                        id: agent:
+                          if sk.agents ? ${id}
+                          then agent // {skills = skillsFor id;}
+                          else agent
+                      )
+                      base.agents.entries;
+                  };
+              in
+                base // {agents = agents';};
+              package = profilePackageFor name inst;
+            })
+          cfg.instances;
 
         # Upstream's generated user units still lack an [Install] section, so
         # add WantedBy=default.target ourselves; and it does not expose
@@ -1460,17 +1461,18 @@ in {
               };
             })
           canaryInstances;
-        systemd.user.timers = lib.mapAttrs' (name: inst:
-          lib.nameValuePair "openclaw-${name}-canary" {
-            Unit.Description = "OpenClaw ${name} canary";
-            Timer = {
-              OnCalendar = inst.canary.onCalendar;
-              RandomizedDelaySec = "15m";
-              Persistent = true;
-            };
-            Install.WantedBy = ["timers.target"];
-          })
-        canaryInstances;
+        systemd.user.timers =
+          lib.mapAttrs' (name: inst:
+            lib.nameValuePair "openclaw-${name}-canary" {
+              Unit.Description = "OpenClaw ${name} canary";
+              Timer = {
+                OnCalendar = inst.canary.onCalendar;
+                RandomizedDelaySec = "15m";
+                Persistent = true;
+              };
+              Install.WantedBy = ["timers.target"];
+            })
+          canaryInstances;
       };
 
       # Interactive CLI runs (openclaw status / plugins / logs ...) must consume
