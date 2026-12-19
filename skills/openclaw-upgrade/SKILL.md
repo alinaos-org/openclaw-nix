@@ -69,7 +69,8 @@ generic scripts their host defaults. If there is no host profile, stop and write
    running sessions and for scheduled runs due in the window, clear the
    [restart hazards](references/lessons.md#restart-hazards), activate, wait out each
    gateway's [first start](references/lessons.md#first-start-on-a-new-release), restart
-   any keep-old instance, check every instance's version, run the
+   any keep-old instance that runs (never start an off instance), check every
+   instance's version, run the
    canaries and the [native UI check](references/lessons.md#native-control-ui), and read
    each gateway's startup log.
 7. **Record** the release, timings and anything that surprised you, and fold lessons into
@@ -109,8 +110,11 @@ step ends with what must be true before the next.
    output only after confirming it is the exact candidate
    ([unchanged cache recovery](references/recovery.md#unchanged-cache-recovery)).
 6. **Instances.** List every declared instance, not only the main one, and decide for
-   each whether it follows the release or stays frozen as a recovery pin. Done when each
-   has a recorded follow-or-freeze decision.
+   each whether it follows the release or stays frozen as a recovery pin. An off
+   instance (installed but not started by activation or boot) still follows: it is
+   qualified on copies every release, because nothing else exercises it, and its state
+   migrates only at its next start. Done when each has a recorded follow-or-freeze
+   decision.
 7. **Builds.** Run heavy builds outside every gateway's cgroup and memory-capped
    ([builds](references/lessons.md#builds)), with full output in a persistent log and no
    client-side timeout. A system closure does not run every flake check: build the
@@ -131,7 +135,7 @@ step ends with what must be true before the next.
    interruption or a success line alone as no evidence: read the service and system
    state. Done when the system profile is the candidate; gateway adoption is the next
    step.
-10. **Startup.** For each gateway: unit state and restart count, the running package and
+10. **Startup.** For each gateway that runs (an off instance must stay inactive): unit state and restart count, the running package and
     version, and its real log sink (an empty journal proves nothing when output goes to
     a file). Wait for readiness, not just an active unit. Check the host's config
     preservation, hooks and skills, [stray plugin installs](references/lessons.md#stray-plugin-installs),
@@ -142,7 +146,7 @@ step ends with what must be true before the next.
     and compare with the follow-or-freeze decisions. A keep-old instance keeps its old
     process until restarted, and a fenced binary refuses to run without its own state
     directory; that refusal is the fence working.
-12. **Canaries.** Agent list and a known-good model call on every upgraded gateway, plus
+12. **Canaries.** Agent list and a known-good model call on every running upgraded gateway, plus
     one per newly enabled model (a catalog entry proves no entitlement). If a call
     reports a migration or ownership error, use
     [startup admission recovery](references/recovery.md#startup-admission-recovery).
