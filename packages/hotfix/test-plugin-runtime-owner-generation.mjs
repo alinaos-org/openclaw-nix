@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -164,8 +164,39 @@ assert.notEqual(
 const factsSource = fs.readFileSync(factsFile, "utf8");
 assert.match(factsSource, /([\w$]+)\.readOnly && !\1\.loadRuntimePlugins && !\1\.runtimePluginOwnerIds && !\1\.runtimePluginSelections/,
   "read-only preparation ignores the owner");
-assert.match(factsSource, /([\w$]+)\.runtimePluginOwnerIds \|\| \1\.runtimePluginSelections \|\| ![\w$]+ \? [\w$]+\(\{\s*\.\.\.\1\.loadRuntimePlugins \? \{ basePluginIds: \1\.runtimePluginOwnerIds \?\? \[\]/,
+const asyncRegistry = receipt.upstreamVersion.localeCompare("2026.12.15", "en", { numeric: true }) >= 0;
+assert.match(factsSource, asyncRegistry
+  ? /([\w$]+)\.runtimePluginOwnerIds \|\| \1\.runtimePluginSelections \|\| ![\w$]+ \? await [\w$]+\(\{\s*\.\.\.\1\.loadRuntimePlugins \? \{ basePluginIds: \1\.runtimePluginOwnerIds \?\? \[\]/
+  : /([\w$]+)\.runtimePluginOwnerIds \|\| \1\.runtimePluginSelections \|\| ![\w$]+ \? [\w$]+\(\{\s*\.\.\.\1\.loadRuntimePlugins \? \{ basePluginIds: \1\.runtimePluginOwnerIds \?\? \[\]/,
   "workspace registry load ignores the owner");
+
+if (asyncRegistry) {
+  // Expose the private workspace function on a separate import of the packaged chunk.
+  const url = pathToFileURL(factsFile).href + "?owner-test";
+  const hook = registerHooks({
+    load(specifier, context, next) {
+      if (specifier !== url) return next(specifier, context);
+      return { format: "module", shortCircuit: true, source: factsSource + "\nexport { prepareWorkspacePluginRegistries };" };
+    },
+  });
+  const { prepareWorkspacePluginRegistries } = await import(url).finally(() => hook.deregister());
+  const base = { plugins: [pluginRecord("provider")] };
+  for (const loadRuntimePlugins of [false, true]) {
+    const retained = [];
+    const loaded = generation.pluginRegistry;
+    const result = await prepareWorkspacePluginRegistries(
+      { ...workspace, ...supportInput, readOnly: true, loadRuntimePlugins },
+      generation.pluginMetadataSnapshot, (registry) => retained.push(registry),
+      undefined, false, { pluginRegistry: base }, undefined, undefined,
+      async ({ basePluginIds }) => {
+        assert.deepEqual(basePluginIds, loadRuntimePlugins ? ["factory-runtime"] : ["provider", "factory-runtime"]);
+        return loaded;
+      },
+    );
+    assert.equal(result.runtimePluginRegistry, loaded);
+    assert.equal(retained.at(-1), loaded, "registry must be resolved before retention");
+  }
+}
 
 const ownerSource = fs.readFileSync(fileForChange("owner-identity"), "utf8");
 assert.match(ownerSource, /runtimePluginOwnerIds:\s*([\w$]+)\.runtimePluginOwnerIds,\s*runtimePluginSelections:\s*\1\.runtimePluginSelections,\s*config:\s*\1\.readOnly/,

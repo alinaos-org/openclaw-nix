@@ -74,10 +74,15 @@
       deadline), which the test's fixture now supplies and checks. On 2026.11.10
       the test exercises the packaged armGatewayShutdownHardExitWatchdog wrapper
       alongside the compact timer, including the formatter it passes through.
+      2026.12.15 passes "admission" or "shutdown" to armForceExitTimer and reads
+      budget.timeoutMs from the accepted request. A branch gated from 12.15 clamps
+      that shared deadline to 180 s for stops, keeping the 10 s fresh-process limit
+      and every restart budget. The test exercises managed admission and shutdown,
+      cleanup retention, numeric exit codes and the watchdog.
     '';
     test = ./test-stop-budget.mjs;
     upstream = null;
-    upstreamStatus = "drain bounded upstream from 2026.10.6 (openclaw/openclaw#171308) and removed in 2026.11.5 (stop aborts active work); 2026.12.1 still uses the native budget for the stop hard exit (armForceExitTimer(budget.timeoutMs)); not reported";
+    upstreamStatus = "drain bounded upstream from 2026.10.6 (openclaw/openclaw#171308) and removed in 2026.11.5 (stop aborts active work); 2026.12.15 still uses the native budget (up to 325 s) for the stop hard exit; not reported";
     removeWhen = "Upstream bounds a stop's hard exit below the native budget (or makes it configurable).";
   };
 
@@ -292,10 +297,14 @@
       admission loads the published runtime through params.context.loadReplyDispatchRuntime
       (2026.12.12 also awaits waitForPendingAgentModel first in the same try block), so
       the owner is declared just before that load, gated from 2026.12.6.
+      From 2026.12.15 prepareWorkspacePluginRegistries awaits loadRuntimeRegistry;
+      the workspace-owner-load anchor requires and keeps that await while adding the
+      authenticated owner to the base plugin IDs. The test exercises the async loader
+      and checks that the resolved registry is retained and returned.
     '';
     test = ./test-plugin-runtime-owner-generation.mjs;
     upstream = "https://github.com/openclaw/openclaw/pull/177903";
-    upstreamStatus = "PR last checked open on 2026-12-15; 2026.12.12 still omits the authenticated owner at admission";
+    upstreamStatus = "PR last checked open on 2026-12-18; 2026.12.15 still omits the authenticated owner at admission";
     removeWhen = "An OpenClaw release carries the authenticated runtime plugin owner into the run-prepared generation.";
   };
 
@@ -448,10 +457,15 @@
       visible policy also carries upstream's telegramPostingRestrictions (kept as upstream
       reads it, from the spawn options) and its delegated policy is a member expression
       (P.policy); the compact branch accepts both.
+      From 2026.12.15 visible spawns read the inherited deny list from the prepared
+      delegation, which can append fallback denies. The patch matches the preparation
+      and the policy together and filters the prepared list, keeping the grant and
+      Telegram restrictions intact. Hidden spawns already rewrite the context before
+      delegation.
     '';
     test = ./test-spawn-target-owned-mcp.mjs;
     upstream = null;
-    upstreamStatus = "not reported: upstream keeps a child within its requester by design. 2026.10.10 adds an operator grant, agents.entries.<id>.subagents.delegateToolsTo, that waives the requester's own tools.deny for named native targets, but only for deny-only requesters on a Gateway-native surface (an inherited allowlist refuses the spawn), and it waives the whole local deny, not only the target's MCP servers. 2026.12.1: still inherits ctx.inheritedToolAllowlist/Denylist unchanged";
+    upstreamStatus = "not reported: upstream keeps a child within its requester by design. 2026.10.10 adds an operator grant, agents.entries.<id>.subagents.delegateToolsTo, that waives the requester's own tools.deny for named native targets, but only for deny-only requesters on a Gateway-native surface (an inherited allowlist refuses the spawn), and it waives the whole local deny, not only the target's MCP servers. 2026.12.1: still inherits ctx.inheritedToolAllowlist/Denylist unchanged. 2026.12.15 adds delegateToolsWithoutOwnAllowlist (openclaw/openclaw#218452), which waives a requester-local tools.allow for named targets, but a restrictive profile such as coding still refuses the grant, and it has no per-MCP-server filter";
     removeWhen = "Upstream lets a cross-agent child keep the target agent's own scoped MCP servers (or the host moves to delegateToolsTo and its restrictions fit), or nova stops scoping MCP servers to single agents.";
   };
 
