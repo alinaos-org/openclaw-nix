@@ -25,8 +25,9 @@ One file an agent can act on without the conversation that wrote it. Sections:
   `openclaw-nix` input is updated, and what may not be edited (a canonical checkout, for
   example).
 - **Instances**: one row per gateway: name, unit, state directory and config file, the
-  package attribute it runs, follows or frozen, keep-old on activation or not, its CLI
-  wrapper, and the agent and expected model of its canary.
+  package attribute it runs, follows or frozen, keep-old on activation or not, on or
+  off (an off instance is installed and kept updated but never started by activation
+  or boot), its CLI wrapper, and the agent and expected model of its canary.
 - **Build**: the candidate's attributes, memory limits, and anything else heavy that
   runs on the host.
 - **Checks**: the contracts to build for a release, including the one asserting the
