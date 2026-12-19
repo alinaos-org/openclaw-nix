@@ -32,20 +32,38 @@ if (atLeast(receipt.upstreamVersion, "2026.11.5")) {
   const patchedSrc = source.slice(start, end);
   assert(patchedSrc.includes(receipt.clampedLine), "armForceExitTimer is unpatched");
   const isRestartName = source.slice(head.index, start).match(new RegExp(`const ([\\w$]+)\\s*=\\s*${actionName.replace(/\$/g, "\\$")}\\s*!==\\s*["\\x60]stop["\\x60];`))[1];
-  const timerName = patchedSrc.match(/if\s*\(([\w$]+)\s*\|\|\s*([\w$]+)\.waitingForStop\s*&&\s*!getManagedUpdateOwner\(\)\)\s*return;/);
+  // 12.15 passes a phase, closes over the refreshed budget and hoists
+  // ownsProcessLifecycle to a boolean in runGatewayLoop.
+  const v1215 = atLeast(receipt.upstreamVersion, "2026.12.15");
+  const timerName = v1215
+    ? patchedSrc.match(/if\s*\(([\w$]+)\s*\|\|\s*\(getManagedUpdateOwner\(\)\s*\?\s*[\w$]+\s*===\s*["\x60]admission["\x60]\s*:\s*([\w$]+)\.waitingForStop\)\)\s*return;/)
+    : patchedSrc.match(/if\s*\(([\w$]+)\s*\|\|\s*([\w$]+)\.waitingForStop\s*&&\s*!getManagedUpdateOwner\(\)\)\s*return;/);
   const deadlineName = patchedSrc.match(/([\w$]+)\s*=\s*performance\$1\.now\(\)\s*\+\s*[\w$]+;/);
-  const paramsName = patchedSrc.match(/if\s*\(([\w$]+)\.ownsProcessLifecycle\s*===\s*true\)/);
+  const paramsName = v1215
+    ? patchedSrc.match(/if\s*\(([\w$]+)\)\s*\{\s*[\w$]+\.unref\(\);/)
+    : patchedSrc.match(/if\s*\(([\w$]+)\.ownsProcessLifecycle\s*===\s*true\)/);
   assert(timerName && deadlineName && paramsName, "armForceExitTimer shape changed");
-  const exitCode = patchedSrc.match(/const [\w$]+\s*=\s*([\w$]+)\.nativeStopBudget\s*&&\s*!([\w$]+)\s*&&\s*!([\w$]+);/);
-  const retainer = patchedSrc.match(/([\w$]+)\.retain\(forceExitAfterStabilityBundle\(([\w$]+)\s*\?\s*["\x60]gateway\.restart_shutdown_timeout["\x60]\s*:\s*["\x60]gateway\.stop_shutdown_timeout["\x60]/);
+  if (v1215) {
+    const owner = source.match(/function runGatewayLoop\(([\w$]+)\)\s*\{\s*const ([\w$]+)\s*=\s*\1\.ownsProcessLifecycle\s*===\s*true;/);
+    assert.equal(owner?.[2], paramsName[1], "watchdog guard lost lifecycle ownership");
+  }
+  const exitCode = v1215
+    ? patchedSrc.match(/const [\w$]+\s*=\s*([\w$]+)\.nativeStopBudget\s*&&\s*!([\w$]+)\s*&&\s*!([\w$]+)\s*\?\s*0\s*:\s*1;/)
+    : patchedSrc.match(/const [\w$]+\s*=\s*([\w$]+)\.nativeStopBudget\s*&&\s*!([\w$]+)\s*&&\s*!([\w$]+);/);
+  const retainer = v1215
+    ? patchedSrc.match(/([\w$]+)\.retain\(forceExitAfterStabilityBundle\(([\w$]+)\s*\?\s*["\x60]gateway\.restart_shutdown_timeout["\x60]\s*:\s*["\x60]gateway\.stop_shutdown_timeout["\x60],\s*[\w$]+,\s*([\w$]+)\)\)/)
+    : patchedSrc.match(/([\w$]+)\.retain\(forceExitAfterStabilityBundle\(([\w$]+)\s*\?\s*["\x60]gateway\.restart_shutdown_timeout["\x60]\s*:\s*["\x60]gateway\.stop_shutdown_timeout["\x60]/);
   const wrappedWatchdog = atLeast(receipt.upstreamVersion, "2026.11.10");
   const wrapper = wrappedWatchdog ? source.match(/function armGatewayShutdownHardExitWatchdog\([^{}]+\)\s*\{\s*return armShutdownHardExitWatchdog\(\{[^{}]*onError:[^{}]*=>\{[^}]*\$\{formatErrorMessage\([\w$]+\)\}[^}]*\}\}\)\s*;?\}/)?.[0] : "";
   assert(!wrappedWatchdog || wrapper, "packaged hard-exit watchdog wrapper moved");
-  const watchdogName = patchedSrc.match(wrappedWatchdog ? /([\w$]+)\s*=\s*armGatewayShutdownHardExitWatchdog\(/ : /([\w$]+)\s*=\s*armShutdownHardExitWatchdog\(\{/);
+  const watchdogName = v1215
+    ? patchedSrc.match(/([\w$]+)\s*=\s*armGatewayShutdownHardExitWatchdog\([\w$]+\s*\+\s*HARD_EXIT_WATCHDOG_GRACE_MS,\s*gatewayLog\$1\)/)
+    : patchedSrc.match(wrappedWatchdog ? /([\w$]+)\s*=\s*armGatewayShutdownHardExitWatchdog\(/ : /([\w$]+)\s*=\s*armShutdownHardExitWatchdog\(\{/);
   assert(exitCode && retainer && watchdogName && retainer[2] === isRestartName, "hard-exit callback shape changed");
-  const forceExitParam = patchedSrc.match(/^const armForceExitTimer\s*=\s*\(?([\w$]+)\)?\s*=>/)[1];
-  const baselineSrc = patchedSrc.replace(` : !${isRestartName} ? Math.min(${forceExitParam}, ${seconds(hardExitMs)}) /* openclaw-nix-stop-budget-v1 */ : `, " : ");
-  assert(!baselineSrc.includes("openclaw-nix-stop-budget-v1") && baselineSrc.includes(`Math.min(${forceExitParam}, 1e4) : ${forceExitParam};`), "baseline reversal failed");
+  if (v1215) assert.equal(retainer[3], exitCode[3], "hard exit lost shutdown failure");
+  const timeoutExpr = v1215 ? `${exitCode[1]}.timeoutMs` : patchedSrc.match(/^const armForceExitTimer\s*=\s*\(?([\w$]+)\)?\s*=>/)[1];
+  const baselineSrc = patchedSrc.replace(` : !${isRestartName} ? Math.min(${timeoutExpr}, ${seconds(hardExitMs)}) /* openclaw-nix-stop-budget-v1 */ : `, " : ");
+  assert(!baselineSrc.includes("openclaw-nix-stop-budget-v1") && baselineSrc.includes(`Math.min(${timeoutExpr}, 1e4) : ${timeoutExpr};`), "baseline reversal failed");
 
   // 2026.11.6 hands the hard-exit watchdog upstream's pending-close-steps
   // formatter (describePending), read when the watchdog is armed, so it must be
@@ -53,23 +71,34 @@ if (atLeast(receipt.upstreamVersion, "2026.11.5")) {
   const v116 = atLeast(receipt.upstreamVersion, "2026.11.6");
   const describePending = () => "fixture pending steps";
   // One timer instance per accepted request, as upstream builds it.
-  const arm = (src, action, budgetMs, restartIntent) => {
+  const arm = (src, action, budgetMs, restartIntent, { managed = false, native = false } = {}) => {
+    const exitWork = {}, retained = [];
     const timers = [], watchdogs = [], describers = [], warnings = [], exits = [], pending = [], vars = {
       [actionName]: action, [intentName]: restartIntent, [isRestartName]: action !== "stop",
       [timerName[1]]: null, [timerName[2]]: { waitingForStop: false }, [deadlineName[1]]: undefined,
-      [paramsName[1]]: { ownsProcessLifecycle: true },
-      [exitCode[1]]: { nativeStopBudget: false }, [exitCode[2]]: false, [exitCode[3]]: undefined,
-      [retainer[1]]: { retain: (x) => x }, [watchdogName[1]]: null,
+      [paramsName[1]]: v1215 ? true : { ownsProcessLifecycle: true },
+      [exitCode[1]]: { timeoutMs: budgetMs, nativeStopBudget: native }, [exitCode[2]]: false, [exitCode[3]]: undefined,
+      [retainer[1]]: { retain: (x) => { retained.push(x); return x; } }, [watchdogName[1]]: null,
       gatewayLog$1: { warn: (line) => warnings.push(line) }, formatErrorMessage: String,
-      forceExitAfterStabilityBundle: (reason, code) => { exits.push([reason, code]); },
-      getManagedUpdateOwner: () => null, performance$1: { now: () => 1000 }, HARD_EXIT_WATCHDOG_GRACE_MS: 2000,
+      forceExitAfterStabilityBundle: (reason, code) => { exits.push([reason, code]); return exitWork; },
+      getManagedUpdateOwner: () => managed ? {} : null, performance$1: { now: () => 1000 }, HARD_EXIT_WATCHDOG_GRACE_MS: 2000,
       formatGatewayPendingCloseSteps: describePending,
       setTimeout: (f, ms) => { const t = { f, ms, unref() {} }; timers.push(t); return t; },
       armShutdownHardExitWatchdog: ({ delayMs, describePending }) => { watchdogs.push(delayMs); describers.push(describePending); return { reportPending: () => pending.push(delayMs) }; },
     };
     const scope = new Proxy(vars, { has: (_, k) => k in vars, get: (t, k) => t[k], set: (t, k, v) => { t[k] = v; return true; } });
     const fn = vm.runInNewContext(`(function () { with (scope) { ${wrapper}\n${src}\nreturn armForceExitTimer; } })()`, { scope, Math });
-    fn(budgetMs);
+    if (v1215) {
+      fn("admission");
+      if (managed) {
+        assert.equal(timers.length, 0, "managed admission armed a timer");
+        assert.equal(watchdogs.length, 0, "managed admission armed a watchdog");
+        assert.equal(vars[deadlineName[1]], undefined, "managed admission set a deadline");
+      }
+      if (action === "restart" || action === "external-restart") fn("shutdown");
+    } else {
+      fn(budgetMs);
+    }
     assert.equal(timers.length, 1, "no hard-exit timer armed");
     assert.deepEqual(watchdogs, [timers[0].ms + 2000], "watchdog not aligned with the hard exit");
     assert.deepEqual(describers, [v116 ? describePending : undefined], "watchdog pending-steps formatter not upstream's");
@@ -79,7 +108,11 @@ if (atLeast(receipt.upstreamVersion, "2026.11.5")) {
     // only "gateway.stop_shutdown_timeout"), and from 11.6 it asks the watchdog
     // to report pending close steps first.
     timers[0].f();
-    assert.deepEqual(exits, [[action === "stop" ? "gateway.stop_shutdown_timeout" : "gateway.restart_shutdown_timeout", 1]], "hard exit reason");
+    assert.deepEqual(exits, [[action === "stop" ? "gateway.stop_shutdown_timeout" : "gateway.restart_shutdown_timeout", native ? 0 : 1]], "hard exit reason");
+    if (v1215) {
+      assert.equal(retained.length, 1, "cleanup must retain the hard exit once");
+      assert.equal(retained[0], exitWork, "cleanup lost the hard exit");
+    }
     assert(warnings.length === 1 && warnings[0].includes("pending close steps: fixture pending steps"), "deadline warning lost the pending close steps");
     assert.deepEqual(pending, v116 ? [timers[0].ms + 2000] : [], "deadline did not report pending close steps through the watchdog");
     return timers[0].ms;
@@ -100,6 +133,12 @@ if (atLeast(receipt.upstreamVersion, "2026.11.5")) {
     assert.equal(patched, expected, `${action} ${budgetMs}: patched hard exit`);
     assert.equal(patched, action === "stop" ? Math.min(hardExitMs, base) : base, `${action} ${budgetMs}: clamp must be min(clamp, upstream) on stop, upstream on restart`);
     assert(patched <= base);
+  }
+  if (v1215) {
+    assert.equal(arm(patchedSrc, "stop", 325000, undefined, { native: true }), hardExitMs);
+    for (const src of [patchedSrc, baselineSrc]) {
+      assert.equal(arm(src, "restart", 325000, undefined, { managed: true }), 325000);
+    }
   }
   assert.equal(arm(baselineSrc, "stop", 325000, undefined), 325000, "baseline is not upstream's native budget");
   console.log(`PASS ${receipt.upstreamVersion} armForceExitTimer: stop hard exit ${hardExitMs / 1e3}s, only ever lowered; restart policy unchanged`);

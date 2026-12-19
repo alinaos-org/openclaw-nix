@@ -249,6 +249,8 @@ replaceExact({
 
 // In prepareWorkspacePluginRegistries the base registry is baseRegistry (`d` from
 // 2026.11.5) and the explicit base ids are basePluginIds (`s`).
+// From 2026.12.15 the loader is async. Retain the resolved registry, not its promise.
+const awaitRegistry = atLeast(version, "2026.12.15") ? "await " : "";
 replaceExact({
   id: "workspace-owner-load",
   ...pick(
@@ -259,9 +261,9 @@ replaceExact({
 \t\t...input.loadRuntimePlugins ? { basePluginIds: input.runtimePluginOwnerIds ?? [] } : baseRegistry ? { basePluginIds: [...new Set([...listRuntimePluginIdsFromRegistry(baseRegistry), ...input.runtimePluginOwnerIds ?? []])] } : basePluginIds !== void 0 ? { basePluginIds: [...new Set([...basePluginIds, ...input.runtimePluginOwnerIds ?? []])] } : input.runtimePluginOwnerIds ? { basePluginIds: input.runtimePluginOwnerIds } : {},`,
     },
     {
-      before: `\tconst p = e.runtimePluginSelections || !d ? c({
+      before: `\tconst p = e.runtimePluginSelections || !d ? ${awaitRegistry}c({
 \t\t...e.loadRuntimePlugins ? { basePluginIds: [] } : d ? { basePluginIds: listRuntimePluginIdsFromRegistry(d) } : s !== void 0 ? { basePluginIds: s } : {},`,
-      after: `\tconst p = e.runtimePluginOwnerIds || e.runtimePluginSelections || !d ? c({
+      after: `\tconst p = e.runtimePluginOwnerIds || e.runtimePluginSelections || !d ? ${awaitRegistry}c({
 \t\t...e.loadRuntimePlugins ? { basePluginIds: e.runtimePluginOwnerIds ?? [] } : d ? { basePluginIds: [...new Set([...listRuntimePluginIdsFromRegistry(d), ...e.runtimePluginOwnerIds ?? []])] } : s !== void 0 ? { basePluginIds: [...new Set([...s, ...e.runtimePluginOwnerIds ?? []])] } : e.runtimePluginOwnerIds ? { basePluginIds: e.runtimePluginOwnerIds } : {},`,
     },
   ),

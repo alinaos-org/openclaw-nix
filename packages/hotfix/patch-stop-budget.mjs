@@ -48,9 +48,26 @@ if (atLeast(version, "2026.11.5")) {
   const restartDecls = [...body.matchAll(new RegExp(`\\bconst ([\\w$]+)\\s*=\\s*${esc(action)}\\s*!==\\s*["\\x60]stop["\\x60];`, "g"))];
   assert.equal(restartDecls.length, 1, "stop-budget: isRestart declaration moved");
   const isRestart = restartDecls[0][1];
-  const timers = [...body.matchAll(new RegExp(`const armForceExitTimer\\s*=\\s*\\(?([\\w$]+)\\)?\\s*=>\\s*\\{\\s*(const ([\\w$]+)\\s*=\\s*${esc(intent)}\\?\\.requireFreshProcess\\s*\\?\\s*Math\\.min\\(\\1,\\s*1e4\\)\\s*:\\s*\\1;)`, "g"))];
-  assert.equal(timers.length, 1, "stop-budget: armForceExitTimer deadline moved");
-  const [, forceExitMs, before, deadlineMs] = timers[0];
+  let forceExitMs, before, deadlineMs;
+  if (atLeast(version, "2026.12.15")) {
+    // The argument is now a phase. Both arms read the request's current
+    // budget, which may have been refreshed since admission.
+    const budget = body.slice(head[0].length).match(/^\s*let ([\w$]+)\s*=\s*[\w$]+;\s*[\w$]+\s*=\s*\1;/);
+    assert(budget, "stop-budget: request budget moved");
+    forceExitMs = `${budget[1]}.timeoutMs`;
+    const timeout = `${esc(budget[1])}\\.timeoutMs`;
+    const timer = new RegExp(
+      String.raw`const armForceExitTimer\s*=\s*\(?([\w$]+)\)?\s*=>\s*\{\s*` +
+      String.raw`if\s*\([\w$]+\s*\|\|\s*\(getManagedUpdateOwner\(\)\s*\?\s*\1\s*===\s*["\x60]admission["\x60]\s*:\s*[\w$]+\.waitingForStop\)\)\s*return;\s*` +
+      String.raw`(const ([\w$]+)\s*=\s*${esc(intent)}\?\.requireFreshProcess\s*\?\s*Math\.min\(${timeout},\s*1e4\)\s*:\s*${timeout};)`, "g");
+    const timers = [...body.matchAll(timer)];
+    assert.equal(timers.length, 1, "stop-budget: phase-based armForceExitTimer deadline moved");
+    [, , before, deadlineMs] = timers[0];
+  } else {
+    const timers = [...body.matchAll(new RegExp(`const armForceExitTimer\\s*=\\s*\\(?([\\w$]+)\\)?\\s*=>\\s*\\{\\s*(const ([\\w$]+)\\s*=\\s*${esc(intent)}\\?\\.requireFreshProcess\\s*\\?\\s*Math\\.min\\(\\1,\\s*1e4\\)\\s*:\\s*\\1;)`, "g"))];
+    assert.equal(timers.length, 1, "stop-budget: armForceExitTimer deadline moved");
+    [, forceExitMs, before, deadlineMs] = timers[0];
+  }
   // The stop path must have no hard exit outside this timer.
   assert.equal([...source.matchAll(/["\x60]gateway\.stop_shutdown_timeout["\x60]/g)].length, 1, "stop-budget: a second stop hard exit appeared");
   assert(body.indexOf("gateway.stop_shutdown_timeout") > body.indexOf(before), "stop-budget: the stop hard exit left armForceExitTimer");

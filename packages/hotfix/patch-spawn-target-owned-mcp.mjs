@@ -68,7 +68,14 @@ const visiblePolicy = ({ params, delegatedName, telegram }, rewritten) => [
   ] : [`\t\t\t\tdeny: [...${rewritten ? "openclawNixPolicy" : `${params}.options`}?.inheritedToolDenylist ?? []]`],
   rewritten ? "\t\t\t}))(" : "\t\t\t},",
 ].join("\n");
-const visibleAfter = (names) => `${visiblePolicy(names, true)}openclawNixTargetOwnedMcpToolPolicy(${names.params}.options, ${names.cfg}, ${names.requester}, ${names.target})),`;
+const visibleAfter = (names) => {
+  // From 2026.12.15 the prepared deny list can include fallback denies. Keep
+  // those even when no delegated policy is sent (a continuation).
+  const source = names.delegation
+    ? `{ ...${names.params}.options, inheritedToolDenylist: ${names.delegation}.inheritedToolDenylist }`
+    : `${names.params}.options`;
+  return `${visiblePolicy(names, true)}openclawNixTargetOwnedMcpToolPolicy(${source}, ${names.cfg}, ${names.requester}, ${names.target})),`;
+};
 const count = (text, needle) => text.split(needle).length - 1;
 
 // From 2026.11.5 upstream's build mangles local names (tsdown `mangle`, keepNames), and
@@ -265,7 +272,27 @@ const visibleEditsCompact = (text, name) => {
   const vp = visible.groups.params;
   const vcfg = onceRe(text, re(`const\\s+(?<cfg>${ID})\\s*=\\s*${vp}\\.options\\?\\.config\\s*\\?\\?\\s*readRuntimeConfig\\(\\);`), `${name}: visible config`);
   const vtarget = onceRe(text, re(`const\\s+(?<target>${ID})\\s*=\\s*${vp}\\.requestedAgentId\\s*\\?\\s*normalizeAgentId\\(${vp}\\.requestedAgentId\\)\\s*:\\s*(?<requester>${ID});`), `${name}: visible target resolution`);
-  const policy = onceRe(text, re(`inheritedToolPolicy:\\s*\\{\\s*version:\\s*1,\\s*(?<telegram>telegramPostingRestrictions:\\s*${vp}\\.options\\?\\.telegramPostingRestrictions,\\s*)?allow:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolAllowlist\\s*\\?\\?\\s*\\[\\]\\],\\s*deny:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolDenylist\\s*\\?\\?\\s*\\[\\]\\],\\s*\\.\\.\\.(?<delegated>${ID}(?:\\.${ID})*)\\s*\\?\\s*\\{\\s*delegatedToolPolicy(?::\\s*\\k<delegated>)?\\s*\\}\\s*:\\s*\\{\\}\\s*\\},`), `${name}: visible spawn anchor`);
+  const names = { params: vp, cfg: vcfg.groups.cfg, requester: vtarget.groups.requester, target: vtarget.groups.target };
+  let policy;
+  if (atLeast(version, "2026.12.15")) {
+    const prepared = once(text,
+      `const @delegation@=prepareNativeDelegatedToolPolicy({config:${names.cfg},requesterAgentId:${names.requester},targetAgentId:${names.target},requesterSessionKey:@key@,context:${vp}.options});`,
+      `${name}: visible delegation`);
+    const { delegation } = prepared.groups;
+    policy = once(text,
+      `inheritedToolPolicy:{version:1,telegramPostingRestrictions:${vp}.options?.telegramPostingRestrictions,` +
+      `allow:[...${vp}.options?.inheritedToolAllowlist??[]],deny:[...${delegation}.inheritedToolDenylist],` +
+      `...${delegation}.policy?{delegatedToolPolicy:${delegation}.policy}:{}},`,
+      `${name}: visible spawn anchor`);
+    assert(vtarget.index < prepared.index && prepared.index < policy.index, `${name}: visible delegation out of order`);
+    names.delegation = delegation;
+    names.delegatedName = `${delegation}.policy`;
+    names.telegram = true;
+  } else {
+    policy = onceRe(text, re(`inheritedToolPolicy:\\s*\\{\\s*version:\\s*1,\\s*(?<telegram>telegramPostingRestrictions:\\s*${vp}\\.options\\?\\.telegramPostingRestrictions,\\s*)?allow:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolAllowlist\\s*\\?\\?\\s*\\[\\]\\],\\s*deny:\\s*\\[\\.\\.\\.${vp}\\.options\\?\\.inheritedToolDenylist\\s*\\?\\?\\s*\\[\\]\\],\\s*\\.\\.\\.(?<delegated>${ID}(?:\\.${ID})*)\\s*\\?\\s*\\{\\s*delegatedToolPolicy(?::\\s*\\k<delegated>)?\\s*\\}\\s*:\\s*\\{\\}\\s*\\},`), `${name}: visible spawn anchor`);
+    names.delegatedName = policy.groups.delegated;
+    names.telegram = policy.groups.telegram !== undefined;
+  }
   assert(visible.index < vcfg.index && vcfg.index < vtarget.index && vtarget.index < policy.index, `${name}: visible spawn anchors out of order`);
   noFunctionBetween(text, visible.index + visible[0].length, policy.index, `${name}: visible spawn`);
   // Compacted code reuses short names in inner scopes, so the spaced rebinding check
@@ -276,7 +303,6 @@ const visibleEditsCompact = (text, name) => {
     const n = bound.replace(/[$]/g, "\\$");
     assert.equal([...body.matchAll(re(`(?:\\bconst|\\blet|\\bvar)\\s+${n}\\s*=`))].length, 1, `${name}: ${bound} is rebound before the call site`);
   }
-  const names = { params: vp, cfg: vcfg.groups.cfg, requester: vtarget.groups.requester, target: vtarget.groups.target, delegatedName: policy.groups.delegated, telegram: policy.groups.telegram !== undefined };
   return [[policy.index, policy[0].length, `${visibleAfter(names)}\n`]];
 };
 
