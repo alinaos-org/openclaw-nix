@@ -584,7 +584,8 @@ Pin a release tag rather than `main`. A tag is `<OpenClaw release>-r<N>`:
 
 The gateway is built and runs on nixpkgs' Node 24, raised to the Node release OpenClaw
 requires while nixpkgs is behind it (`packages/nodejs.nix`: 2026.10.6 refuses to start on
-Node older than 24.22.1). Only the OpenClaw build uses it; the rest of a host keeps its
+Node older than 24.22.1, and 2026.12.16 recommends 24.24.0, the December 2026 security
+release). Only the OpenClaw build uses it; the rest of a host keeps its
 own `nodejs_24`.
 
 What is supported:

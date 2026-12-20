@@ -1,15 +1,21 @@
 # The Node the gateway is built, tested and run on: nixpkgs' Node 24, raised to
-# the release OpenClaw requires while nixpkgs is behind it.
+# the release OpenClaw requires or recommends while nixpkgs is behind it.
 #
-# 2026.10.6 refuses to start on Node older than 24.22.1 (src/infra/runtime-guard.ts):
-# the October 2026 security release, which rejects TLS chains containing blocked
-# public keys. nixpkgs has 24.22.1 on staging only (NixOS/nixpkgs#576777), and its
-# 24.22.0 and 24.22.1 bumps changed the version and source hash and nothing else,
-# so this is nixpkgs' own build of the newer source. 24.22.1 also exposes a brotli
-# constant from brotli 1.2.1's fix for the same CVE (CVE-2026-111497), so it links
-# brotli 1.2.1, which staging has too (NixOS/nixpkgs#577208, again the version and
-# hash only); nixpkgs' Node links the system brotli, 1.2.0 here. Once this flake's
-# nixpkgs has a Node 24 at the floor, this is nixpkgs' nodejs_24, unchanged.
+# 24.24.0 (2026-12-20): the December 9, 2026 Node security release (17 CVEs, four
+# high, among them an HTTP/2 use-after-free). OpenClaw 2026.12.16 flags any 24.x
+# below it (runtime.node_security_patch; not an admission floor). nixpkgs has
+# 24.24.0 on staging only (NixOS/nixpkgs#599748, version and hash only; its two
+# 24.23.0 patches adapt Node to staging's newer shared libuv and hdrhistogram).
+#
+# 24.22.1 (2026-10-22): 2026.10.6 refuses to start on Node older than 24.22.1
+# (src/infra/runtime-guard.ts): the October 2026 security release, which rejects TLS
+# chains containing blocked public keys. That release also exposes a brotli constant
+# from brotli 1.2.1's fix for the same CVE (CVE-2026-111497), so this Node links
+# brotli 1.2.1 when nixpkgs' brotli is older (NixOS/nixpkgs#577208, version and hash
+# only); nixpkgs' Node links the system brotli.
+#
+# This is nixpkgs' own Node 24 build of the newer source. Once this flake's nixpkgs
+# has a Node 24 at the floor, this is nixpkgs' nodejs_24, unchanged.
 #
 # Only the OpenClaw build uses it (overlay.nix passes it to packages/gateway, whose
 # hotfix and copy layers run their tests on it too): the rest of a consumer's system
@@ -25,9 +31,9 @@
   nodejs-slim_24,
 }: let
   floor = {
-    version = "24.22.1";
-    # https://nodejs.org/dist/v24.22.1/SHASUMS256.txt, node-v24.22.1.tar.xz
-    sha256 = "4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231";
+    version = "24.24.0";
+    # https://nodejs.org/dist/v24.24.0/SHASUMS256.txt, node-v24.24.0.tar.xz
+    sha256 = "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd";
   };
   floorBrotli =
     if lib.versionAtLeast brotli.version "1.2.1"
