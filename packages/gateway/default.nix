@@ -49,7 +49,7 @@
   release ? (import ../../release.nix).current,
   # Appended to the version: <release>-<localRevision>. Bump when this build
   # changes for the same upstream release (a session icon picker re-port too).
-  localRevision ? "nix.5",
+  localRevision ? "nix.6",
   # Source patches applied in order, before pnpm: a list of paths, or of
   # { name, patch } attrsets. Applied with -p1 and zero fuzz.
   extraSourcePatches ? [],
