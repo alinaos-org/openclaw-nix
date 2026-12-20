@@ -25,6 +25,7 @@
   path,
   callPackage,
   fetchurl,
+  fetchpatch2,
   fetchFromGitHub,
   brotli,
   nodejs_24,
@@ -58,11 +59,22 @@ in
       nodejs-slim =
         (nodejs-slim_24.override {
           callPackage = fn: args: callPackage fn (args // {brotli = floorBrotli;});
-        }).overrideAttrs (_: {
+        }).overrideAttrs (old: {
           inherit (floor) version;
           src = fetchurl {
             url = "https://nodejs.org/dist/v${floor.version}/node-v${floor.version}.tar.xz";
             inherit (floor) sha256;
           };
+          patches =
+            old.patches
+            ++ [
+              # test-blocklist expects libuv < 1.53's zone truncation; nixpkgs links
+              # libuv 1.53.0 (nodejs/node#67002, also on nixpkgs staging's 24.24.0).
+              # Test only. Drop with the floor.
+              (fetchpatch2 {
+                url = "https://github.com/nodejs/node/commit/62b471723d60845d6f094a41348d59d59faf4246.patch?full_index=1";
+                hash = "sha256-SotZ/fjslQLIqJ5z5bUFCZ2t+tD3tuGLLK/rN29auYo=";
+              })
+            ];
         });
     }
