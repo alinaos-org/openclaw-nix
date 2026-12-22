@@ -1,4 +1,4 @@
-# Generated from upstream OpenClaw schema at rev db01929db97d6f868691ec17d4c3dd99125ca9da. DO NOT EDIT.
+# Generated from upstream OpenClaw schema at rev 1cb84450d50ab14ed2bc8cdb3833eebf3a4d0da9. DO NOT EDIT.
 # Generator: nix/scripts/generate-config-options.ts
 { lib }:
 let
@@ -209,6 +209,19 @@ in
         };
         timeoutSeconds = lib.mkOption {
           type = t.nullOr (t.int);
+          default = null;
+        };
+      }; });
+        default = null;
+      };
+      contextHandoff = lib.mkOption {
+        type = t.nullOr (t.submodule { options = {
+        maxBytes = lib.mkOption {
+          type = t.nullOr (t.oneOf [ (t.int) (t.str) ]);
+          default = null;
+        };
+        windowShare = lib.mkOption {
+          type = t.nullOr (t.number);
           default = null;
         };
       }; });
@@ -1433,6 +1446,19 @@ in
       };
       params = lib.mkOption {
         type = t.nullOr (t.attrsOf (t.anything));
+        default = null;
+      };
+      publicCard = lib.mkOption {
+        type = t.nullOr (t.submodule { options = {
+        artwork = lib.mkOption {
+          type = t.nullOr (t.str);
+          default = null;
+        };
+        backgroundColor = lib.mkOption {
+          type = t.nullOr (t.str);
+          default = null;
+        };
+      }; });
         default = null;
       };
       reasoningDefault = lib.mkOption {
@@ -3308,6 +3334,10 @@ in
     }; });
       default = null;
     };
+    labelResults = lib.mkOption {
+      type = t.nullOr (t.bool);
+      default = null;
+    };
     sessionRetention = lib.mkOption {
       type = t.nullOr (t.oneOf [ (t.str) (t.enum [ false ]) ]);
       default = null;
@@ -4856,6 +4886,10 @@ in
         type = t.nullOr (t.oneOf [ (t.enum [ "off" ]) (t.enum [ "direct" ]) (t.enum [ "all" ]) ]);
         default = null;
       };
+      profileChanges = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
     }; });
       default = null;
     };
@@ -5264,6 +5298,10 @@ in
         type = t.nullOr (t.listOf (t.str));
         default = null;
       };
+      providerErrorDetails = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
       unmentionedInbound = lib.mkOption {
         type = t.nullOr (t.enum [ "user_request" "room_event" ]);
         default = null;
@@ -5283,6 +5321,27 @@ in
       };
       debounceMs = lib.mkOption {
         type = t.nullOr (t.int);
+        default = null;
+      };
+    }; });
+      default = null;
+    };
+    providerErrorDetails = lib.mkOption {
+      type = t.nullOr (t.submodule { options = {
+      cronWebhooks = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
+      direct = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
+      group = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
+      history = lib.mkOption {
+        type = t.nullOr (t.bool);
         default = null;
       };
     }; });
