@@ -11,6 +11,7 @@
     rev = "1cb84450d50ab14ed2bc8cdb3833eebf3a4d0da9";
     sourceHash = "sha256-RNqPksTLZe+ZaGNObCt88P9kTUiAwEuwHmZX1Xc3RPE=";
     pnpmDepsHash.x86_64-linux = "sha256-JJI13IwkihOZkuRA/howO5yQLsWfqQO8aMzPyMn2pRI=";
+    desktopDebHash.x86_64-linux = "sha256-p4WRXqIN/WWPsuE8GsiG2yRs7dP31lRzxrIRWePX2mc=";
     buildTimestamp = "2026-12-22T13:23:17Z";
     pnpmBootstrapVersion = "12.15.0";
     tsdownHeapMb = "6144";
