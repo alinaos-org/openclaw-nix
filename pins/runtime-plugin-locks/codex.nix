@@ -13,26 +13,26 @@
   minHostVersion = ">=2026.5.1-beta.1";
   expectedIntegrity = "";
   packageName = "@openclaw/codex";
-  version = "2026.12.18";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/codex/-/codex-2026.12.18.tgz";
-  npmIntegrity = "sha512-JJvEsf/AgDq9I6+NKQRDiFtwiDERCBNF600LhP5wXtq3oBfkFVFzMtKih745WkaaPaR5YEWLYkREW4ElAJz4Fw==";
-  npmShasum = "e59ab7dc289b7aaf11bae8d0e428462570e7fbf2";
-  nixHash = "sha256-rriDz9nlKvaWmoILDxvyRWgB+GQRzbNB/sXE3vYggnM=";
+  version = "2026.12.20";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/codex/-/codex-2026.12.20.tgz";
+  npmIntegrity = "sha512-tkjg6ozQ9BGuHwhH4rtdL07Q2ezCN6oYbC3AOLHZ81pGRx1n3kg7rnQS0iYq4vhxRzvTaZtCi6ZNxjnVMDLkkg==";
+  npmShasum = "e024eeb666dd6f4557a3e2357226c1dba5f56888";
+  nixHash = "sha256-k1aydt4nuEeXBCDW7kGLV6QAZwMVuLDeeWE23ijFws8=";
   dependencyMode = "package-lock";
-  npmDepsHash = "sha256-+Rc+iVVS4Nqbjm6YGI/EJ+tsn2ik4tV3E+WvZV18aHI=";
+  npmDepsHash = "sha256-9kwvxpkl7gaExwsvyUtTllpK0jf3atHN+clI6pwu3Ho=";
   npmPackageLockFile = "codex.package-lock.json";
-  npmPackageLockSha256 = "c7450839ff9ead38b81371153799a72dbd15bd359699062ca2f7bb20699fa4e6";
+  npmPackageLockSha256 = "ce5f2b905304ea866bd1f52f475768b7edad03d1d50e0fdc56030242262ac9f1";
   npmPackageLockEvidence = {
-    assetName = "openclaw-2026.12.18-dependency-evidence.zip";
-    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.18/openclaw-2026.12.18-dependency-evidence.zip";
-    assetNixHash = "sha256-bSNxrnb4514B20SoKoxEpD8Yk7fETLwCOUsTvS+Cjuw=";
+    assetName = "openclaw-2026.12.20-dependency-evidence.zip";
+    assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.20/openclaw-2026.12.20-dependency-evidence.zip";
+    assetNixHash = "sha256-ha3ZPMEMxZ/i6irYUzbVqw9vOOKFfHHMT0jbYrWup+0=";
     source = "release";
-    sourceSha = "1cb84450d50ab14ed2bc8cdb3833eebf3a4d0da9";
-    generatedAt = "2026-12-22T13:42:43.316Z";
+    sourceSha = "23b5b23cd946fc0ee2bdef0a5aed6b47a86b4ddd";
+    generatedAt = "2026-12-24T08:16:14.935Z";
   };
   manifestId = "codex";
-  openclawCompat = ">=2026.12.18";
-  peerOpenClaw = ">=2026.12.18";
+  openclawCompat = ">=2026.12.20";
+  peerOpenClaw = ">=2026.12.20";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -59,8 +59,8 @@
     ];
   };
   dependencies = {
-    "@openai/codex" = "0.179.0";
-    "@openclaw/fs-safe" = "0.28.2";
+    "@openai/codex" = "0.180.0";
+    "@openclaw/fs-safe" = "0.29.1";
     acorn = "8.19.0";
     semver = "7.8.6";
     smol-toml = "1.9.1";

@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/googlechat";
-  version = "2026.12.18";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/googlechat/-/googlechat-2026.12.18.tgz";
-  npmIntegrity = "sha512-8WDRaWzF4Ngb24C6DCmpkREnm0n1+q+OamT5biNzBFOb8vW8sV4i7kzcgJilIo4q+0wJqKJn0Pntg2uoYsVhDQ==";
-  npmShasum = "110a89934b9c7ddc287324f001a716ffb52811c2";
-  nixHash = "sha256-QyuYQteKN5tXWaHeqGUmry5XWfsplE4fcVg7i6KOoxQ=";
+  version = "2026.12.20";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/googlechat/-/googlechat-2026.12.20.tgz";
+  npmIntegrity = "sha512-X/QcDm+Jj0YogcBg3fIPKQGGIcn/giNCucnNzR5JFtaXMIbAFFMRBJW3QZDfVoe2rSTXmfXbmjo9f4RD0HSDAg==";
+  npmShasum = "78bcd5cc0675a022bbfb1298dfa0ff7d78cf0e5a";
+  nixHash = "sha256-R3xtjeRRGJ7qp2/VxTjKzGQY89wGAoHJWKbIhI7vSGU=";
   dependencyMode = "bundled";
   manifestId = "googlechat";
-  openclawCompat = ">=2026.12.18";
-  peerOpenClaw = ">=2026.12.18";
+  openclawCompat = ">=2026.12.20";
+  peerOpenClaw = ">=2026.12.20";
   runtimeExtensions = [
     "./dist/index.js"
   ];
