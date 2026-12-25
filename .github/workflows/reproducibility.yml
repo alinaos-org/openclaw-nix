@@ -1,6 +1,6 @@
 name: reproducibility
 
-# Rebuilds the gateway from source and compares it, bit for bit, with the build the
+# Rebuilds each gateway and compares it, bit for bit, with the build the
 # cache serves: `nix build --rebuild` fails when an output differs, and the job then
 # lists the files that differ. It always publishes the cached build's per-file hashes
 # (scripts/file-hashes.sh), so a host that compiled its own can find what differs
@@ -15,6 +15,12 @@ permissions:
 
 jobs:
   rebuild:
+    strategy:
+      fail-fast: false
+      matrix:
+        gateway: [gateway, gateway-npm]
+    env:
+      GATEWAY: ${{ matrix.gateway }}
     runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 150
     steps:
@@ -33,18 +39,24 @@ jobs:
           skipPush: true
       - name: Fetch the cached build and hash its files
         run: |
-          out=$(nix build -L --no-link --print-out-paths .#gateway)
+          if [ "$GATEWAY" = gateway-npm ]; then
+            pinned=$(nix eval --json .#packages.x86_64-linux --apply 'p: p ? gateway-npm')
+            [ "$pinned" = true ] || exit 0
+          fi
+          out=$(nix build -L --no-link --print-out-paths ".#$GATEWAY")
           echo "OUT=$out" >> "$GITHUB_ENV"
           mkdir -p hashes
           scripts/file-hashes.sh "$out" > hashes/cached.txt
           nix path-info --json --json-format 1 "$out" | jq -r '.[].narHash' > hashes/cached.narHash
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.OUT != ''
         with:
-          name: gateway-file-hashes-cached
+          name: ${{ matrix.gateway }}-file-hashes-cached
           path: hashes/
-      - name: Rebuild it from source and compare
+      - name: Rebuild and compare
+        if: env.OUT != ''
         run: |
-          if nix build -L --rebuild --keep-failed --max-jobs 1 .#gateway; then
+          if nix build -L --rebuild --keep-failed --max-jobs 1 ".#$GATEWAY"; then
             echo "rebuilt bit for bit: $OUT" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -64,5 +76,5 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: gateway-file-hashes-rebuilt
+          name: ${{ matrix.gateway }}-file-hashes-rebuilt
           path: hashes/

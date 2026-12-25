@@ -1,5 +1,5 @@
 {
-  description = "Current OpenClaw releases on Nix: a source-built gateway and a single-release package set";
+  description = "Current OpenClaw releases on Nix: npm and source gateways with a single-release package set";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -76,11 +76,24 @@
     # cli, prepareConfig, sync, defaultPolicy.
     mkConfigOverlay = pkgs: pkgs.callPackage ./packages/config-overlay {};
 
-    pkgsFor = system:
+    hasNpm = (import ./releases.nix).${self.lib.release.current} ? upstreamGateway;
+    pkgsFor = system: upstreamGateway:
       import nixpkgs {
         inherit system;
-        overlays = [self.overlays.default];
+        overlays = [(mkOverlay {inherit upstreamGateway;})];
       };
+    gatewayPackages = pkgs: {
+      gateway = pkgs.openclaw-gateway;
+      gateway-hotfixed = pkgs.openclawNix.hotfix pkgs.openclaw-gateway;
+      openclaw = pkgs.openclaw;
+      desktop = pkgs.openclaw-desktop;
+      # Every runtime plugin at the release (CI builds them all).
+      runtime-plugins = pkgs.linkFarm "openclaw-runtime-plugins" (map (name: {
+          inherit name;
+          path = pkgs.openclawRuntimePlugins.${name};
+        })
+        pkgs.openclawNix.runtimePluginIds);
+    };
 
     # nix-openclaw's own checks (its lib.mkChecks) on this release: its Home
     # Manager module typed with our options and evaluated over our package set,
@@ -116,6 +129,16 @@
         # not on the host.
         requiredRuntimePluginIds = ["acpx" "brave" "codex" "firecrawl" "kimi" "moonshot" "qwen" "tavily" "voyage" "zai"];
       });
+
+    # Only checks that exercise the selected gateway run on both package sets.
+    mkChecks = checksFor:
+      forAllSystems (system: let
+        npm = checksFor system true;
+        both = ["single-release" "hotfix-register" "state-fence" "customize" "copy-layers" "skills-watch-eacces" "nixos-module" "workstation"];
+      in
+        checksFor system false
+        // nixOpenclawChecks (pkgsFor system false)
+        // lib.optionalAttrs hasNpm (lib.mapAttrs' (name: lib.nameValuePair "${name}-npm") (lib.getAttrs both npm)));
   in {
     lib = {
       inherit mkOverlay mkPackageSetOverlay mkUpgradeSkill mkConfigOverlay;
@@ -173,33 +196,34 @@
     });
 
     packages = forAllSystems (system: let
-      pkgs = pkgsFor system;
-    in {
-      default = pkgs.openclaw-gateway;
-      gateway = pkgs.openclaw-gateway;
-      gateway-hotfixed = pkgs.openclawNix.hotfix pkgs.openclaw-gateway;
-      openclaw = pkgs.openclaw;
-      desktop = pkgs.openclaw-desktop;
-      upgrade-skill = mkUpgradeSkill {inherit pkgs;};
-      # A laptop flake from the starter template (packages/init).
-      init = pkgs.callPackage ./packages/init {template = ./templates/workstation;};
-      # Deprecated: the session menu's Custom icons library (native Control UI plugin),
-      # now part of the built-in picker (README, "Session icons").
-      session-icons = pkgs.openclawRuntimePlugins.session-icons;
-      # Every runtime plugin at the release (CI builds them all).
-      runtime-plugins = pkgs.linkFarm "openclaw-runtime-plugins" (map (name: {
-          inherit name;
-          path = pkgs.openclawRuntimePlugins.${name};
-        })
-        pkgs.openclawNix.runtimePluginIds);
-    });
+      pkgs = pkgsFor system false;
+      npm = gatewayPackages (pkgsFor system true);
+    in
+      gatewayPackages pkgs
+      // {
+        default = pkgs.openclaw-gateway;
+        upgrade-skill = mkUpgradeSkill {inherit pkgs;};
+        # A laptop flake from the starter template (packages/init).
+        init = pkgs.callPackage ./packages/init {template = ./templates/workstation;};
+        # Deprecated: the session menu's Custom icons library (native Control UI plugin),
+        # now part of the built-in picker (README, "Session icons").
+        session-icons = pkgs.openclawRuntimePlugins.session-icons;
+      }
+      // lib.optionalAttrs hasNpm {
+        # Build the base here, with this flake's locks, even for a host that
+        # uses another nixpkgs. The npm overlay selects it for the other layers.
+        gateway-npm = pkgs.callPackage ./packages/gateway-upstream {};
+        gateway-npm-hotfixed = npm.gateway-hotfixed;
+        openclaw-npm = npm.openclaw;
+        runtime-plugins-npm = npm.runtime-plugins;
+      });
 
-    # Our checks, then nix-openclaw's on this release (nixOpenclawChecks).
-    checks = lib.mapAttrs (system: checks: checks // nixOpenclawChecks (pkgsFor system)) (forAllSystems (system: let
-      pkgs = pkgsFor system;
-      p = self.packages.${system};
-    in {
-      # Every exported package belongs to the current release.
+    checks = mkChecks (system: upstreamGateway: let
+      pkgs = pkgsFor system upstreamGateway;
+      p = self.packages.${system} // gatewayPackages pkgs // {inherit (pkgs.openclawRuntimePlugins) session-icons;};
+    in rec {
+      # Include the desktop built against this gateway's CLI. Using the default
+      # desktop here would also pull a source build into the npm job.
       single-release = pkgs.openclawNix.checkSingleRelease {
         roots = [p.gateway-hotfixed p.openclaw p.desktop p.runtime-plugins];
       };
@@ -263,13 +287,14 @@
           touch $out
         '';
       # The customize layer over the current release: a bundled channel that an
-      # external plugin replaces (this release bundles a "buzz" channel) and a
+      # external plugin replaces (npm may omit the "buzz" channel) and a
       # consumer command.
       customize = pkgs.openclawNix.customize {
         gateway = p.gateway;
         replaceBundledChannels = ["buzz"];
         extraCommands = ''
           test -x "$node" && test -f "$root/dist/index.js"
+          test -f "$root/.replace-bundled-channels.json"
           touch "$root/.customize-check"
         '';
       };
@@ -278,7 +303,7 @@
       # layer, stacked as a host stacks them, stops naming those trees: the
       # build check would then pass vacuously.
       copy-layers = let
-        customized = self.checks.${system}.customize;
+        customized = customize;
         hotfixedCustom = pkgs.openclawNix.hotfix customized;
         fenced = gateway:
           pkgs.openclawNix.stateFence {
@@ -388,7 +413,7 @@
       # their directories, the credential kept out of the unit and the config, the
       # hardened unit's exposure, and a Control UI change that survives a restart.
       nixos-module = pkgs.testers.runNixOSTest {
-        name = "openclaw-nixos-module";
+        name = "openclaw-nixos-module${lib.optionalString upstreamGateway "-npm"}";
         nodes.machine = {pkgs, ...}: {
           imports = [self.nixosModules.openclaw];
           virtualisation.memorySize = 4096;
@@ -412,10 +437,14 @@
               DynamicUser = true;
             };
           };
+          services.openclaw.package = p.gateway-hotfixed;
           services.openclaw.instances.test = {
             port = 18789;
             configOverlay.enable = true;
-            sessionIcons.enable = true;
+            sessionIcons = {
+              enable = true;
+              package = p.session-icons;
+            };
             # A store file in the test only; a real host points at a root-only secret.
             credentials = {
               OPENCLAW_GATEWAY_TOKEN = "${pkgs.writeText "gateway-token" "vm-test-token"}";
@@ -601,7 +630,7 @@
       # converted 2026.11.5 heartbeat job, against a declared ticking set), and
       # the nightly fold of a Control UI edit into a git commit.
       workstation = pkgs.testers.runNixOSTest {
-        name = "openclaw-workstation";
+        name = "openclaw-workstation${lib.optionalString upstreamGateway "-npm"}";
         # The module adds its package-set overlays, as on a real host.
         node.pkgsReadOnly = false;
         nodes.machine = {
@@ -636,6 +665,10 @@
             };
           };
           services.openclaw.workstation = {
+            packageSet = {inherit upstreamGateway;};
+            # npm already bundles Brave without a peer. The override must replace it.
+            bundledRuntimePlugins = ["brave"];
+            bundledRuntimePluginPackages.brave = pkgs.openclawRuntimePlugins.brave;
             user = "alice";
             sharedEnvironmentFile = "/etc/openclaw-test.env";
             interactiveInstance = "main";
@@ -690,6 +723,11 @@
           machine.wait_for_unit("multi-user.target")
           machine.wait_for_unit("openclaw-gateway-main.service", "alice")
           machine.wait_until_succeeds("curl -sf http://127.0.0.1:18789/readyz", timeout=600)
+
+          with subtest("the Brave override uses the running gateway as its peer"):
+              root = "${nodes.machine.services.openclaw.workstation.runtimeGatewayPackages.main}/lib/openclaw"
+              for tree in ["dist", "dist-runtime"]:
+                  machine.succeed(f"test {root}/{tree}/extensions/brave/node_modules/openclaw -ef {root}")
 
           with subtest("a user unit of alice, started at boot through linger"):
               machine.succeed("test -e /var/lib/systemd/linger/alice")
@@ -1018,12 +1056,17 @@
         touch $out
       '';
 
+      pin-upstream-gateway = pkgs.runCommand "openclaw-pin-upstream-gateway" {nativeBuildInputs = [pkgs.python3];} ''
+        python3 ${./tests/pin-upstream-gateway.py} ${./scripts}
+        touch $out
+      '';
+
       formatting = pkgs.runCommand "openclaw-nix-formatting" {nativeBuildInputs = [pkgs.alejandra];} ''
         alejandra --check --exclude ${self}/pins/openclaw-config-options.nix ${self}
         touch $out
       '';
-    }));
+    });
 
-    formatter = forAllSystems (system: (pkgsFor system).alejandra);
+    formatter = forAllSystems (system: (pkgsFor system false).alejandra);
   };
 }

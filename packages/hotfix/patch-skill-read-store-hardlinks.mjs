@@ -9,11 +9,12 @@
 // The gate reads skillRoot.identity.realPath: captureSkillReadRoot records it with
 // realpath, and openSkillReadRoot refuses unless the root it opens has exactly that
 // rootReal, dev and ino, so a path string that merely starts with /nix/store/ cannot
-// pass. Every bundled copy of the read is patched (main chunk, spawn-broker worker,
-// file-tool worker and worker chunks).
+// pass. Patch every loose copy. Check the same anchors in the sealed npm
+// worker without changing the archive or counting its sites as patched.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { packedWorker } from "./worker-fixture.mjs";
 
 const entriesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })
   .flatMap((entry) => entry.isDirectory() ? [entry, ...entriesUnder(path.join(dir, entry.name))] : [entry]);
@@ -29,8 +30,10 @@ const call = /\.open\(([\w$]+)\.skillRoot\?\.relativePath\?\?[\w$]+\([\w$]+\),\{
 const loose = /skillRoot\?`reject`/g;
 
 const patchedFiles = [];
+using packed = await packedWorker(root);
+const archivedFiles = [];
 let sites = 0;
-for (const entry of entriesUnder(dist)) {
+for (const entry of [...entriesUnder(dist), ...(packed ? entriesUnder(packed.path) : [])]) {
   if (!entry.isFile() || !/\.[cm]?js$/.test(entry.name)) continue;
   const file = path.join(entry.parentPath, entry.name);
   const text = fs.readFileSync(file, "utf8");
@@ -45,6 +48,10 @@ for (const entry of entriesUnder(dist)) {
     () => `hardlinks:${options}.skillRoot&&!String(${options}.skillRoot.identity?.realPath??"").startsWith("/nix/store/")?\`reject\`:\`allow\`${marker}`,
   ));
   assert.equal((next.match(loose) || []).length, 0, `${path.relative(root, file)}: an unpatched refusal remains`);
+  if (entry.parentPath === packed?.path) {
+    archivedFiles.push(entry.name);
+    continue;
+  }
   fs.writeFileSync(file, next);
   patchedFiles.push(path.relative(root, file));
   sites += calls.length;
@@ -53,6 +60,12 @@ if (atLeast(version, "2026.12.9")) {
   assert(patchedFiles.some((name) => /^dist\/read-file-page-[\w-]+\.mjs$/.test(name)),
     `the read tool's skill-root read was not found (patched: ${patchedFiles.join(", ") || "none"})`);
 }
+if (version === "2026.12.20") {
+  const workers = packed ? archivedFiles : patchedFiles.filter((name) => name.startsWith("dist/worker/")).map((name) => path.basename(name));
+  assert(workers.includes("file-tool-read.worker.mjs") && workers.length === 3, "expected the file-tool reader and two worker chunks");
+  assert.equal(sites, packed ? 2 : 5, "skill read site count changed");
+}
+if (packed) console.warn(`Skill read: sealed worker still refuses store hardlinks in ${archivedFiles.join(", ")}`);
 fs.writeFileSync(path.join(root, ".skill-read-store-hardlinks-hotfix.json"),
-  JSON.stringify({ id, upstreamVersion: version, sites, patchedFiles }, null, 2) + "\n");
+  JSON.stringify({ id, upstreamVersion: version, sites, patchedFiles, ...(packed ? { archivedFiles } : {}) }, null, 2) + "\n");
 console.log(`Skill read: store hardlinks allowed at ${sites} site(s) in ${patchedFiles.join(", ") || "no files"}`);

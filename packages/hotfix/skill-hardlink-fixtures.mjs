@@ -33,13 +33,16 @@ export async function withStoreSkill(root, run) {
   let pkg = root;
   if (!inStore) {
     const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-    const gateway = fs.readdirSync("/nix/store").find((name) =>
-      name.includes(`-openclaw-gateway-${version}-nix.`) && /-nix\.\d+$/.test(name));
-    assert(gateway, `scratch replay needs the ${version} gateway in /nix/store for a hardlinked skill`);
-    pkg = path.join("/nix/store", gateway, "lib/openclaw");
+    pkg = process.env.OPENCLAW_STORE_SKILL_ROOT;
+    assert(pkg && fs.realpathSync(pkg).startsWith("/nix/store/"), "scratch replay needs OPENCLAW_STORE_SKILL_ROOT");
+    assert.equal(JSON.parse(fs.readFileSync(path.join(pkg, "package.json"), "utf8")).version, version);
   }
   const directory = path.join(pkg, "skills/1password");
   const relative = "references/cli-examples.md";
   assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
-  await run(directory, relative, pkg, "dist-runtime/extensions/knowledge/ontologies/knowledge-default.yaml");
+  // npm links the directory itself. Its ontology is an ordinary file.
+  const link = fs.lstatSync(path.join(pkg, "dist-runtime")).isSymbolicLink()
+    ? "dist-runtime"
+    : "dist-runtime/extensions/knowledge/ontologies/knowledge-default.yaml";
+  await run(directory, relative, pkg, link);
 }

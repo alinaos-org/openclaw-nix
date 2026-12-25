@@ -90,7 +90,10 @@ for (const id of ids) {
   const trees = ["dist/extensions", "dist-runtime/extensions", "extensions"]
     .map((dir) => path.join(dir, id))
     .filter((tree) => fs.lstatSync(path.join(root, tree), {throwIfNoEntry: false}));
-  assert(trees.length > 0, `no bundled plugin tree for "${id}"`);
+  if (trees.length === 0) {
+    assert(process.env.OPENCLAW_NPM_GATEWAY === "1", `no bundled plugin tree for "${id}"`);
+    console.log(`customize: npm gateway has no plugin tree for "${id}", filtered its metadata`);
+  }
   for (const tree of trees) fs.rmSync(path.join(root, tree), {recursive: true, force: true});
   removed.push(...trees);
 }

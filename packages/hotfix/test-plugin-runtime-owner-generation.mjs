@@ -9,7 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const root = process.argv[2];
+// The loader hook sees the canonical URL even when lib/openclaw is a symlink.
+const root = fs.realpathSync(process.argv[2]);
 const receipt = JSON.parse(
   fs.readFileSync(path.join(root, ".plugin-runtime-owner-generation-hotfix.json"), "utf8"),
 );

@@ -1,8 +1,7 @@
 # openclaw-nix
 
-Current [OpenClaw](https://github.com/openclaw/openclaw) releases on Nix, built from
-source, with every OpenClaw package (gateway, CLI, runtime plugins) from the same
-release.
+Current [OpenClaw](https://github.com/openclaw/openclaw) releases on Nix, with the gateway, CLI
+and runtime plugins all at the same release.
 
 It builds on [nix-openclaw](https://github.com/openclaw/nix-openclaw)'s source recipe,
 CLI tool bundle and runtime-plugin builder, and adds:
@@ -52,16 +51,17 @@ consumers that already apply it.
 
 | Argument | Effect |
 |---|---|
+| `upstreamGateway` | Prefer the pinned npm gateway and fall back to the shared compile. See [Choosing a gateway](#choosing-a-gateway). |
 | `sharedBuild` | Use this flake's own source build, from its own locked nixpkgs: the build CI publishes to the cache. Do not make this flake's `nixpkgs` input follow yours, or the build is yours again. |
 | `customize` | Changes applied to a copy of the finished tree (`packages/custom`), so the source build stays shared: `replaceBundledChannels` and `extraCommands`, below. |
-| `gatewayArgs` | Changes to the source build itself (below); the build is then the consumer's own. Not combinable with `sharedBuild`. |
+| `gatewayArgs` | Changes to the source build itself (below); the build is then the consumer's own. Incompatible with `sharedBuild` or `upstreamGateway`. |
 | `excludeToolNames` | Tools to drop from nix-openclaw's CLI tool bundle. |
 
 `customize`:
 
 | Argument | Effect |
 |---|---|
-| `replaceBundledChannels` | Channel ids an external plugin with the same id replaces: the bundled plugin trees are removed and their entries dropped from the bundled channel config metadata, so config validation, aliases and discovery defer to the external plugin's schema. Fails when the release no longer bundles the channel. |
+| `replaceBundledChannels` | Channel ids an external plugin with the same id replaces. Both gateways require and remove the bundled metadata entries so validation, aliases and discovery defer to the external plugin's schema. Both remove the plugin trees. Only the npm gateway allows a missing plugin tree and logs it. |
 | `extraCommands` | Shell run last on the copy, with `$out`, `$root` (`$out/lib/openclaw`) and `$node` set. |
 
 `gatewayArgs`:
@@ -99,6 +99,25 @@ graft) is a self-contained copy (`packages/copy-layer.nix`): links and text that
 into the tree it copied point into the copy, and its build fails if the result still
 leads to an earlier tree. A fenced gateway links its own tree and no other, so its
 closure holds one tree however many layers made it.
+
+## Choosing a gateway
+
+The default `.#gateway` builds OpenClaw from source. Set
+`services.openclaw.workstation.packageSet.upstreamGateway = true;` or use
+`lib.mkOverlay {upstreamGateway = true;}` to select `.#gateway-npm`. Upstream
+openclaw/nix-openclaw assembles this gateway from the published npm package.
+We add the missing plugins hosts need from our release locks. Both paths support
+the same customize and hotfix layers. The npm build keeps the stock icon picker.
+Its sealed remote-worker bundle misses two hotfixes. Remote workers still reject
+hardlinked skill reads from the Nix store and can automatically install missing
+plugins. The local gateway gets both fixes.
+
+When a release has no matching upstream pin, this setting selects our shared
+compile automatically. Configure the [cache](#ci-and-cache) and leave this flake's
+nixpkgs unfollowed. Check `pkgs.openclaw-gateway.passthru.npmPackage` to see which
+base was selected. To switch back, set `upstreamGateway = false;` and keep
+`sharedBuild = true;` for the cached compile. On either path, qualify the
+workstation's `runtimeGatewayPackages.<n>`, which includes the grafted plugins.
 
 ## Workstations: several gateways for one desktop user
 
@@ -428,7 +447,7 @@ drops or promotes entries (`promote` prints a merge patch for the source). The b
 
 ## Session icons
 
-The gateway build changes one Control UI surface
+The source build changes one Control UI surface
 (`packages/gateway/patches/session-icon-picker.patch`): a session's **Icon & color**
 picker offers every emoji through Emoji 16.0 (about 1,900, by category, with search and
 recent choices first) and, under **Icons**, the six built-in glyphs and this repository's
@@ -505,13 +524,21 @@ then copies `skill` to wherever its agents load skills. See
 ## Releases
 
 `scripts/new-release.py <version>` adds a release (tag, release-SHA cross-check, source,
-pnpm and desktop `.deb` hashes; it refuses a release without an amd64 desktop build), `scripts/generate-plugin-locks.sh <version>` locks every catalog
+pnpm and available desktop `.deb` hashes). `scripts/pin-upstream-gateway.py <version>`
+records the newest matching packaging commit and NAR hash in `releases.nix`. Exit 3
+means upstream has yet to package the release. The watcher retries on its open
+branch until someone else commits to it, refreshing an existing pin only after
+`build` fails on the branch head. If the pin cannot move, delete the release's
+`upstreamGateway` block in `releases.nix` by hand to ship the compiled gateway.
+A source revision mismatch fails the pin.
+`scripts/generate-plugin-locks.sh <version>` locks every catalog
 plugin at it (nix-openclaw's generator, at the pinned nix-openclaw, against the release's
 source) and `scripts/pin-runtime-plugins.py <version>` re-pins the few outside the
 catalogs. The `release-watch` workflow checks hourly and, when OpenClaw publishes a
 newer stable release (by version: backports of older lines and correction releases such
-as `2026.7.1-2` included, `scripts/newest-stable.jq`), runs all three and opens a pull
-request; CI builds and tests it there, every plugin included (`.#runtime-plugins`). If a
+as `2026.7.1-2` included, `scripts/newest-stable.jq`), runs these scripts and opens a pull
+request; CI builds and tests it there, every plugin included (`.#runtime-plugins`). An npm
+pin error warns and leaves the compile selected until the hourly retry. If another
 step fails, it still pushes the branch and opens a draft pull request named after the
 step, and the run fails. It needs "Allow GitHub Actions to create and approve
 pull requests" enabled for the organization and the repository. The `plugin-locks`
@@ -582,7 +609,7 @@ Pin a release tag rather than `main`. A tag is `<OpenClaw release>-r<N>`:
   when the gateway build does, so a fix release that leaves the gateway alone keeps its
   store path and its cached build.
 
-The gateway is built and runs on nixpkgs' Node 24, raised to the Node release OpenClaw
+The compiled gateway is built and runs on nixpkgs' Node 24, raised to the Node release OpenClaw
 requires while nixpkgs is behind it (`packages/nodejs.nix`: 2026.10.6 refuses to start on
 Node older than 24.22.1, and 2026.12.16 recommends 24.24.0, the December 2026 security
 release). Only the OpenClaw build uses it; the rest of a host keeps its
@@ -603,16 +630,19 @@ What is supported:
 
 ## CI and cache
 
-`ci` evaluates every output, then builds the gateway, the hotfix layer, the CLI and the
-plugins and runs the checks; on the free 4-core runner a release builds in about 11
-minutes. Its `eval` job also runs nix-openclaw's own checks on the release
+`eval` evaluates every output. When a release pins the npm gateway, `build` tests
+that path and `compiled` tests the source backup. A backup failure labels the
+release PR `compiled-backup-broken`. Without a pin, `build` tests the source path.
+Both paths cover the gateway, hotfix layer, CLI, desktop and plugins. `eval` also
+runs nix-openclaw's own checks on the release
 (`checks.nix-openclaw-*`, from its `lib.mkChecks`): its Home Manager module evaluated
 with `pins/openclaw-config-options.nix` over this package set, its lock checker on
 `pins/runtime-plugin-locks` (compatibility ranges, report consistency, and the plugins
-a host needs kept supported), and its script tests. None compiles OpenClaw. With the repository variable `CACHIX_CACHE` and the secret
-`CACHIX_AUTH_TOKEN` set, it pushes the source build and its pnpm dependency set to that
-Cachix cache, from release pull requests too, so a release is cached before it is
-merged. A consumer that adds the cache as a substituter and sets `sharedBuild`
+a host needs kept supported), and its script tests. None compiles OpenClaw.
+With the repository variable `CACHIX_CACHE` and the secret `CACHIX_AUTH_TOKEN` set,
+CI pushes each available gateway, its Node and the compile's pnpm dependency set
+to Cachix during review.
+A consumer that adds the cache as a substituter and sets `sharedBuild`
 downloads the gateway instead of compiling it. The dependency set's store path depends
 on its hash alone, so even a consumer with its own `gatewayArgs` fetches that from the
 cache instead of the npm registry. `BUILD_RUNNER` selects a larger runner (the source
@@ -631,10 +661,11 @@ nix.settings = {
 
 - **Workflows** pin every action by commit SHA; Dependabot proposes updates weekly.
 - **Each release** carries, from `release-evidence` (`scripts/release-evidence.sh`):
-  SBOMs of the gateway's npm dependency tree and of its Nix runtime closure (CycloneDX
+  SBOMs of each available gateway's JavaScript tree and Nix runtime closure (CycloneDX
   and SPDX), grype's vulnerability matches for both with a summary
   (`vulnerabilities.md`), and `store-paths.json`, the cached store paths with their NAR
-  hashes. The manifest and the SBOMs have a GitHub build-provenance attestation. The
+  hashes. A pinned release includes the compiled backup only when cached.
+  The manifest and the SBOMs have a GitHub build-provenance attestation. The
   scan reports; it does not block a release.
 - **Verify** a release before trusting the cache:
 
@@ -645,7 +676,7 @@ nix.settings = {
   nix path-info --json --json-format 1 <path> | jq -r '.[].narHash'
   ```
 
-- **Reproducibility:** `reproducibility` rebuilds the gateway weekly with
+- **Reproducibility:** `reproducibility` rebuilds each available gateway weekly with
   `nix build --rebuild` and fails if the output differs from the cached one, listing
   the files that differ. It always publishes the cached build's per-file hashes
   (`scripts/file-hashes.sh`), so a host that compiled its own can compare. **The

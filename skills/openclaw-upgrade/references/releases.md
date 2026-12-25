@@ -15,6 +15,11 @@ runs:
   the workflow) dry-runs the picker patch on the release source with the build's
   `patch -F0` and sets `sessionIconPicker = false;` in the entry when it no longer
   applies (below).
+- `scripts/pin-upstream-gateway.py <v>` pins the newest commit on openclaw/nix-openclaw
+  main packaging this version and source revision, including subsequent fixes. A
+  source mismatch fails. Exit 3 leaves the release on our shared compile. The watcher
+  retries on the open bot branch and dispatches CI if the pin changes. It refreshes
+  an existing pin only after `build` fails on the branch head.
 - `scripts/generate-plugin-locks.sh <v>`: every runtime plugin OpenClaw's catalogs list,
   locked at the same release, into `pins/runtime-plugin-locks` (`report.json` says which
   were skipped and why). Evaluation fails while the set is for another release.
@@ -22,8 +27,9 @@ runs:
   (`pins/runtime-plugins.json`), at the same release. Exit 2 means a plugin's
   dependencies changed: check its lock shape (`overlay.nix`, `manualLocks`).
 
-It pushes `release-<v>`, opens a pull request and dispatches CI on it. When a step
-fails, it pushes what the steps before it pinned, opens a draft pull request titled
+It pushes `release-<v>`, opens a pull request and dispatches CI on it. An npm pin
+error warns and leaves the compile selected until the hourly retry. When another
+step fails, it pushes what the steps before it pinned, opens a draft pull request titled
 "pinning failed at <step>" and fails the run (2026.10.5's pnpm step failed on a source
 patch and left nothing to see for 15 hours). Finish the pin on that branch, then mark it
 ready.
@@ -46,7 +52,7 @@ A correction release (`v2026.7.1-2`) keeps its base version in `package.json`, a
 OpenClaw publishes its plugins at that version: the lock generator takes the plugin
 version from the release's `package.json`, the overlay's `packageVersion` is that
 version, and `checkSingleRelease` accepts it for runtime plugins only. To do it by hand,
-run the same three scripts in a clone (the lock generation takes hours on a slow link;
+run the same scripts in a clone (the lock generation takes hours on a slow link;
 the `plugin-locks` workflow runs it on a branch instead).
 
 Opening the pull request needs "Allow GitHub Actions to create and approve pull requests"
@@ -55,7 +61,7 @@ workflow fails after pushing the branch, and the CI dispatch after that never ru
 the pull request by hand and CI starts on it (2026.10.3); the next run opens a draft
 pull request for a pushed branch that has none. While a release pull request
 stays open, each run rebases its branch onto a moved `main` and reruns CI, as long as
-the branch holds only the watcher's own commit; anything else it leaves for a person.
+the branch holds only the watcher's own commits; anything else it leaves for a person.
 
 `main` takes a pull request once `eval`, `build` and `nixos-module` pass on a branch up
 to date with it. The code-owner ruleset is disabled until there is a second
@@ -83,14 +89,17 @@ Release-specific values are data, not gates: the `releases.nix` entry
 - `eval` evaluates every package and check with `nix eval` of their `drvPath`s. Not
   `nix flake check --no-build`: it evaluates read-only, so a source copy the CLI tool
   bundle needs is never added to a fresh store and evaluation fails.
-- `build` builds the gateway, the hotfix layer, the CLI bundle and the plugins, then the
-  `single-release`, `state-fence` and `customize` checks, and pushes the source build and
-  its pnpm dependency set to the Cachix cache (`CACHIX_CACHE`, `CACHIX_AUTH_TOKEN`), from
-  release pull requests too. On the free 4-core runner a release builds in 11 to 14
-  minutes, most of it the 6-minute source build. Nix is pinned to the version consumers
-  build with, so derivations match.
-- A consumer gets the cached compile only with `sharedBuild = true`, no `gatewayArgs`,
-  and this flake's `nixpkgs` not followed (its `nix-openclaw` may follow this flake's).
+- `build` tests the pinned npm gateway, its hotfixes, CLI, desktop and runtime
+  plugins when available. The optional `compiled` job then tests the source build
+  and handles the stock picker fallback. A failed backup gets the
+  `compiled-backup-broken` label. Without a pin, `build` does the source build itself.
+  CI pushes each Node and base gateway and the compile's pnpm dependencies to Cachix
+  during review when the cache token is available.
+- Compare the host's uncustomized `pkgs.openclawNix.compiledGateway.drvPath` with the
+  locked input's `.#gateway-npm` when `passthru.npmPackage` is true. Skip
+  `scripts/fetch-or-compile.sh` then. Otherwise compare with `.#gateway`. With
+  `upstreamGateway` and no pin the host takes the same cached compile as
+  `sharedBuild`. Use `--fetch` for that fallback. Leave this flake's nixpkgs unfollowed.
   After removing a `follows`, run `nix flake update openclaw-nix`: a plain relock
   resolved a fresh nixpkgs instead of this flake's locked one. The pnpm dependency set is
   a fixed-output path, so every consumer reuses it, even one compiling its own gateway.
@@ -109,8 +118,10 @@ Release-specific values are data, not gates: the `releases.nix` entry
 
 ## Patch layer
 
-The gateway is built from source at an immutable revision. Three kinds of change sit on
-it, each failing the build when a release moves the code it changes:
+Both gateways pin the same source revision. Only the compile gets source changes
+such as the session icon picker. Both take the hotfix and customize layers. The
+npm gateway's sealed remote-worker bundle keeps upstream's skill hardlink refusal
+and automatic plugin installs. Check the hotfix receipts' `archivedFiles`.
 
 - **Build repairs** (`packages/gateway`): Nix-layout fixes in the source build, such as
   the host-only pnpm fetch, per-plugin dependency trees, the `openclaw` self-reference,
@@ -144,9 +155,10 @@ it, each failing the build when a release moves the code it changes:
   set), bump `localRevision`, close the issue, and dispatch `tag-release` for `-r<N>`. The
   pnpm dependency set is the same with and without the patch, so the re-port keeps the
   release's `pnpmDepsHash`.
-- **The consumer's customize layer** (`packages/custom`): `replaceBundledChannels` fails
-  when the release stops bundling a replaced channel; `extraCommands` carry their own
-  anchor checks (for example a plugin SDK export patch).
+- **The consumer's customize layer** (`packages/custom`): `replaceBundledChannels` requires
+  and filters each channel's metadata on both trees. Only the npm gateway tolerates
+  a missing plugin directory and logs it.
+  `extraCommands` carry their own anchor checks (for example a plugin SDK export patch).
 
 Per release, read the changelog against each patch, each host plugin and anything on the
 host that speaks the gateway protocol (a route allowlist, for example). When a patch
@@ -167,7 +179,8 @@ hashed chunk name: glob the candidate pattern (`compact-*.mjs`, `worker/worker-c
 and require each anchor's exact count across the matches (2026.10.8 renamed every chunk
 the per-agent compaction patch named; its anchors themselves were unchanged).
 
-When the hotfix layer fails, the base package is already built. `scripts/scratch-patch-chain.sh`
+For npm, replay with `scripts/scratch-patch-chain.sh .#gateway-npm-hotfixed`.
+`scripts/scratch-patch-chain.sh`
 evaluates the layer's own `installPhase` and runs it on a scratch copy of that base
 (about a minute), reporting every failing patch at once where each Nix rebuild stops at
 the first. Start each retry from a fresh copy: a patch that fails part-way leaves its

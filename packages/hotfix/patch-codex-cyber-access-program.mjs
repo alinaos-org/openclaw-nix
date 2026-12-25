@@ -41,7 +41,10 @@ const [root, version] = process.argv.slice(2);
 const atLeast = (version, minimum) => { const a = String(version).split(".").map(Number), b = minimum.split(".").map(Number); for (let i = 0; i < b.length; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
 assert(root && atLeast(version, "2026.10.4"), "codex cyber-access-program hotfix is qualified from 2026.10.4");
 const codex = path.join(root, "dist", "extensions", "codex");
-const setup = path.join(codex, ".setup");
+// The published plugin keeps its build one level deeper than the bundled plugin.
+const setupDirs = [".setup", "dist/.setup"].map((dir) => path.join(codex, dir)).filter((dir) => fs.existsSync(dir));
+assert.equal(setupDirs.length, 1, "expected exactly one Codex .setup directory");
+const [setup] = setupDirs;
 
 const MARKER = "/* openclaw-nix-codex-cyber-access-program-v1 */";
 const ENV = "OPENCLAW_CODEX_DAYBREAK_BLUE_AGENTS";

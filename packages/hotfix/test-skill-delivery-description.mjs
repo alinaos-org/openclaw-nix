@@ -2,6 +2,7 @@
 // description within the protocol's own schema, and leaves short ones unchanged.
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
@@ -41,10 +42,9 @@ const schemaExports = /export\s*\{([^}]*)\}/.exec(fs.readFileSync(path.join(dist
 const schemaAlias = /\bSkillResourceDeliverySchema as ([\w$]+)/.exec(schemaExports)?.[1];
 assert(schemaAlias, "skill-resources chunk no longer exports SkillResourceDeliverySchema");
 const schema = (await import(pathToFileURL(path.join(dist, schemaChunk)).href))[schemaAlias];
-// Resolve typebox the way the gateway does: from its own node_modules, via the export map.
-const typeboxDir = path.join(root, "node_modules", "typebox");
-const valueEntry = JSON.parse(fs.readFileSync(path.join(typeboxDir, "package.json"), "utf8")).exports["./value"];
-const { Value } = await import(pathToFileURL(path.join(typeboxDir, valueEntry.import ?? valueEntry.default)).href);
+// Resolve from the real schema chunk so Node sees npm's hoisted dependencies too.
+const valueEntry = createRequire(fs.realpathSync(path.join(dist, schemaChunk))).resolve("typebox/value");
+const { Value } = await import(pathToFileURL(valueEntry).href);
 const delivery = (description) => ({ version: 1, skills: [{ name: "probe", description, revision: "a".repeat(64), files: [] }] });
 
 for (const description of ["short", "x".repeat(1024), "x".repeat(1025), "y".repeat(5000), `${"z".repeat(1020)}😀😀😀`]) {

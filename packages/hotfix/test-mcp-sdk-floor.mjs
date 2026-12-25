@@ -57,6 +57,9 @@ function walk(dir, inModules) {
   }
 }
 walk(root, false);
+// npm installs dependencies beside openclaw as well as below it.
+const parent = path.dirname(fs.realpathSync(root));
+if (path.basename(parent) === "node_modules") walk(parent, true);
 
 // Each package the tree's own package.json depends on must have a copy: one that is
 // missing means the tree layout changed, not that the floor holds.

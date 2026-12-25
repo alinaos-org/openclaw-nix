@@ -52,13 +52,24 @@
   # same path in this one, relatively, as the bundled plugins' own
   # node_modules/openclaw do. For plugins grafted into the tree, whose
   # `openclaw` peer was built against another gateway.
-  adoptOpenClawLinks = dirs: ''
+  adoptOpenClawLinks = node: dirs: ''
     while IFS= read -r -d "" link; do
       target=$(readlink "$link")
-      ln -sfn "$(realpath -sm --relative-to="$(dirname "$link")" "$out/lib/openclaw''${target#${builtins.storeDir}/*/lib/openclaw}")" "$link"
-      if [ ! -e "$link" ]; then
+      # npm links dist-runtime to dist, so find can list an already adopted link twice.
+      [[ "$target" == ${builtins.storeDir}/* ]] || continue
+      dest="$out/lib/openclaw''${target#${builtins.storeDir}/*/lib/openclaw}"
+      ln -sfn "$(realpath -sm --relative-to="$(dirname "$link")" "$dest")" "$link"
+      if ! [ "$link" -ef "$dest" ]; then
         echo "copy layer: $link (was $target) does not resolve in this tree" >&2
         exit 1
+      fi
+      # A peer must reach the package itself. Other links can name a file inside it.
+      if [[ "$dest" == "$out/lib/openclaw" || "$link" == */node_modules/openclaw ]]; then
+        if ! [ "$link" -ef "$out/lib/openclaw" ] ||
+           [ "$(${node}/bin/node -p 'require(process.argv[1]).name' "$link/package.json")" != openclaw ]; then
+          echo "copy layer: $link does not resolve to this gateway's openclaw package" >&2
+          exit 1
+        fi
       fi
     done < <(find ${dirs} -type l \
       \( -lname '${builtins.storeDir}/*/lib/openclaw' -o -lname '${builtins.storeDir}/*/lib/openclaw/*' \) -print0)

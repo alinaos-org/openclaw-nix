@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { withStoreSkill } from "./skill-hardlink-fixtures.mjs";
+import { packedWorker } from "./worker-fixture.mjs";
 
 // Every entry under dir, through real directories only. A plugin graft links
 // node_modules/openclaw back to the tree, and readdirSync's recursive mode follows
@@ -24,12 +25,19 @@ const sources = new Map(entriesUnder(dist)
   .filter((entry) => entry.isFile() && /\.[cm]?js$/.test(entry.name))
   .map((entry) => path.join(entry.parentPath, entry.name))
   .map((file) => [path.relative(dist, file), fs.readFileSync(file, "utf8")]));
+using packed = await packedWorker(root);
+if (packed) {
+  for (const file of fs.readdirSync(packed.path).filter((name) => name.endsWith(".mjs"))) {
+    sources.set(`worker/${file}`, fs.readFileSync(path.join(packed.path, file), "utf8"));
+  }
+}
 const withText = (needle) => [...sources].filter(([, text]) => text.includes(needle));
 const count = (text, pattern) => [...text.matchAll(pattern)].length;
 const exportsOf = (text) => /export\s*\{([^}]*)\}\s*;?\s*$/.exec(text)?.[1] ?? "";
 
 // Every copy of the tree reader takes its hardlink mode from the hook, once.
 const readers = withText("async function readSkillBundleTree(");
+assert(readers.some(([name]) => name.startsWith("worker/")), "no worker skill tree reader");
 assert(readers.some(([name]) => /^bundle-[^/]+\.mjs$/.test(name)), "no top-level skill tree reader");
 for (const [name, text] of readers) {
   assert.equal(count(text, /[\w$]+\?\.allowHardlinks\?\.\([\w$]+\.rootReal\)\s*\?\s*["`]allow["`]\s*:\s*["`]reject["`]/g), 1,
@@ -37,6 +45,7 @@ for (const [name, text] of readers) {
 }
 // Every copy of worker skill delivery passes the shipped-skill policy as that hook.
 const delivery = withText("async function readSkillResourceFiles(");
+assert(delivery.some(([name]) => name.startsWith("worker/")), "no worker skill delivery");
 assert(delivery.some(([name]) => !name.includes("/")), "no top-level readSkillResourceFiles");
 for (const [name, text] of delivery) {
   assert.equal(count(text, /allowHardlinks:\s*\(?([\w$]+)\)?\s*=>\s*allowsShippedSkillHardlinks\([\w$]+,\s*\1\)/g), 1,
@@ -88,7 +97,8 @@ try {
       const exports = exportsOf(text);
       const alias = /\breadSkillBundleTree as ([\w$]+)/.exec(exports)?.[1];
       if (!alias) continue;
-      const mod = await import(pathToFileURL(path.join(dist, name)).href);
+      const file = packed ? path.join(packed.path, path.basename(name)) : path.join(dist, name);
+      const mod = await import(pathToFileURL(file).href);
       const init = /,\s*([\w$]+)\s*=\s*[\w$]+\(\(\(\)\s*=>\s*\{[^}]*SkillTreeDirectoryError\s*=\s*class/.exec(text)?.[1];
       if (init) {
         const initExport = exports.split(",").map((pair) => pair.trim().split(" as ")).find(([local]) => local === init);

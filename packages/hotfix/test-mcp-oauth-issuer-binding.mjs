@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import {pathToFileURL} from "node:url";
+import { packedWorker } from "./worker-fixture.mjs";
 
 const [root] = process.argv.slice(2);
 const receipt = JSON.parse(fs.readFileSync(path.join(root, ".mcp-oauth-issuer-binding-hotfix.json"), "utf8"));
@@ -315,9 +316,19 @@ const quietly = async (run) => {
   try { return await run(); } finally { console.warn = warn; }
 };
 
-for (const name of providerFiles) {
-  const file = path.join(root, name);
+// The receipt lists installed chunks. Exercise the sealed worker's copies too.
+using packed = await packedWorker(root);
+const providers = new Map(providerFiles.map((name) => [name, path.join(root, name)]));
+if (packed) {
+  const workers = fs.readdirSync(packed.path).filter((file) => file.endsWith(".mjs")
+    && read(path.join(packed.path, file)).includes("async function createMcpOAuthClientProvider("));
+  assert(workers.length > 0, "no MCP OAuth provider in packaged worker");
+  for (const file of workers) providers.set(`dist/${packed.archive}#${file}`, path.join(packed.path, file));
+}
+if (receipt.upstreamVersion === "2026.12.20") assert.equal(providers.size, 3, "expected the main provider and two worker copies");
+for (const [name, file] of providers) {
   const source = read(file);
+  assert.equal(count(source, "async function createMcpOAuthClientProvider("), 1, `${name}: expected one provider`);
   if (native) {
     assert.equal(count(source, MARKER), 0, `${name}: patched although upstream binds the issuer`);
   } else {
@@ -388,4 +399,4 @@ for (const name of providerFiles) {
   }
 }
 assert(native || warnings.some((w) => w.includes("no 'issuer' property") || w.includes("no 'issuer' stamp")), "the SDK did not flag the baseline's unstamped tokens");
-console.log(`MCP OAuth issuer binding${native ? " (upstream's, from 2026.12.13)" : ""}: unstamped credentials refused, stamped ones used, mismatches discarded by the SDK in ${providerFiles.join(", ")}`);
+console.log(`MCP OAuth issuer binding${native ? " (upstream's, from 2026.12.13)" : ""}: unstamped credentials refused, stamped ones used, mismatches discarded by the SDK in ${[...providers.keys()].join(", ")}`);

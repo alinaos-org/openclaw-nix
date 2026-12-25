@@ -48,21 +48,27 @@ failed_step() {
 }
 
 mark() {
-  local v=$1 why=$2 marker issue url pr number title run
+  local v=$1 why=$2 marker issue url pr number title run summary
   run=${RUN_URL:+ ($RUN_URL)}
   # The issue and comments carry it, so a second run finds the release there.
   marker="<!-- stock-icon-picker: $v -->"
+  summary="OpenClaw $v builds with OpenClaw's own session icon picker: $why$run."
+  if [ "${3:-}" = deleted ]; then
+    # A previous note for this release would not mention the manual fix.
+    marker="<!-- stock-icon-picker: $v deleted -->"
+    summary="$why$run."
+  fi
   gh label create "$label" --color fbca04 --force \
     --description "Builds with OpenClaw's own session icon picker; openclaw-nix's patch needs a re-port" >/dev/null
   issue=$(gh issue list --state open --label "$label" --json number --jq '.[0].number // empty')
   if [ -n "$issue" ]; then
     if ! gh issue view "$issue" --json body,comments --jq '[.body, .comments[].body] | join("\n")' | grep -qF -- "$marker"; then
-      gh issue comment "$issue" --body "OpenClaw $v builds with the stock session icon picker too: $why$run. Re-port on its release.
+      gh issue comment "$issue" --body "$summary Re-port on its release.
 $marker" >/dev/null
     fi
   else
     url=$(gh issue create --label "$label" --title "Re-port the session icon picker (OpenClaw $v)" --body-file - <<BODY
-OpenClaw $v builds with OpenClaw's own session icon picker: $why$run. Its \`releases.nix\` entry has \`sessionIconPicker = false;\`, so the release builds and ships without openclaw-nix's picker patch (\`packages/gateway/patches/session-icon-picker.patch\`) and its tests. Sessions keep their saved icons and still show them.
+$summary With \`sessionIconPicker = false;\` in \`releases.nix\`, the release builds and ships without openclaw-nix's picker patch (\`packages/gateway/patches/session-icon-picker.patch\`) and its tests. Sessions keep their saved icons and still show them.
 
 - [ ] Re-port the hook in a scratch repository of the release source (\`nix build .#gateway.passthru.upstreamSource\`) and regenerate the patch with \`git diff\`; or, when the patch applies and an upstream Control UI test fails, update \`ownUiTestExclusions\` (\`packages/gateway/default.nix\`) and \`session-icon-menu.test.ts\`.
 - [ ] A changed patch keeps the previous one as \`patches/<previous release>/session-icon-picker.patch\`, chosen with \`lib.versionOlder\` in \`packages/gateway/default.nix\`.
@@ -75,6 +81,7 @@ BODY
     )
     issue=${url##*/}
   fi
+  if [ "${3:-}" = deleted ]; then echo "#$issue"; return; fi
   pr=$(gh pr list --state open --head "release-$v" --json number,title,labels --jq '.[0] // empty')
   if [ -n "$pr" ] && ! jq -e --arg l "$label" 'any(.labels[]; .name == $l)' <<<"$pr" >/dev/null; then
     number=$(jq -r .number <<<"$pr")
@@ -90,12 +97,23 @@ BODY
   echo "#$issue"
 }
 
+check_head() {
+  local v=$1 branch="release-$1" head=$2 remote why
+  remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+  if [ -z "$remote" ]; then
+    why="$branch was deleted before fallback. main needs \`sessionIconPicker = false;\` in releases.nix for OpenClaw $v"
+    echo "::error::$why" >&2
+    mark "$v" "$why" deleted
+    exit 1
+  fi
+  [ "$head" = "$remote" ] || die "this build is not $branch's head ($head; $branch is at $remote): not falling back"
+}
+
 fallback() {
-  local v=$1 branch="release-$1" head remote others drv log step gateway issue
+  local v=$1 branch="release-$1" head others drv log step gateway issue
   [ "$(nix eval --raw -f release.nix current)" = "$v" ] || die "release.nix's current is not $v"
   head=$(git rev-parse HEAD)
-  remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
-  [ "$head" = "$remote" ] || die "this build is not $branch's head ($head; $branch is at ${remote:-nothing}): not falling back"
+  check_head "$v" "$head"
   [ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch --quiet --unshallow origin
   git fetch --quiet origin main
   others=$(git log --format=%ae origin/main..HEAD | grep -vxF "$bot" || true)
@@ -122,7 +140,11 @@ fallback() {
   git -c user.name="github-actions[bot]" -c user.email="$bot" commit --quiet releases.nix \
     -m "openclaw: $v with the stock session icon picker" \
     -m "The session icon picker patch applies to $v, but the gateway build fails at \`$step\` with it and passes without it${RUN_URL:+ ($RUN_URL)}."
-  git push --quiet origin "HEAD:refs/heads/$branch"
+  # The PR can merge and its branch disappear while the backup builds.
+  if ! git push --quiet --force-with-lease="refs/heads/$branch:$head" origin "HEAD:refs/heads/$branch"; then
+    check_head "$v" "$head"
+    die "could not push the stock picker fallback to $branch"
+  fi
   # Its own process, so a failed gh call stops it (errexit is off in `||`).
   issue=$("$here/stock-icon-picker.sh" mark "$v" "the patch applies, but the gateway build fails at \`$step\` with it and passes without it") ||
     { issue=""; echo "::warning::could not label the release or open the session icon picker re-port issue"; }

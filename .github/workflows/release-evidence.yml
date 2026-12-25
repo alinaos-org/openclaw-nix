@@ -71,10 +71,8 @@ jobs:
         with:
           subject-path: |
             evidence/store-paths.json
-            evidence/gateway-npm.cdx.json
-            evidence/gateway-npm.spdx.json
-            evidence/gateway-nix.cdx.json
-            evidence/gateway-nix.spdx.json
+            evidence/*.cdx.json
+            evidence/*.spdx.json
       - name: Attach to the release
         if: inputs.tag != ''
         env:
