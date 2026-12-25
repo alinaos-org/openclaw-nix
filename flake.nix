@@ -134,7 +134,7 @@
     mkChecks = checksFor:
       forAllSystems (system: let
         npm = checksFor system true;
-        both = ["single-release" "hotfix-register" "state-fence" "customize" "copy-layers" "skills-watch-eacces" "nixos-module" "workstation"];
+        both = ["single-release" "hotfix-register" "state-fence" "customize" "copy-layers" "bundled-channels" "skills-watch-eacces" "nixos-module" "workstation"];
       in
         checksFor system false
         // nixOpenclawChecks (pkgsFor system false)
@@ -353,6 +353,11 @@
           python3 ${./tests/check-upgrade-skill.py} ${skill}
           touch $out
         '';
+      # The chat channels load from the bundled tree (tests/bundled-channels.sh).
+      bundled-channels = pkgs.runCommand "openclaw-bundled-channels" {} ''
+        bash ${./tests/bundled-channels.sh} ${p.gateway-hotfixed}
+        touch $out
+      '';
       # An unreadable directory appearing in a watched skills root (a NixOS
       # activation re-copying a skill catalog) must not stop the gateway; it stopped
       # all four nova gateways on 2026.11.6 (tests/skills-watch/eacces.mjs).
@@ -726,7 +731,11 @@
 
           with subtest("the Brave override uses the running gateway as its peer"):
               root = "${nodes.machine.services.openclaw.workstation.runtimeGatewayPackages.main}/lib/openclaw"
-              for tree in ["dist", "dist-runtime"]:
+              for tree in ${
+            if upstreamGateway
+            then ''["dist"]''
+            else ''["dist", "dist-runtime"]''
+          }:
                   machine.succeed(f"test {root}/{tree}/extensions/brave/node_modules/openclaw -ef {root}")
 
           with subtest("a user unit of alice, started at boot through linger"):

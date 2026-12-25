@@ -174,7 +174,7 @@ jobs:
       - name: Gateway checks and upgrade skill
         run: |
           checks=(.#checks.x86_64-linux.upgrade-skill)
-          for check in single-release state-fence customize copy-layers hotfix-register skills-watch-eacces; do
+          for check in single-release state-fence customize copy-layers hotfix-register bundled-channels skills-watch-eacces; do
             checks+=(".#checks.x86_64-linux.$check${GATEWAY#gateway}")
           done
           nix build -L "${checks[@]}"

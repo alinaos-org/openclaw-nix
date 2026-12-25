@@ -5,7 +5,7 @@
 # How this tree differs from packages/gateway, for a layer over it:
 # - `lib/openclaw` is a link to `lib/node_modules/openclaw`, with OpenClaw's
 #   dependencies beside it (npm's hoisted layout, no pnpm virtual store);
-# - `dist-runtime` is a link to `dist`;
+# - there is no `dist-runtime`, as in the npm package itself;
 # - the npm package carries 83 of the 187 plugins the source build bundles; the
 #   rest (Codex and the chat channels among them) are npm packages of their own.
 #   `bundledPlugins` adds the ones a host needs trusted, from the release's lock
@@ -60,6 +60,11 @@ in
         # pnpm-workspace.yaml and src/, it makes OpenClaw take this tree for a source
         # checkout (bundled-dir.ts isSourceCheckoutRoot). Nothing here reads it.
         rm -rf "$root/extensions"
+        # Its dist-runtime link to dist goes too: OpenClaw prefers that path when it
+        # exists, and its channel loader refuses a path with a link in it, so Slack,
+        # WhatsApp and Discord did not load (checks.bundled-channels).
+        [ -L "$root/dist-runtime" ]
+        rm "$root/dist-runtime"
       '';
       passthru =
         (old.passthru or {})
