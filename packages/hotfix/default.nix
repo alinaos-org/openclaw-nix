@@ -72,6 +72,8 @@ in
         ${node} ${./patch-skill-delivery-description.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-skill-delivery-description.mjs} "${root}"
         ${node} ${./test-node-bootstrap-layout.mjs} "${root}"
+        # Every bundled plugin has an identity (a check, no patch).
+        ${node} ${./test-bundled-plugin-identity.mjs} "${root}"
 
         # Codex: listed agents (OPENCLAW_CODEX_DAYBREAK_BLUE_AGENTS) request Daybreak
         # Blue per turn; through 2026.11.4 also the cyber-failover retry and its
@@ -134,6 +136,7 @@ in
           # rerun these on their final tree.
           hotfixTests = {
             nodeBootstrapLayout = ./test-node-bootstrap-layout.mjs;
+            bundledPluginIdentity = ./test-bundled-plugin-identity.mjs;
             cloudWorkerGatewayUrl = ./test-cloud-worker-gateway-url.mjs;
             skillTreeStoreHardlinks = skillTreeTest;
             knowledgeBundledOntologyHardlinks = ./test-knowledge-bundled-ontology-hardlinks.mjs;

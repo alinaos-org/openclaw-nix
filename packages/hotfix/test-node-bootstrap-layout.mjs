@@ -17,23 +17,32 @@ assert.equal(providerModules.length, 1, `expected one node bootstrap provider, f
 const [artifactModule] = providerModules;
 const { createNodeBootstrapArtifactProvider } = await import(pathToFileURL(path.join(dist, artifactModule)).href);
 const { buildId } = JSON.parse(fs.readFileSync(path.join(dist, "build-info.json"), "utf8"));
-// plugins: [] is what worker-turn profiles pass (resolveNodeBootstrapPlugins).
-const provider = createNodeBootstrapArtifactProvider({ packageRoot: root, runningBuildId: buildId, plugins: [] });
-try {
-  const artifact = await provider.prepare();
-  assert.equal(artifact.buildId, buildId);
-  const listing = spawnSync("tar", ["-tzf", artifact.tarballPath], { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  assert.equal(listing.status, 0, listing.stderr);
-  // npm tarball layout: every entry sits under package/.
-  const entries = new Set(listing.stdout.split("\n").filter(Boolean).map((entry) => {
-    assert(entry.startsWith("package/"), `unexpected tarball entry ${entry}`);
-    return entry.slice("package/".length);
-  }));
-  for (const relative of [...(receipt.runtimeFiles ?? [...receipt.launchers, ...receipt.scripts]), "dist/entry.js", "package.json"]) {
-    assert(entries.has(relative), `node bootstrap lacks ${relative}`);
+// resolveNodeBootstrapPlugins passes [] for a worker turn, and Codex for a session that
+// runs on the worker (remote-exec).
+const codexRoot = path.join(root, "dist/extensions/codex");
+for (const withCodex of fs.existsSync(codexRoot) ? [false, true] : [false]) {
+  const provider = createNodeBootstrapArtifactProvider({
+    packageRoot: root,
+    runningBuildId: buildId,
+    plugins: withCodex ? [{ id: "codex", root: codexRoot }] : [],
+  });
+  try {
+    const artifact = await provider.prepare();
+    assert.equal(artifact.buildId, buildId);
+    const listing = spawnSync("tar", ["-tzf", artifact.tarballPath], { stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    assert.equal(listing.status, 0, listing.stderr);
+    // npm tarball layout: every entry sits under package/.
+    const entries = new Set(listing.stdout.split("\n").filter(Boolean).map((entry) => {
+      assert(entry.startsWith("package/"), `unexpected tarball entry ${entry}`);
+      return entry.slice("package/".length);
+    }));
+    for (const relative of [...(receipt.runtimeFiles ?? [...receipt.launchers, ...receipt.scripts]), "dist/entry.js", "package.json"]) {
+      assert(entries.has(relative), `node bootstrap lacks ${relative}`);
+    }
+    assert(![...entries].some((entry) => /^dist\/extensions\/[^/]+\/node_modules(\/|$)/.test(entry)), "plugin dependency trees leaked into the node bootstrap");
+    if (withCodex) assert(entries.has("dist/extensions/codex/index.js"), "node bootstrap lacks the Codex plugin");
+    console.log(`Node bootstrap packs${withCodex ? " with Codex" : ""}: ${entries.size} entries, ${artifact.tarballBytes} bytes`);
+  } finally {
+    await provider.close();
   }
-  assert(![...entries].some((entry) => /^dist\/extensions\/[^/]+\/node_modules(\/|$)/.test(entry)), "plugin dependency trees leaked into the node bootstrap");
-  console.log(`Node bootstrap packs: ${entries.size} entries, ${artifact.tarballBytes} bytes`);
-} finally {
-  await provider.close();
 }
