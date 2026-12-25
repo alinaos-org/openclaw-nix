@@ -396,6 +396,24 @@
   };
 
   # Not a patch: a check on the final tree, rerun after a plugin graft.
+  bundledPluginIdentity = {
+    patch = null;
+    marker = null;
+    since = "2026.12.20";
+    fixes = ''
+      Bundled plugins: OpenClaw hashes a bundled plugin's files and refuses a link among
+      them. The plugin still loads, with only a warning, but the system agent and Model
+      Setup reject its models. The npm gateway copies in plugin packages whose entries
+      are links (packages/gateway-upstream/bundle-plugin.mjs replaces them); the build
+      fails if any bundled plugin, a grafted one included, has no identity.
+    '';
+    test = ./test-bundled-plugin-identity.mjs;
+    upstream = null;
+    upstreamStatus = "not an upstream bug: how openclaw-nix bundles the plugin packages";
+    removeWhen = "OpenClaw no longer computes an identity for bundled plugins.";
+  };
+
+  # Not a patch: a check on the final tree, rerun after a plugin graft.
   mcpSdkFloor = {
     patch = null;
     marker = null;

@@ -40,9 +40,9 @@ export async function withStoreSkill(root, run) {
   const directory = path.join(pkg, "skills/1password");
   const relative = "references/cli-examples.md";
   assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
-  // Any link inside the tree. The npm gateway has no dist-runtime; its plugins link their entry.
+  // Any link inside the tree. The npm gateway has no dist-runtime, but npm's own command links.
   const link = fs.existsSync(path.join(pkg, "dist-runtime"))
     ? "dist-runtime/extensions/knowledge/ontologies/knowledge-default.yaml"
-    : "dist/extensions/codex/index.js";
+    : `node_modules/.bin/${fs.readdirSync(path.join(pkg, "node_modules/.bin"))[0]}`;
   await run(directory, relative, pkg, link);
 }

@@ -214,7 +214,7 @@ Bumping every pinned version finds only what already exists at an older version.
 change shape instead, and all four were live gaps after the 2026.9.6 upgrade on one
 host. Work them alongside the patch layers.
 
-- **New bundled plugins.** Diff the candidate's `dist-runtime/extensions/` against
+- **New bundled plugins.** Diff the candidate's `dist/extensions/` against
   `plugins.allow` and `plugins.entries`. A plugin shipped with `enabledByDefault: false`
   needs an `entries` block, an `allow` entry and its own secret wiring, none of which a
   version bump touches. Read its `openclaw.plugin.json` (`configContracts.secretInputs`,

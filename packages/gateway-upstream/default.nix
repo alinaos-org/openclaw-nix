@@ -54,6 +54,7 @@ in
             fi
             cp -a ${plugin} "$root/dist/extensions/${id}"
             chmod -R u+w "$root/dist/extensions/${id}"
+            ${upstreamPackages.nodejs_24}/bin/node ${./bundle-plugin.mjs} "$root" ${id}
           '')
           bundledPlugins)}
         # upstream's manifest-only index: next to the npm package's own
