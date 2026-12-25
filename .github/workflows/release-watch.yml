@@ -5,12 +5,13 @@ name: release-watch
 # hash) and open a pull request. CI then builds and tests the candidate, every
 # plugin included, on the pull request.
 #
-# A pinning step that fails still pushes the branch and opens a draft pull
+# A missing or failed npm pin leaves the compile selected until the hourly retry.
+# Any other pinning failure still pushes the branch and opens a draft pull
 # request named after the step, and the run fails: 2026.10.5's pnpm step failed
 # on 2026-10-19 (a gateway source patch no longer applied) before anything was
 # pushed, and nothing showed it for 15 hours.
 #
-# The session icon picker patch is the exception: when it no longer applies
+# When the session icon picker patch no longer applies
 # (2026.10.5 and 2026.10.10 rewrote what it edits), the release builds with
 # OpenClaw's own picker (`sessionIconPicker = false;` in its releases.nix entry).
 # Its pull request stays ready, labelled stock-icon-picker, and the re-port is an
@@ -23,6 +24,7 @@ on:
 
 permissions:
   actions: write
+  checks: read
   contents: write
   # The stock-icon-picker label and the picker's re-port issue.
   issues: write
@@ -36,6 +38,9 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
+    env:
+      WAITING: This release uses our shared compile until upstream packages it. Release-watch retries hourly while this PR is open.
+      PINNED: This release pins the upstream npm gateway. CI also builds our compiled backup.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,7 +71,7 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-        if: steps.latest.outputs.new == 'true'
+        if: steps.latest.outputs.new == 'true' || steps.latest.outputs.open == 'true'
         with:
           # The Nix version consumers build with, so derivations and the cache match.
           install_url: https://releases.nixos.org/nix/nix-2.34.8/install
@@ -75,9 +80,9 @@ jobs:
         if: steps.latest.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          v: ${{ steps.latest.outputs.latest }}
         run: |
           set -o pipefail
-          v=${{ steps.latest.outputs.latest }}
           # Each step in order; the first that fails is named in the pull request.
           step() {
             local name=$1; shift
@@ -100,7 +105,18 @@ jobs:
             [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || return "$rc"
             echo "PLUGIN_DEPS_CHANGED=$([ "$rc" -eq 2 ] && echo yes || echo no)" >> "$GITHUB_ENV"
           }
+          upstream() {
+            local rc=0
+            python3 scripts/pin-upstream-gateway.py "$v" || rc=$?
+            if [ "$rc" = 0 ]; then
+              echo "gateway=$PINNED" >> "$GITHUB_OUTPUT"
+            else
+              [ "$rc" = 3 ] || echo "::warning::npm gateway pin failed ($rc). Continuing with the compile and retrying hourly."
+              echo "gateway=$WAITING" >> "$GITHUB_OUTPUT"
+            fi
+          }
           step "the release table entry" python3 scripts/new-release.py "$v" --skip-pnpm
+          step "the upstream gateway pin" upstream
           # Sets `sessionIconPicker = false;` when the picker patch no longer
           # applies; fails only when the check itself does.
           step "the session icon picker check" picker
@@ -117,9 +133,10 @@ jobs:
         if: steps.latest.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          v: ${{ steps.latest.outputs.latest }}
           FAILED: ${{ steps.pin.outputs.failed }}
+          GATEWAY: ${{ steps.pin.outputs.gateway }}
         run: |
-          v=${{ steps.latest.outputs.latest }}
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -129,6 +146,7 @@ jobs:
           git push origin "release-$v"
           note=""
           [ "$PLUGIN_DEPS_CHANGED" = yes ] && note=$'\n\nA runtime plugin changed its dependencies: check that it still builds.'
+          if [ -n "$GATEWAY" ]; then note="$note"$'\n\n'"$GATEWAY"; fi
           # The picker check's verdict: applies, stock (the patch does not apply;
           # the entry is off), stale (the entry is off, but the patch applies),
           # or none when pinning failed before the check ran.
@@ -181,10 +199,10 @@ jobs:
         if: steps.latest.outputs.orphan == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          v: ${{ steps.latest.outputs.latest }}
         # CI's eval job labels it stock-icon-picker when the branch builds with
         # OpenClaw's own session icon picker (scripts/stock-icon-picker.sh mark).
         run: |
-          v=${{ steps.latest.outputs.latest }}
           gh pr create --draft --head "release-$v" --title "openclaw: $v" \
             --body "release-$v was pushed without a pull request. Check that it pins the whole release, then mark it ready."
           gh workflow run ci.yml --ref "release-$v"
@@ -192,25 +210,53 @@ jobs:
       # base (2026.10.3's branch predated a main commit and was rebased by
       # hand). Rebase the watcher's own commit and rerun CI; leave a branch
       # anyone has added to alone.
-      - name: Keep an open release branch on main
+      - name: Rebase and retry a missing or failed npm pin on the watcher's own branch
         if: steps.latest.outputs.open == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          v: ${{ steps.latest.outputs.latest }}
         run: |
-          b=release-${{ steps.latest.outputs.latest }}
+          b="release-$v"
           bot="41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --quiet origin main "$b"
-          if git merge-base --is-ancestor origin/main "origin/$b"; then
-            echo "$b is on main"; exit 0
-          fi
-          # The watcher's commits: its pin, and CI's stock session icon picker
-          # fallback (scripts/stock-icon-picker.sh) when there is one.
-          if git log --format=%ae "origin/main..origin/$b" | grep -qvxF "$bot"; then
-            echo "$b has commits besides the watcher's; not rebasing"; exit 0
+          old=$(git rev-parse "origin/$b")
+          authors=$(git log --format=%ae "origin/main..$old")
+          if grep -qvxF "$bot" <<<"$authors"; then
+            echo "$b has commits besides the watcher's; leaving it alone"; exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "$bot"
           git switch -c "$b" "origin/$b"
-          git rebase origin/main
-          git push --force-with-lease="$b:$(git rev-parse "origin/$b")" origin "$b"
-          gh workflow run ci.yml --ref "$b"
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            git rebase origin/main
+          fi
+          # An incomplete draft might not even have its table entry yet.
+          rc=0
+          set -o pipefail
+          pinned=$(nix eval --json -f releases.nix | jq -r --arg v "$v" '.[$v] | if . then has("upstreamGateway") else "missing" end')
+          # Upstream also commits unrelated changes. Only move a pin when
+          # the latest build on the head we fetched failed.
+          build=""
+          if [ "$pinned" = true ]; then
+            build=$(gh api "repos/$GITHUB_REPOSITORY/commits/$old/check-runs?check_name=build&filter=latest" \
+              --jq '.check_runs | max_by(.id) | .conclusion')
+          fi
+          if [ "$pinned" = false ] || [ "$build" = failure ]; then
+            python3 scripts/pin-upstream-gateway.py "$v" || rc=$?
+            if [ "$rc" = 0 ] && ! git diff --quiet -- releases.nix; then
+              git commit -m "openclaw: pin the npm gateway for $v" -- releases.nix
+            fi
+          fi
+          # Push a rebase even when the retry found nothing or failed. One
+          # lease covers both changes, including a human push during the retry.
+          if [ "$(git rev-parse HEAD)" != "$old" ]; then
+            git push --force-with-lease="$b:$old" origin "$b"
+            gh workflow run ci.yml --ref "$b"
+            if [ "$pinned" = false ] && [ "$rc" = 0 ]; then
+              body=$(gh pr view "$b" --json body --jq .body)
+              if [[ "$body" == *"$WAITING"* ]]; then
+                gh pr edit "$b" --body "${body/"$WAITING"/"$PINNED"}"
+              fi
+            fi
+          fi
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"

@@ -116,6 +116,11 @@ def main():
     if not m:
         sys.exit(f"no releases.nix entry for current release {cur}")
     entry = m.group(1).replace(f'"{cur}"', f'"{v}"')
+    # A packaging pin belongs only to that release. Drop it before changing
+    # the source rev, even when the new release has no npm gateway yet.
+    entry = re.sub(r"^    upstreamGateway = \{[^{}]*\};\n", "", entry, flags=re.M)
+    if "upstreamGateway" in entry:
+        sys.exit("could not remove upstreamGateway from the copied entry")
     entry = re.sub(r'rev = "[0-9a-f]{40}";', f'rev = "{sha}";', entry)
     entry = re.sub(r'sourceHash = "[^"]+";', f'sourceHash = "{src_hash}";', entry)
     entry = re.sub(r'buildTimestamp = "[^"]+";', f'buildTimestamp = "{stamp}";', entry)

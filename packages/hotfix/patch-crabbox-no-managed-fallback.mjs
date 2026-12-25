@@ -48,9 +48,10 @@ const V = "[\\w$]+";
 const count = (text, needle) => text.split(needle).length - 1;
 const matches = (text, pattern) => [...text.matchAll(pattern)].length;
 
-// Every JavaScript file of the built trees (dist-runtime holds re-export shims).
+// dist-runtime holds re-export shims or aliases dist in the npm layout.
 const files = ["dist", "dist-runtime"]
   .filter((top) => fs.existsSync(path.join(root, top)))
+  .filter((top) => top === "dist" || fs.realpathSync(path.join(root, top)) !== fs.realpathSync(path.join(root, "dist")))
   .flatMap((top) => entriesUnder(path.join(root, top)))
   .filter((entry) => entry.isFile() && /\.[cm]?js$/.test(entry.name))
   .map((entry) => path.join(entry.parentPath, entry.name));

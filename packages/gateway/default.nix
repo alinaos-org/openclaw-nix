@@ -802,6 +802,7 @@ in
         (old.passthru or {})
         // {
           inherit node upstreamVersion localRevision;
+          npmPackage = false;
           releaseChannel = "stable";
           upstreamTag = "v${upstreamVersion}";
           # The pristine tree, for files the npm package ships but this layout

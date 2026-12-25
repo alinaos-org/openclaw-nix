@@ -3,6 +3,8 @@
 # or tag. scripts/new-release.py writes new entries; pnpmDepsHash is per system
 # because the dependency store is fetched for the host platform only;
 # desktopDebHash is the release's amd64 desktop .deb (packages/desktop).
+# scripts/pin-upstream-gateway.py adds upstreamGateway when nix-openclaw
+# packages this exact release commit from npm.
 # `sessionIconPicker = false;` builds a release with OpenClaw's own session icon
 # picker: new-release.py sets it when openclaw-nix's picker patch does not apply,
 # and the re-port deletes it (README, "Session icons").
@@ -10,6 +12,10 @@
   "2026.12.20" = {
     rev = "23b5b23cd946fc0ee2bdef0a5aed6b47a86b4ddd";
     sourceHash = "sha256-qg0ZG2qR34VmzB4v58ph6Yy+U6IgenVVGOPe+oADQkQ=";
+    upstreamGateway = {
+      rev = "f9b0cf9974a3cb6fa2c68949ba790bfd0ad3cc5c";
+      narHash = "sha256-6pwuIPYEFQpO/LrfgJA3rL+S/DV+6hmEBWUkdF/fVpQ=";
+    };
     pnpmDepsHash.x86_64-linux = "sha256-6z1VU28CgmRxEB2euQoq4mzWFnc/CNs8LTkgGXNg/mA=";
     desktopDebHash.x86_64-linux = "sha256-w53uSXqs9aAlg6KgdnhKtmshnBpuS2hhgT1DZyZNMuc=";
     buildTimestamp = "2026-12-24T07:57:42Z";

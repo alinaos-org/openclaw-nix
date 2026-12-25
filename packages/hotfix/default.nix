@@ -20,7 +20,11 @@
   # The gateway's own Node, which the patched tree runs on.
   node = "${gateway.passthru.node}/bin/node";
   root = "$out/lib/openclaw";
-  # The three skill readers exercise the same store and scratch hardlink fixtures.
+  # Keep sibling imports of the worker and skill fixtures beside these scripts.
+  mcpClosePatch = "${./.}/${baseNameOf ./patch-mcp-close-rejection.mjs}";
+  skillReadPatch = "${./.}/${baseNameOf ./patch-skill-read-store-hardlinks.mjs}";
+  missingPluginPatch = "${./.}/${baseNameOf ./patch-missing-plugin-auto-install.mjs}";
+  mcpOAuthTest = "${./.}/${baseNameOf ./test-mcp-oauth-issuer-binding.mjs}";
   skillTreeTest = "${./.}/${baseNameOf ./test-skill-tree-store-hardlinks.mjs}";
   skillCompanionTest = "${./.}/${baseNameOf ./test-skill-companion-store-hardlinks.mjs}";
   skillReadTest = "${./.}/${baseNameOf ./test-skill-read-store-hardlinks.mjs}";
@@ -40,7 +44,7 @@ in
 
         # MCP: observe close() rejections so a failed transport close cannot
         # surface as an unhandled rejection and stop the gateway.
-        ${node} ${./patch-mcp-close-rejection.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${mcpClosePatch} "${root}" "${upstreamVersion}"
 
         # Shutdown: clamp a stop's hard exit (and, through 2026.10.5, its drain);
         # every restart keeps upstream's budget.
@@ -63,7 +67,7 @@ in
         ${node} ${skillCompanionTest} "${root}"
         # Read tool (2026.12.9 on): a hardlinked file under a skill root in the
         # immutable Nix store reads; writable skill roots keep the refusal.
-        ${node} ${./patch-skill-read-store-hardlinks.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${skillReadPatch} "${root}" "${upstreamVersion}"
         ${node} ${skillReadTest} "${root}"
         ${node} ${./patch-skill-delivery-description.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-skill-delivery-description.mjs} "${root}"
@@ -83,14 +87,14 @@ in
         # Configured plugins: never download a configured plugin that Nix does not
         # provide (doctor --fix, update, model selection); report it instead.
         # OPENCLAW_NIX_ALLOW_RUNTIME_PLUGIN_INSTALL=1 restores upstream's installs.
-        ${node} ${./patch-missing-plugin-auto-install.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${missingPluginPatch} "${root}" "${upstreamVersion}"
         ${node} ${./test-missing-plugin-auto-install.mjs} "${root}"
 
         # MCP OAuth: a saved client or token set without the authorization
         # server's issuer stamp reads as absent (CVE-2026-104850), so it is never
         # presented to an authorization server the SDK cannot bind it to.
         ${node} ${./patch-mcp-oauth-issuer-binding.mjs} "${root}" "${upstreamVersion}"
-        ${node} ${./test-mcp-oauth-issuer-binding.mjs} "${root}"
+        ${node} ${mcpOAuthTest} "${root}"
         # Every @modelcontextprotocol/sdk copy has that binding (1.31.0 or later), and
         # every @modelcontextprotocol/client copy is 2.3.1 or later.
         ${node} ${./test-mcp-sdk-floor.mjs} "${root}"
@@ -139,7 +143,7 @@ in
             codexCyberAccessProgram = ./test-codex-cyber-access-program.mjs;
             pluginRuntimeOwnerGeneration = ./test-plugin-runtime-owner-generation.mjs;
             missingPluginAutoInstall = ./test-missing-plugin-auto-install.mjs;
-            mcpOAuthIssuerBinding = ./test-mcp-oauth-issuer-binding.mjs;
+            mcpOAuthIssuerBinding = mcpOAuthTest;
             mcpSdkFloor = ./test-mcp-sdk-floor.mjs;
             spawnTargetOwnedMcp = ./test-spawn-target-owned-mcp.mjs;
             crabboxNoManagedFallback = ./test-crabbox-no-managed-fallback.mjs;

@@ -1,7 +1,7 @@
 // Drive the packaged read tool's captureReadFilePage with a prepared skill read root:
 // a hardlinked file under a /nix/store skill root reads; a hardlinked file under a
 // writable skill root, or under a /nix/store/.. path that resolves to one, is still
-// refused; and no bundled copy keeps the unconditional refusal.
+// refused. The sealed npm worker retains the upstream refusal. Exercise it too.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import v8 from "node:v8";
 import { withStoreSkill } from "./skill-hardlink-fixtures.mjs";
+import { packedWorker } from "./worker-fixture.mjs";
 
 const [root] = process.argv.slice(2);
 const dist = path.join(root, "dist");
@@ -47,12 +48,14 @@ const inProcess = (directory, relative) => captureReadFilePage(path.join(directo
   { skillRoot: { ...captureSkillReadRoot(directory), relativePath: relative } });
 // The read tool sends hardlinked files (nlink != 1) to an isolated reader, so the
 // file-tool worker is the copy a bundled SKILL.md read actually runs.
-const workerFile = path.join(dist, "worker/file-tool-read.worker.mjs");
+using packed = await packedWorker(root);
+const workerFile = path.join(packed?.path ?? path.join(dist, "worker"), "file-tool-read.worker.mjs");
 assert(fs.existsSync(workerFile), "worker/file-tool-read.worker.mjs not found");
 const inWorker = async (directory, relative) => {
   const options = { skillRoot: { ...captureSkillReadRoot(directory), relativePath: relative } };
   const run = spawnSync(process.execPath, [workerFile, path.join(directory, relative), "page", JSON.stringify(options)],
     { maxBuffer: 64 << 20, timeout: 60_000 });
+  if (run.error) throw run.error;
   assert.equal(run.status, 0, `file-tool worker exited ${run.status}: ${run.stderr}`);
   const result = v8.deserialize(run.stdout);
   if (result.error) throw result.error;
@@ -63,6 +66,12 @@ for (const [name, read] of [["in-process", inProcess], ["file-tool worker", inWo
   await withStoreSkill(root, async (directory, relative) => {
     assert(fs.realpathSync(directory).startsWith("/nix/store/"), "store fixture must resolve into /nix/store");
     assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
+    if (packed && read === inWorker) {
+      assert(receipt.archivedFiles.includes(path.basename(workerFile)), "sealed reader missing from receipt");
+      await assert.rejects(read(directory, relative), /hardlink/i, "sealed worker store refusal changed");
+      console.warn("Skill read: confirmed the unpatched npm file-tool worker refuses hardlinked store skills");
+      return;
+    }
     const result = await read(directory, relative);
     assert.deepEqual(Buffer.from(result.buffer), fs.readFileSync(path.join(directory, relative)), `${name}: store read`);
   });

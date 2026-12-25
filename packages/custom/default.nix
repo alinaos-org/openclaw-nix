@@ -20,6 +20,8 @@
 }: let
   node = "${gateway.passthru.node}/bin/node";
   copyLayer = import ../copy-layer.nix {inherit lib;};
+  channels = lib.escapeShellArgs replaceBundledChannels;
+  npm = lib.optionalString (gateway.passthru.npmPackage or false) "OPENCLAW_NPM_GATEWAY=1 ";
 in
   assert lib.assertMsg (replaceBundledChannels != [] || extraCommands != "")
   "openclaw-nix: the customize layer has nothing to apply";
@@ -37,8 +39,8 @@ in
           node=${node}
         ''
         + lib.optionalString (replaceBundledChannels != []) ''
-          ${node} ${./replace-bundled-channels.mjs} "$root" ${lib.escapeShellArgs replaceBundledChannels}
-          ${node} ${./test-replace-bundled-channels.mjs} "$root" ${lib.escapeShellArgs replaceBundledChannels}
+          ${npm}${node} ${./replace-bundled-channels.mjs} "$root" ${channels}
+          ${node} ${./test-replace-bundled-channels.mjs} "$root" ${channels}
         ''
         + extraCommands;
       passthru =

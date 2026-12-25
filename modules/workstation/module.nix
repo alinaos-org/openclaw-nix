@@ -113,38 +113,42 @@
   copyLayer = import ../../packages/copy-layer.nix {inherit lib;};
   graftGateway = gateway: excludedGraftIds: let
     upstreamBundledRuntimePlugins = gateway.passthru.upstreamBundledRuntimePlugins or [];
-    effectiveGraftIds = lib.subtractLists (upstreamBundledRuntimePlugins ++ excludedGraftIds) graftIds;
+    keepBundled = lib.subtractLists (lib.attrNames cfg.bundledRuntimePluginPackages) upstreamBundledRuntimePlugins;
+    effectiveGraftIds = lib.subtractLists (keepBundled ++ excludedGraftIds) graftIds;
     hotfixTests = gateway.passthru.hotfixTests or {};
     graft =
-      lib.concatMapStrings (id: ''
-        # Mirror custom plugins into both trusted built trees: OpenClaw prefers
-        # dist-runtime/extensions whenever that directory exists.
-        graft_root="$out/lib/openclaw/dist/extensions/${id}"
-        runtime_graft_root="$out/lib/openclaw/dist-runtime/extensions/${id}"
-        rm -rf "$graft_root"
-        mkdir -p "$(dirname "$graft_root")"
-        # COPY, do not symlink: the loader realpaths plugin roots before
-        # classifying origin, so a symlink to another store path lands
-        # outside the gateway package and stays untrusted (verified live
-        # 2026-07-22; same symlink-hostility as nix-openclaw#111).
-        cp -a ${graftPluginFor id} "$graft_root"
-        chmod -R u+w "$graft_root"
-        # Keep any plugin OpenClaw ships itself; Fusion has no runtime-tree
-        # entry, so add one there.
-        if [ ! -e "$runtime_graft_root" ]; then
-          mkdir -p "$(dirname "$runtime_graft_root")"
-          cp -a ${graftPluginFor id} "$runtime_graft_root"
-          chmod -R u+w "$runtime_graft_root"
-        fi
-        # The plugin's `openclaw` peer (built against pkgs.openclaw-gateway, an
-        # earlier layer) is this tree now, or Node resolves its SDK imports
-        # into that layer's copy of the module graph and keeps it in the closure.
-        ${copyLayer.adoptOpenClawLinks ''"$graft_root" "$runtime_graft_root"''}
-        # Mirror the manifest into the manifest-only index dir the install
-        # script builds from dist/extensions (it ran before this graft).
-        mkdir -p "$out/lib/openclaw/extensions/${id}"
-        cp "$graft_root/openclaw.plugin.json" "$out/lib/openclaw/extensions/${id}/openclaw.plugin.json"
-      '')
+      lib.concatMapStrings (id:
+        ''
+          # Mirror custom plugins into both trusted built trees: OpenClaw prefers
+          # dist-runtime/extensions whenever that directory exists.
+          graft_root="$out/lib/openclaw/dist/extensions/${id}"
+          runtime_graft_root="$out/lib/openclaw/dist-runtime/extensions/${id}"
+          # Remove both old copies first. On npm the two paths name the same directory.
+          rm -rf "$graft_root" "$runtime_graft_root"
+          mkdir -p "$(dirname "$graft_root")"
+          # COPY, do not symlink: the loader realpaths plugin roots before
+          # classifying origin, so a symlink to another store path lands
+          # outside the gateway package and stays untrusted (verified live
+          # 2026-07-22; same symlink-hostility as nix-openclaw#111).
+          cp -a ${graftPluginFor id} "$graft_root"
+          chmod -R u+w "$graft_root"
+          if [ ! -e "$runtime_graft_root" ]; then
+            mkdir -p "$(dirname "$runtime_graft_root")"
+            cp -a ${graftPluginFor id} "$runtime_graft_root"
+            chmod -R u+w "$runtime_graft_root"
+          fi
+          # The plugin's `openclaw` peer (built against pkgs.openclaw-gateway, an
+          # earlier layer) is this tree now, or Node resolves its SDK imports
+          # into that layer's copy of the module graph and keeps it in the closure.
+          ${copyLayer.adoptOpenClawLinks gateway.passthru.node ''"$graft_root" "$runtime_graft_root"''}
+        ''
+        # Not on upstream's npm gateway (packages/gateway-upstream drops that index).
+        + lib.optionalString (!(gateway.passthru.npmPackage or false)) ''
+          # Mirror the manifest into the manifest-only index dir the install
+          # script builds from dist/extensions (it ran before this graft).
+          mkdir -p "$out/lib/openclaw/extensions/${id}"
+          cp "$graft_root/openclaw.plugin.json" "$out/lib/openclaw/extensions/${id}/openclaw.plugin.json"
+        '')
       effectiveGraftIds
       # Cloud workers pack this final grafted tree, not the tree the hotfix
       # layer tested: rerun the hotfix tests on it.
@@ -1064,6 +1068,15 @@ in {
           Host changes then go through `customize`.
         '';
       };
+      upstreamGateway = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Use the release's pinned npm gateway with our plugins and layers.
+          Without a pin this implies `sharedBuild`, so the same configuration
+          follows releases even when upstream lags. Incompatible with `gatewayArgs`.
+        '';
+      };
       customize = lib.mkOption {
         type = lib.types.attrs;
         default = {};
@@ -1160,7 +1173,7 @@ in {
       # single-release package set (gateway, CLI, pinned runtime plugins).
       nixpkgs.overlays = [
         nix-openclaw.overlays.default
-        (self.lib.mkPackageSetOverlay {inherit (cfg.packageSet) sharedBuild customize gatewayArgs excludeToolNames;})
+        (self.lib.mkPackageSetOverlay {inherit (cfg.packageSet) sharedBuild upstreamGateway customize gatewayArgs excludeToolNames;})
       ];
       # nix-openclaw's module; every instance's config is typed by the
       # release's own schema.

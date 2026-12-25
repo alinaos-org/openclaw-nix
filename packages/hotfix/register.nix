@@ -104,7 +104,9 @@
       On 2026.12.1 the compact filter selects 57 runtime files. The additions since
       2026.11.10 are release-launcher-forward.mjs and release-launcher-forward.d.mts.
       The inventory, managed handoff and update-recovery modules each contain one
-      symlink check.
+      symlink check. The npm layout already packs on 2026.12.20. Verify the
+      same anchors and the installed runtime files against the pinned source,
+      then test the native packer with an upstreamNative receipt.
     '';
     test = ./test-node-bootstrap-layout.mjs;
     upstream = null;
@@ -188,9 +190,11 @@
       the skill's prepared read root with hardlinks rejected. Store optimisation
       hardlinks every bundled skill file, so reading any bundled SKILL.md failed with
       "hardlinked path not allowed". Hardlinks are accepted when the root's prepared
-      canonical path is in /nix/store; writable roots keep the refusal. Patches every
-      copy: the main read-file-page chunk, the spawn-broker and file-tool workers, and
-      two worker chunks (five sites in 2026.12.12).
+      canonical path is in /nix/store. Writable roots keep the refusal. The compiled
+      layout patches the main read-file-page chunk, the spawn-broker and file-tool
+      workers, and two worker chunks. On npm 2026.12.20 only the main and spawn-broker
+      copies are loose. The sealed file-tool worker and two chunks retain the
+      refusal. The test exercises the archived reader and reports this gap.
     '';
     test = ./test-skill-read-store-hardlinks.mjs;
     upstream = null;
@@ -334,7 +338,9 @@
       reports the plugin failed, as for a failed download, so doctor keeps its config
       entry; detection reports it as not provided by Nix instead of offering an install.
       Recorded installs (updateNpmInstalledPlugins) and `openclaw plugins install` are
-      unchanged.
+      unchanged. On npm 2026.12.20 the patch checks the anchors in both archived
+      worker chunks and leaves them intact. Their detection and repair loops can
+      still offer and install missing plugins.
     '';
     test = ./test-missing-plugin-auto-install.mjs;
     upstream = null;

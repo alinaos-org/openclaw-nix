@@ -28,10 +28,12 @@ One file an agent can act on without the conversation that wrote it. Sections:
   package attribute it runs, follows or frozen, keep-old on activation or not, on or
   off (an off instance is installed and kept updated but never started by activation
   or boot), its CLI wrapper, and the agent and expected model of its canary.
+  Build and qualify `runtimeGatewayPackages.<n>`, never `instances.<n>.gatewayPackage`.
+  The workstation module grafts plugins after selecting the instance package.
 - **Build**: the candidate's attributes, memory limits, and anything else heavy that
   runs on the host.
-- **Checks**: the contracts to build for a release, including the one asserting the
-  compile is openclaw-nix's own, and how to batch them.
+- **Checks**: the contracts to build for a release, including the derivation comparison
+  against the locked `.#gateway-npm` or `.#gateway`, and how to batch them.
 - **Activation**: the command, what it restarts, how to watch it finish, and how to
   restart a keep-old instance.
 - **Verification**: the version check, the canaries, the native UI check and a
@@ -53,6 +55,7 @@ Bash, sourced by the generic scripts. Plain `KEY="words"` values are also read b
 | `OPENCLAW_UPGRADE_BACKUP_ROOT` | qualify-candidate.sh, scratch-patch-chain.sh: output root | `$HOME/openclaw-backups` |
 | `OPENCLAW_UPGRADE_SCRATCH_ROOT` | qualify-candidate.sh, scratch-patch-chain.sh: working copies (put it where snapshots do not pin them) | the backup root |
 | `OPENCLAW_UPGRADE_INSTALLED_BIN` | qualify-candidate.sh `QUAL_ARCHIVE=1`: the installed binary | none |
+| `OPENCLAW_UPGRADE_GATEWAY_ATTR` | fetch-or-compile.sh uses this uncustomized base to detect npm | `.#nixosConfigurations.$(hostname).pkgs.openclawNix.compiledGateway` |
 | `OPENCLAW_UPGRADE_HOTFIX_ATTR` | scratch-patch-chain.sh: the host's hotfixed package | `.#gateway-hotfixed` |
 | `OPENCLAW_UPGRADE_PLUGIN_DIRS` | check-plugin-sdk-imports.py: repo dirs with plugins | the whole repo |
 | `OPENCLAW_UPGRADE_PLUGIN_INPUTS` | check-plugin-sdk-imports.py: plugin flake inputs | none |

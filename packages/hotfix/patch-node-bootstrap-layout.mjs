@@ -20,6 +20,7 @@ const [root, source, version] = process.argv.slice(2);
 const atLeast = (version, minimum) => { const a = String(version).split(".").map(Number), b = minimum.split(".").map(Number); for (let i = 0; i < b.length; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; return true; };
 assert(root && source && atLeast(version, "2026.9.8"), "node-bootstrap layout hotfix is qualified from 2026.9.8");
 const dist = path.join(root, "dist");
+const npm = path.basename(path.dirname(fs.realpathSync(root))) === "node_modules";
 const MARKER = "/* openclaw-nix-node-bootstrap-layout-v1 */";
 
 // Through 11.4 the packer packs a fixed BOOTSTRAP_LAUNCHER_FILES list plus the
@@ -64,7 +65,9 @@ for (const name of inventoryImports.filter((name) => name !== inventoryModule)) 
   assert(/^package-dist-inventory-contract-[^\/]+\.mjs$/.test(name), `unexpected package dist inventory import ${name} in ${artifactModule}`);
 }
 const walkerHeader = /async function collectRelativeFiles\([\w$]+,\s*[\w$]+,\s*([\w$]+),\s*[\w$]+\)\s*\{/g;
-const patchedFiles = [];
+// npm already supplies the runtime files and uses real plugin dependency
+// directories. Still check every packer and inventory anchor on that layout.
+const inventories = [];
 for (const name of fs.readdirSync(dist).filter((entry) => entry.endsWith(".mjs")).sort()) {
   const file = path.join(dist, name);
   const text = fs.readFileSync(file, "utf8");
@@ -80,13 +83,13 @@ for (const name of fs.readdirSync(dist).filter((entry) => entry.endsWith(".mjs")
   const [anchor, entry, relative] = throwMatch, rules = header[1];
   assert(new RegExp(`isOmittedDistSubtree\\([\\w$]+,\\s*${rules.replace(/\$/g, "\\$")}\\)`).test(between), `${name}: collectRelativeFiles no longer checks omissions with ${rules}`);
   const after = `if (${entry}.isSymbolicLink()) { if (isOmittedDistSubtree(${relative}, ${rules})) return []; ${MARKER} throw new Error(\`Unsafe package dist path: \${${relative}}\`); }`;
-  fs.writeFileSync(file, text.replace(anchor, () => after));
-  patchedFiles.push(name);
+  if (!npm) fs.writeFileSync(file, text.replace(anchor, () => after));
+  inventories.push(name);
 }
-assert(patchedFiles.includes(inventoryModule), `symlink anchor changed in ${inventoryModule}`);
+assert(inventories.includes(inventoryModule), `symlink anchor changed in ${inventoryModule}`);
 
 if (atLeast(version, "2026.11.10")) {
-  assert.deepEqual(patchedFiles, [inventoryModule, "managed-handoff-runtime.mjs", "package-update-activation-recovery.mjs"].sort(),
+  assert.deepEqual(inventories, [inventoryModule, "managed-handoff-runtime.mjs", "package-update-activation-recovery.mjs"].sort(),
     "node bootstrap inventory copies changed");
 }
 
@@ -111,14 +114,24 @@ for (const relative of runtimeFiles) {
   const from = path.join(source, relative);
   const to = path.join(root, relative);
   assert(fs.lstatSync(from).isFile(), `upstream source lacks ${relative}`);
+  if (npm) {
+    assert(fs.lstatSync(to).isFile(), `expected a regular packaged file: ${relative}`);
+    // Nix rewrites the node and bash shebangs at install time.
+    const installed = fs.readFileSync(to, "utf8").replace(/^#!\/nix\/store\/[^/]+\/bin\/(node|bash)\n/, "#!/usr/bin/env $1\n");
+    assert(installed === fs.readFileSync(from, "utf8"), `packaged ${relative} differs from the pinned source`);
+    continue;
+  }
   assert(!fs.existsSync(to), `refusing to overwrite installed ${relative}`);
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(from, to);
   fs.chmodSync(to, fs.statSync(from).mode & 0o555);
 }
 
+const patchedFiles = npm ? [] : inventories;
 fs.writeFileSync(path.join(root, ".node-bootstrap-layout-hotfix.json"), JSON.stringify({
   id: "openclaw-nix-node-bootstrap-layout-v1", upstreamVersion: version, patchedFiles,
+  ...(npm ? { upstreamNative: true } : {}),
   selection: packageFilesSelection ? "package-files" : "launcher-list", launchers, scripts, runtimeFiles,
 }, null, 2) + "\n");
-console.log(`Node bootstrap layout: skipped omitted-subtree symlinks in ${patchedFiles.join(", ")}; installed ${runtimeFiles.length} runtime files (${launchers.length} launchers, ${scripts.length} scripts) for ${artifactModule}`);
+if (npm) console.log(`Node bootstrap layout: verified ${runtimeFiles.length} packaged runtime files for ${artifactModule}`);
+else console.log(`Node bootstrap layout: skipped omitted-subtree symlinks in ${patchedFiles.join(", ")}; installed ${runtimeFiles.length} runtime files (${launchers.length} launchers, ${scripts.length} scripts) for ${artifactModule}`);

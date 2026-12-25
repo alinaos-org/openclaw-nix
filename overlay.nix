@@ -1,6 +1,6 @@
 # One OpenClaw release, everywhere. Apply after nix-openclaw's overlay:
 #
-#   openclaw-gateway        the gateway built from source (packages/gateway),
+#   openclaw-gateway        the selected gateway (source by default),
 #                           plus the consumer's customize layer if any
 #   openclaw                the CLI bundle, wrapping that gateway
 #   openclawRuntimePlugins  every pinned npm plugin, linked to that gateway
@@ -22,6 +22,9 @@
   # builds and the binary cache serves. Leave this flake's nixpkgs input
   # unfollowed so the build stays identical.
   sharedBuild ? false,
+  # Prefer this release's npm gateway. Until upstream catches up, take the
+  # same cached source build as sharedBuild. Both come from our locked pkgs.
+  upstreamGateway ? false,
   # Arguments for packages/custom (replaceBundledChannels, extraCommands): the
   # consumer's changes as a copy layer over the source build.
   customize ? {},
@@ -61,12 +64,15 @@
     path = "${nix-openclaw.outPath}/nix/gateway-recipe";
     filter = path: _: baseNameOf path != "README.md";
   };
+  packages = self.packages.${final.stdenv.hostPlatform.system};
   compiledGateway =
-    if sharedBuild
+    if upstreamGateway || sharedBuild
     then
       assert lib.assertMsg (gatewayArgs == {})
-      "openclaw-nix: sharedBuild uses this flake's own gateway build; express gatewayArgs as customize";
-        self.packages.${final.stdenv.hostPlatform.system}.gateway
+      "openclaw-nix: upstreamGateway and sharedBuild use shared packages; express gatewayArgs as customize";
+        if upstreamGateway && packages ? gateway-npm
+        then packages.gateway-npm
+        else packages.gateway
     else
       final.callPackage ./packages/gateway ({
           inherit gatewayRecipe;
@@ -177,7 +183,11 @@ in {
     };
 
   openclawNix = {
-    inherit release packageVersion pins node gateway compiledGateway mkRuntimePlugin buildRuntimePlugin runtimePluginIds;
+    inherit release packageVersion pins gateway compiledGateway mkRuntimePlugin buildRuntimePlugin runtimePluginIds;
+    node =
+      if upstreamGateway
+      then compiledGateway.passthru.node
+      else node;
     # The release's lock set ({id = lock;}) and the directory it was generated in.
     runtimePluginLocks = releaseLocks;
     runtimePluginLocksDir = releaseLocksDir;

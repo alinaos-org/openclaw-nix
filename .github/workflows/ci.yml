@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   eval:
+    outputs:
+      npm: ${{ steps.packages.outputs.npm }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,8 +30,11 @@ jobs:
       # Not `nix flake check --no-build`: it evaluates read-only, so a source
       # copy the CLI tool bundle needs is never added to a fresh store.
       - name: Evaluate every package and check
+        id: packages
         run: |
-          nix eval --json .#packages.x86_64-linux --apply 'builtins.mapAttrs (_: p: p.drvPath)'
+          packages=$(nix eval --json .#packages.x86_64-linux --apply 'builtins.mapAttrs (_: p: p.drvPath)')
+          echo "$packages"
+          jq -r '"npm=\(has("gateway-npm"))"' <<<"$packages" >> "$GITHUB_OUTPUT"
           nix eval --json .#checks.x86_64-linux --apply 'builtins.mapAttrs (_: c: c.drvPath)'
       # nix-openclaw's checks on this release (checks.nix-openclaw-*, its
       # lib.mkChecks): its Home Manager module typed with our options (their
@@ -41,9 +46,8 @@ jobs:
             | jq -r '.[] | ".#checks.x86_64-linux." + .' | xargs nix build -L
       - name: Formatting
         run: nix build -L .#checks.x86_64-linux.formatting
-      # The scripts that keep the session icon picker from blocking a release.
-      - name: Session icon picker fallback scripts
-        run: nix build -L .#checks.x86_64-linux.stock-icon-picker
+      - name: Release scripts
+        run: nix build -L .#checks.x86_64-linux.stock-icon-picker .#checks.x86_64-linux.pin-upstream-gateway
       # A release branch whose entry has `sessionIconPicker = false;` (set by
       # release-watch, by the build's fallback below, or by hand) builds with
       # OpenClaw's own picker: say so on its pull request and in the re-port
@@ -67,10 +71,12 @@ jobs:
 
   build:
     needs: eval
+    env:
+      GATEWAY: ${{ needs.eval.outputs.npm == 'true' && 'gateway-npm' || 'gateway' }}
     # A larger runner (repository variable BUILD_RUNNER, for example a 16-core
     # one) roughly halves the source build; the default 4-core runner works.
     runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
-    permissions:
+    permissions: &gateway-permissions
       # The stock session icon picker fallback below: its commit to the release
       # branch, its label and re-port issue, and the CI run on its commit.
       contents: write
@@ -81,7 +87,7 @@ jobs:
     # (Node 24.22.1) is about an hour and a half of Node and half an hour of
     # gateway on the 4-core runner, past the 150 minutes this was.
     timeout-minutes: 300
-    steps:
+    steps: &gateway-steps
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -107,9 +113,19 @@ jobs:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: |
-          node=$(nix build -L --no-link --print-out-paths .#gateway.passthru.node)
+          node=$(nix build -L --no-link --print-out-paths ".#$GATEWAY.passthru.node")
           if [ -n "$CACHIX_CACHE" ] && [ -n "$CACHIX_AUTH_TOKEN" ]; then
             cachix push "$CACHIX_CACHE" "$node"
+          fi
+      - name: Assemble and cache the npm gateway
+        if: env.GATEWAY == 'gateway-npm'
+        env:
+          CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          gateway=$(nix build -L --no-link --print-out-paths .#gateway-npm)
+          if [ -n "$CACHIX_CACHE" ] && [ -n "$CACHIX_AUTH_TOKEN" ]; then
+            cachix push "$CACHIX_CACHE" "$gateway"
           fi
       # The source build next, cached as soon as it is built for the same reason:
       # a release whose hotfix anchors moved fails the step after it, and the
@@ -117,6 +133,7 @@ jobs:
       # which a host cannot cheaply compile itself (it peaks around 15 GB).
       - name: The source build and its dependency set
         id: source
+        if: env.GATEWAY == 'gateway'
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -146,9 +163,21 @@ jobs:
           v=${GITHUB_REF_NAME#release-}
           scripts/stock-icon-picker.sh fallback "$v"
       - name: Gateway, hotfix layer, CLI and runtime plugins
-        run: nix build -L --max-jobs 1 .#gateway-hotfixed .#openclaw .#desktop .#runtime-plugins
-      - name: Single release, state fence, customize layer, upgrade skill and skills watch
-        run: nix build -L .#checks.x86_64-linux.single-release .#checks.x86_64-linux.state-fence .#checks.x86_64-linux.customize .#checks.x86_64-linux.upgrade-skill .#checks.x86_64-linux.skills-watch-eacces
+        run: |
+          if [ "$GATEWAY" = gateway-npm ]; then
+            # single-release-npm below builds the desktop with this CLI.
+            # .#desktop embeds the compiled gateway and would build it here too.
+            nix build -L --max-jobs 1 .#gateway-npm-hotfixed .#openclaw-npm .#runtime-plugins-npm
+          else
+            nix build -L --max-jobs 1 .#gateway-hotfixed .#openclaw .#desktop .#runtime-plugins
+          fi
+      - name: Gateway checks and upgrade skill
+        run: |
+          checks=(.#checks.x86_64-linux.upgrade-skill)
+          for check in single-release state-fence customize copy-layers hotfix-register skills-watch-eacces; do
+            checks+=(".#checks.x86_64-linux.$check${GATEWAY#gateway}")
+          done
+          nix build -L "${checks[@]}"
       - name: Config overlay (engine, prepare-config, fold, Home Manager module)
         run: nix build -L .#checks.x86_64-linux.config-overlay .#checks.x86_64-linux.config-overlay-prepare .#checks.x86_64-linux.config-overlay-fold .#checks.x86_64-linux.config-overlay-home-manager
       # The source build, for consumers with `sharedBuild`, and its pnpm
@@ -156,7 +185,7 @@ jobs:
       # consumer that compiles its own gateway reuses it. A release pull
       # request pushes them too, so they are cached while it is under review.
       - name: Push the source build and its dependency set to the cache
-        if: vars.CACHIX_CACHE != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: env.GATEWAY == 'gateway' && vars.CACHIX_CACHE != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           CACHIX_CACHE: ${{ vars.CACHIX_CACHE }}
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -169,17 +198,54 @@ jobs:
           fi
           cachix push "$CACHIX_CACHE" "$(nix eval --raw .#gateway.pnpmDeps.outPath)" "$(nix eval --raw .#gateway.outPath)"
 
-  # The NixOS and workstation modules and the starter laptop in VMs
-  # (checks.nixos-module, checks.workstation, checks.starter). Not a required check until it
-  # has proven stable on hosted runners.
+      - name: Report the compiled backup on a release pull request
+        if: >-
+          !cancelled() && github.job == 'compiled' &&
+          startsWith(github.head_ref || github.ref_name, 'release-') &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          RUN_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          FAILED: ${{ job.status == 'failure' }}
+        run: |
+          head=$(gh pr list --state open --head "$BRANCH" --json headRefOid --jq '.[0].headRefOid // empty')
+          [ "$head" = "$RUN_HEAD" ] || exit 0
+          label=compiled-backup-broken
+          if [ "$FAILED" = true ]; then
+            echo "::warning::The compiled backup failed. Check the compiled job before using the source build."
+            gh label create "$label" --color b60205 --force --description "The compiled gateway backup failed CI"
+            gh pr edit "$BRANCH" --add-label "$label"
+          elif gh pr view "$BRANCH" --json labels --jq '.labels[].name' | grep -qxF "$label"; then
+            gh pr edit "$BRANCH" --remove-label "$label"
+          fi
+
+  # Without a pin, build already runs this exact source build and fallback.
+  compiled:
+    needs: eval
+    if: needs.eval.outputs.npm == 'true'
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 300
+    permissions: *gateway-permissions
+    env:
+      GATEWAY: gateway
+    steps: *gateway-steps
+
+  # The NixOS and workstation modules in VMs, on the gateway `build` tested: the npm
+  # one when the release pins it, else the compile, with the starter laptop (which
+  # compiles by default). A required check, so it never waits for `compiled`.
   nixos-module:
     # After the build, so the VM tests take the gateway from the cache instead of
-    # compiling it again in parallel (2026.10.6's Node and gateway did not fit 90
+    # building it again in parallel (2026.10.6's Node and gateway did not fit 90
     # minutes here).
-    needs: build
+    needs: [eval, build]
+    env:
+      CHECKS: ${{ needs.eval.outputs.npm == 'true' && 'nixos-module-npm workstation-npm' || 'nixos-module workstation starter' }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    steps:
+    steps: &vm-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Allow KVM
         run: |
@@ -195,9 +261,20 @@ jobs:
         with:
           name: ${{ vars.CACHIX_CACHE }}
           skipPush: true
-      - name: NixOS module VM test
-        run: nix build -L .#checks.x86_64-linux.nixos-module
-      - name: Workstation module VM test
-        run: nix build -L .#checks.x86_64-linux.workstation
-      - name: Starter laptop VM test
-        run: nix build -L .#checks.x86_64-linux.starter
+      - name: VM tests
+        run: |
+          for check in $CHECKS; do
+            nix build -L ".#checks.x86_64-linux.$check"
+          done
+
+  # The same on the compiled backup when `build` tested the npm gateway. Not required,
+  # like the compile itself.
+  compiled-modules:
+    needs: compiled
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CHECKS: nixos-module workstation starter
+    steps: *vm-steps

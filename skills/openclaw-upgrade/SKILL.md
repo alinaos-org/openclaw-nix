@@ -7,11 +7,10 @@ description: "Upgrade OpenClaw on a host that builds it with openclaw-nix: revie
 
 One procedure for every agent that moves a host to a new OpenClaw release. A release is
 made in [openclaw-nix](https://github.com/alinaos-org/openclaw-nix): its `release-watch`
-workflow opens a pull request for each stable release, and CI builds the gateway from
-source with its hotfix layer, the customize layer and every runtime plugin at the release, runs their
-tests, and pushes the source build and its pnpm dependency set to the binary cache. A
-host then moves its `openclaw-nix` input, builds only its own layers, qualifies,
-activates and verifies.
+workflow opens a pull request for each stable release. CI tests and caches the pinned
+npm gateway when available and builds the compiled backup separately. Without a pin
+the shared compile is the required build. A host then moves its `openclaw-nix` input,
+builds its own layers, qualifies, activates and verifies.
 
 **Read `references/host.md` first.** It is the host profile, installed with this skill
 by `openclaw-nix.lib.mkUpgradeSkill { hostProfile = ...; }`: who may activate, the
@@ -45,20 +44,23 @@ generic scripts their host defaults. If there is no host profile, stop and write
    [version sweep misses](references/lessons.md#what-a-version-sweep-misses). A patch
    whose code moved fails CI's build and is re-ported or dropped there, except the
    session icon picker's: a `stock-icon-picker` pull request ships OpenClaw's own picker
-   and the re-port follows as a fix release. Merge once CI is green: the build is then in
-   the cache.
+   on the source build and the re-port follows as a fix release. Check the job for
+   the host's path before merging, including `compiled` on a pinned release if the host
+   uses the source build. A `compiled-backup-broken` label flags a failed backup.
 2. **Decide** to take it now ([cadence](references/lessons.md#cadence)): a stable release
    with a reason, in the host's instance order, inside an approved restart window.
 3. **Candidate.** In a fresh worktree off the host's main branch, `nix flake update
-   openclaw-nix`. Check that the host's compile is still openclaw-nix's own: its
-   derivation equals openclaw-nix's `.#gateway` (the host profile names the contract that
-   asserts it). Otherwise the host compiles locally and the cache does not help.
-4. **Build** the compile first with `scripts/fetch-or-compile.sh`: it compiles here when
-   the release kept its pnpm dependency set (about 5 min, the same path as the cache's),
-   and fetches otherwise. Then each instance's package with `scripts/build-capped.sh`
-   (the copy layers build locally, about 1.5 min each), then
-   `scripts/check-plugin-sdk-imports.py <package>` against the package the main gateway
-   will run.
+   openclaw-nix`. Check the selected base (`pkgs.openclawNix.compiledGateway` before
+   customization). If `passthru.npmPackage` is true, its derivation must equal
+   openclaw-nix's `.#gateway-npm`. Otherwise compare with `.#gateway`, including the
+   shared fallback on releases without a pin. Use the host's locked input.
+4. **Build.** Skip `scripts/fetch-or-compile.sh` for npm. For the shared fallback use
+   `scripts/fetch-or-compile.sh --fetch`. For a source host the script can also choose
+   a local compile when its pnpm dependency set is already present. Then build each
+   workstation instance's `runtimeGatewayPackages.<n>` with `scripts/build-capped.sh`.
+   Run `scripts/check-plugin-sdk-imports.py <package>` and qualify that exact tree.
+   Never qualify `instances.<n>.gatewayPackage`. Only the runtime package includes
+   the host's grafted plugins and any final fence.
 5. **Qualify** each instance on copies of its state, never beside a source build, and
    in parallel only with memory to spare (one at a time below about 8 GB available):
    `scripts/qualify-candidate.sh <package>/bin/openclaw <instance>`, with
@@ -126,7 +128,7 @@ step ends with what must be true before the next.
    If a gate fails, [triage](references/recovery.md#failing-gate-triage) before editing
    any expectation (one narrow repair cycle, 45 minutes).
 8. **Qualify on copies** with `scripts/qualify-candidate.sh`, each instance against the
-   exact package it will run. Read the doctor's proposed config changes
+   exact package it will run (`runtimeGatewayPackages.<n>` on workstations). Read the doctor's proposed config changes
    ([doctor proposals](references/lessons.md#doctor-proposals)). Done when every gate
    exits 0 against the exact candidate commit.
 9. **Activate.** Commit the validated candidate; require a clean worktree and a

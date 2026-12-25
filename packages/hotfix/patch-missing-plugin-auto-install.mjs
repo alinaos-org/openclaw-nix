@@ -23,6 +23,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { packedWorker } from "./worker-fixture.mjs";
 
 const [root, version] = process.argv.slice(2);
 // Qualified from this release on; anchors below fail if upstream moves the code.
@@ -74,7 +75,11 @@ function* scripts(dir) {
 }
 
 const patchedFiles = [];
-for (const file of scripts(dist)) {
+// Check both loops and the table in the sealed npm worker too, without
+// writing the edits or claiming those copies in patchedFiles.
+using packed = await packedWorker(root);
+const archivedFiles = [];
+for (const file of [...scripts(dist), ...(packed ? scripts(packed.path) : [])]) {
   const text = fs.readFileSync(file, "utf8");
   const loops = (text.match(/\bof\s+[\w$]+\.collectInstallCandidates\(/g) ?? []).length;
   const detects = count(text, "async function detectConfiguredPluginInstallHealthIssues(");
@@ -124,12 +129,21 @@ for (const file of scripts(dist)) {
   let patched = text;
   for (const [index, length, replacement] of edits) patched = patched.slice(0, index) + replacement + patched.slice(index + length);
   assert.equal(count(patched, MARKER), 3, `${name}: expected three edits`);
+  if (path.dirname(file) === packed?.path) {
+    archivedFiles.push(path.basename(file));
+    continue;
+  }
   fs.writeFileSync(file, patched);
   patchedFiles.push(name);
 }
 assert(patchedFiles.some((name) => /^dist\/missing-configured-plugin-install-[^/]+\.mjs$/.test(name)), "configured-plugin install chunk not patched");
+if (version === "2026.12.20") {
+  const workers = packed ? archivedFiles : patchedFiles.filter((name) => name.startsWith("dist/worker/"));
+  assert.equal(workers.length, 2, "configured-plugin worker copies changed");
+}
+if (packed) console.warn(`Configured plugins: automatic installs still possible in sealed worker ${archivedFiles.join(", ")}`);
 
 fs.writeFileSync(path.join(root, ".missing-plugin-auto-install-hotfix.json"), JSON.stringify({
-  id: ID, upstreamVersion: version, escapeHatch: ALLOW, patchedFiles,
+  id: ID, upstreamVersion: version, escapeHatch: ALLOW, patchedFiles, ...(packed ? { archivedFiles } : {}),
 }, null, 2) + "\n");
 console.log(`Configured plugins: automatic installs skipped unless ${ALLOW}=1 in ${patchedFiles.join(", ")}`);

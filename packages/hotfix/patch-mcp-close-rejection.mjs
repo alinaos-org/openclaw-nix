@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import path from "node:path";
+import { packedWorker } from "./worker-fixture.mjs";
 
 const root = process.argv[2];
 const upstreamVersion = process.argv[3];
@@ -13,21 +14,24 @@ if (!root || !atLeast(upstreamVersion, "2026.9.3")) {
 const dist = path.join(root, "dist");
 const files = fs.readdirSync(dist).filter((name) => /^mcp-client-lifecycle-.*\.mjs$/.test(name));
 if (files.length !== 1) throw new Error(`expected one MCP lifecycle chunk, found ${files.length}`);
+using packed = await packedWorker(root);
+const workerDir = packed?.path ?? path.join(dist, "worker");
+const workerPrefix = packed ? `${packed.archive}#` : "worker/";
 if (atLeast(upstreamVersion, "2026.10.1")) {
   // From 10.1 connectMcpClient also appears in a worker-chunk-*.mjs and,
   // through 2026.11.9, in worker/sqlite-store.worker.mjs. Verify each copy.
-  const workerDir = path.join(dist, "worker");
   const workerCopies = fs.readdirSync(workerDir).filter((name) => /\.m?js$/.test(name)).sort()
     .filter((name) => fs.readFileSync(path.join(workerDir, name), "utf8").includes("async function connectMcpClient("))
-    .map((name) => `worker/${name}`);
+    .map((name) => workerPrefix + name);
   if (workerCopies.length === 0) throw new Error("no worker copy of connectMcpClient found");
+  if (upstreamVersion === "2026.12.20") assert.equal(workerCopies.length, 2, "connectMcpClient worker copies changed");
   files.push(...workerCopies);
 } else {
   files.push("worker/worker.mjs");
 }
 const marker = "openclaw-mcp-observe-close-rejection-v1";
 for (const name of files) {
-  const file = path.join(dist, name);
+  const file = name.startsWith(workerPrefix) ? path.join(workerDir, name.slice(workerPrefix.length)) : path.join(dist, name);
   const source = fs.readFileSync(file, "utf8");
   if (source.includes(marker)) throw new Error(`MCP close hotfix already applied: ${name}`);
   if (atLeast(upstreamVersion, "2026.9.5")) {
@@ -39,6 +43,7 @@ for (const name of files) {
     const start = source.indexOf("async function connectMcpClient(");
     const end = source.indexOf("async function disposeMcpClient(", start);
     assert(start >= 0 && end > start, `MCP lifecycle extraction failed: ${name}`);
+    assert.equal(source.lastIndexOf("async function connectMcpClient("), start, `repeated connectMcpClient: ${name}`);
     let failures = 0;
     let timeoutChecks = 0;
     let slice = source.slice(start, end);
@@ -118,7 +123,8 @@ for (const name of files) {
 // The reaper already takes a targeted, identity-checked snapshot. Do not run
 // two whole-host process scans (with a shared two-second deadline) merely
 // to rediscover that a registered child is absent or its PID was reused.
-const codexRelativeDir = atLeast(upstreamVersion, "2026.9.5") ? "extensions/codex/.setup" : "extensions/codex";
+const codexRelativeDir = packed ? "extensions/codex/dist/.setup"
+  : atLeast(upstreamVersion, "2026.9.5") ? "extensions/codex/.setup" : "extensions/codex";
 const codexDir = path.join(dist, codexRelativeDir);
 const codexFiles = fs.readdirSync(codexDir).filter((name) => /^transport-stdio-.*\.(?:mjs|js)$/.test(name));
 if (codexFiles.length !== 1) throw new Error(`expected one Codex transport chunk, found ${codexFiles.length}`);

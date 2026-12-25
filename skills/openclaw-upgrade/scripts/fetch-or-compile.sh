@@ -8,6 +8,7 @@
 # building the host's packages. It resolves openclaw-nix's own gateway through the host's
 # locked input (`--inputs-from .`), the exact compile a `sharedBuild` host uses.
 #
+# - Host selected the npm gateway: verify the locked base and skip this script.
 # - Already in the store: nothing to do.
 # - pnpm dependency set in the store (the release kept its hash) and nothing but the
 #   source and the compile left to build: compile here with substitution off. About 5
@@ -21,17 +22,37 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=/dev/null
+[ ! -f "$here/host.env" ] || . "$here/host.env"
 mode=auto
 case "${1:-}" in
   --compile) mode=compile; shift ;;
   --fetch) mode=fetch; shift ;;
-  -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
+  -h | --help) sed -n '2,21p' "$0"; exit 0 ;;
 esac
 log=${1:-${TMPDIR:-/tmp}/fetch-or-compile-$(date +%Y%m%dT%H%M%S).log}
 max=${OPENCLAW_UPGRADE_COMPILE_MAX:-16G}
 cores=${OPENCLAW_UPGRADE_COMPILE_CORES:-8}
 
 evalraw() { nix eval --raw --inputs-from . "openclaw-nix#$1"; }
+# Test the selected base, since a host can stay compiled on a pinned release
+# and upstreamGateway can fall back to the shared compile on the next one.
+base=${OPENCLAW_UPGRADE_GATEWAY_ATTR-.#nixosConfigurations.$(hostname).pkgs.openclawNix.compiledGateway}
+if ! npm=$(nix eval --json "$base" --apply 'g: g.passthru.npmPackage or false'); then
+  [ -z "${OPENCLAW_UPGRADE_GATEWAY_ATTR+x}" ] || exit 1
+  echo "warning: could not evaluate $base, assuming a source build" >&2
+  npm=false
+fi
+if [ "$npm" = true ]; then
+  selected=$(nix eval --raw "$base.drvPath")
+  expected=$(evalraw gateway-npm.drvPath)
+  if [ "$selected" != "$expected" ]; then
+    echo "$base differs from openclaw-nix#gateway-npm: $selected != $expected" >&2
+    exit 1
+  fi
+  echo "host uses the pinned npm gateway ($selected), skipping fetch-or-compile"
+  exit 0
+fi
 gw_out=$(evalraw gateway.outPath)
 gw_drv=$(evalraw gateway.drvPath)
 deps=$(evalraw gateway.pnpmDeps.outPath)

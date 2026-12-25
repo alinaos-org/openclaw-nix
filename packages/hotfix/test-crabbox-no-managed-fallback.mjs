@@ -16,8 +16,9 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [root] = process.argv.slice(2);
-assert(root, "usage: test-crabbox-no-managed-fallback.mjs <gateway lib/openclaw>");
+assert(process.argv[2], "usage: test-crabbox-no-managed-fallback.mjs <gateway lib/openclaw>");
+// The resolve hook compares the loader's canonical parent URL.
+const root = fs.realpathSync(process.argv[2]);
 const ID = "openclaw-nix-crabbox-no-managed-fallback-v1";
 
 const entriesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })

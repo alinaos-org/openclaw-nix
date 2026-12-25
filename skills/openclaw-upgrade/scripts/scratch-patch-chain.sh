@@ -27,7 +27,7 @@ base=$(grep -oE '^cp -a /nix/store/[^ ]+/\.' <<<"$phase" | head -1 | sed 's|^cp 
 [ -n "$base" ] && [ -d "$base" ] || { echo "base package ${base:-?} is not built; build the gateway first" >&2; exit 2; }
 rm -rf "$work"
 mkdir -p "$work"
-export out="$work"
+export out="$work" OPENCLAW_STORE_SKILL_ROOT="$base/lib/openclaw"
 fails=0 n=0
 while IFS= read -r cmd; do
   [ -n "${cmd// }" ] || continue

@@ -166,4 +166,21 @@ git checkout -q --detach HEAD~1
 fails "$picker" fallback 2026.11.1
 grep -qF "is not release-2026.11.1's head" "$work/out"
 expect "$(gh_state '.runs | length')" 0
+
+# The release can merge before the backup runs or while it builds.
+for when in before during; do
+  fixture
+  if [ "$when" = before ]; then
+    git push -q origin --delete release-2026.11.1
+  else
+    mkdir -p .git/hooks
+    printf '#!%s\ngit push -q origin --delete release-2026.11.1\n' "$BASH" > .git/hooks/post-commit
+    chmod +x .git/hooks/post-commit
+  fi
+  fails "$picker" fallback 2026.11.1
+  grep -qF 'release-2026.11.1 was deleted' "$work/out"
+  expect "$(git ls-remote origin refs/heads/release-2026.11.1)" ""
+  gh_state '.issues[0].body' | grep -qF 'main needs `sessionIconPicker = false;` in releases.nix for OpenClaw 2026.11.1'
+  expect "$(gh_state '.runs | length')" 0
+done
 echo "stock session icon picker: ok"
