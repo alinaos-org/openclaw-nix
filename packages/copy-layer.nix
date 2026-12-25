@@ -55,7 +55,7 @@
   adoptOpenClawLinks = node: dirs: ''
     while IFS= read -r -d "" link; do
       target=$(readlink "$link")
-      # npm links dist-runtime to dist, so find can list an already adopted link twice.
+      # A link listed twice is already adopted, and relative.
       [[ "$target" == ${builtins.storeDir}/* ]] || continue
       dest="$out/lib/openclaw''${target#${builtins.storeDir}/*/lib/openclaw}"
       ln -sfn "$(realpath -sm --relative-to="$(dirname "$link")" "$dest")" "$link"

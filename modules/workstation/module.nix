@@ -123,7 +123,7 @@
           # dist-runtime/extensions whenever that directory exists.
           graft_root="$out/lib/openclaw/dist/extensions/${id}"
           runtime_graft_root="$out/lib/openclaw/dist-runtime/extensions/${id}"
-          # Remove both old copies first. On npm the two paths name the same directory.
+          # Remove both old copies first.
           rm -rf "$graft_root" "$runtime_graft_root"
           mkdir -p "$(dirname "$graft_root")"
           # COPY, do not symlink: the loader realpaths plugin roots before
@@ -132,7 +132,11 @@
           # 2026-07-22; same symlink-hostility as nix-openclaw#111).
           cp -a ${graftPluginFor id} "$graft_root"
           chmod -R u+w "$graft_root"
-          if [ ! -e "$runtime_graft_root" ]; then
+          graft_roots=("$graft_root")
+          # The npm gateway has no dist-runtime. Creating one with only the grafts in it
+          # would hide every other plugin, since OpenClaw prefers that tree.
+          if [ -e "$out/lib/openclaw/dist-runtime" ]; then
+            graft_roots+=("$runtime_graft_root")
             mkdir -p "$(dirname "$runtime_graft_root")"
             cp -a ${graftPluginFor id} "$runtime_graft_root"
             chmod -R u+w "$runtime_graft_root"
@@ -140,7 +144,7 @@
           # The plugin's `openclaw` peer (built against pkgs.openclaw-gateway, an
           # earlier layer) is this tree now, or Node resolves its SDK imports
           # into that layer's copy of the module graph and keeps it in the closure.
-          ${copyLayer.adoptOpenClawLinks gateway.passthru.node ''"$graft_root" "$runtime_graft_root"''}
+          ${copyLayer.adoptOpenClawLinks gateway.passthru.node ''"''${graft_roots[@]}"''}
         ''
         # Not on upstream's npm gateway (packages/gateway-upstream drops that index).
         + lib.optionalString (!(gateway.passthru.npmPackage or false)) ''
