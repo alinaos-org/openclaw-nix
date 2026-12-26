@@ -24,6 +24,7 @@ const receipt = JSON.parse(fs.readFileSync(path.join(root, ".mcp-oauth-issuer-bi
 assert.equal(receipt.id, "openclaw-nix-mcp-oauth-issuer-binding-v1");
 const MARKER = `/* ${receipt.id} */`;
 const native = receipt.upstreamNative === true;
+const callbackRelay = receipt.upstreamVersion.localeCompare("2026.12.21", "en", { numeric: true }) >= 0;
 const providerFiles = native ? receipt.providerFiles : receipt.patchedFiles;
 assert(Array.isArray(providerFiles) && providerFiles.length > 0, "receipt lists no MCP OAuth provider copies");
 const HELPER = "openclawNixMcpOAuthIssuerBound";
@@ -125,7 +126,7 @@ function pairedSdk(file, source) {
   }
   const targets = new Set([...callees].map((callee) => authSource(file, source, callee)).filter(Boolean));
   assert.equal(targets.size, 1, `${file}: SDK auth() call sites changed (${[...callees].join(", ")})`);
-  return [...targets][0];
+  return { sdk: [...targets][0], caller: file };
 }
 
 // OpenClaw's store: its mutations and the row parser that validates each write.
@@ -166,10 +167,10 @@ const issuerCheck = importsOf(read(sourceFile)).find(({names}) => names.some(({l
 const hasMcpOAuthIssuer = issuerCheck && (await import(pathToFileURL(importTarget(sourceFile, issuerCheck.from)).href))[
   issuerCheck.names.find(({local}) => local === "hasMcpOAuthIssuer").name];
 assert(!native || typeof hasMcpOAuthIssuer === "function", "hasMcpOAuthIssuer not found in the provider chunk's imports");
-const sdkAuthFile = pairedSdk(sourceFile, read(sourceFile));
+const {sdk: sdkAuthFile, caller: authCaller} = pairedSdk(sourceFile, read(sourceFile));
 // A 2.x package may re-export auth under its public name from a private chunk.
-const authImport = read(sourceFile).match(/await\s+import\((["'\x60])(@modelcontextprotocol\/client)\1\)/);
-const publicSdk = authImport ? resolvePackage(sourceFile, authImport[2]) : sdkAuthFile;
+const authImport = read(authCaller).match(/await\s+import\((["'\x60])(@modelcontextprotocol\/client)\1\)/);
+const publicSdk = authImport ? resolvePackage(authCaller, authImport[2]) : sdkAuthFile;
 assert.equal(definingFile(publicSdk, "auth"), sdkAuthFile, "SDK entry point resolves a different auth()");
 const {auth} = await import(pathToFileURL(publicSdk).href);
 assert.equal(typeof auth, "function", "the SDK's auth()");
@@ -218,9 +219,26 @@ function providerFactory(name, source, store, {baseline = false} = {}) {
     });
     assert.equal(edits, 2, `${name}: baseline reversal failed`);
   }
-  const nos = region.match(/clientMetadataUrl:\s*([\w$]+)\(/)?.[1];
-  const uuid = region.match(/return\s+([\w$]+)\(\)\s*;?\s*\}\s*,\s*async clientInformation\(\)/)?.[1];
+  const nos = region.match(callbackRelay ? /([\w$]+)\([\w$]+\.clientMetadataUrl\)/ : /clientMetadataUrl:\s*([\w$]+)\(/)?.[1];
+  const uuid = region.match(callbackRelay
+    ? /([\w$]+)\(\)\s*;?\s*\}\s*,\s*async clientInformation\(\)/
+    : /return\s+([\w$]+)\(\)\s*;?\s*\}\s*,\s*async clientInformation\(\)/)?.[1];
   assert(nos && uuid, `${name}: provider helper names not found`);
+  // The callback-relay module is outside the provider region. Its two synchronous
+  // helpers run even when the login does not enable the relay.
+  const relayHelpers = {};
+  if (callbackRelay) {
+    const metadataId = region.match(/saveClientInformation\(([\w$]+)\)\s*\{[^}]*\}\s*\)\s*[;,]\s*[\w$]+\s*=\s*([\w$]+)\(\1\)/)?.[2];
+    const registered = region.match(/!([\w$]+)\(\s*[\w$]+\.redirect_uris\s*,/)?.[1];
+    assert(metadataId && registered, `${name}: callback relay helper names not found`);
+    relayHelpers[metadataId] = (client) => client && !("redirect_uris" in client) ? client.client_id : undefined;
+    relayHelpers[registered] = (uris, redirect) => {
+      if (uris.includes(redirect)) return true;
+      const url = URL.parse(redirect);
+      return url?.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname)
+        && uris.includes(redirect.replace(/^(http:\/\/[^/?#]+):\d+(?=[/?#]|$)/iu, "$1"));
+    };
+  }
   // From 2026.10.10 a worker copy imports the store reads and mutations under minified
   // names (readMcpOAuthStore as D, mutateMcpOAuthStore as h): take them from the
   // provider's own readStore and updateStore.
@@ -238,6 +256,7 @@ function providerFactory(name, source, store, {baseline = false} = {}) {
   const urlLimitValue = urlLimit && Number(source.match(new RegExp(`(?<![\\w$.])${escape(urlLimit)}\\s*=\\s*(\\d+)\\b`))?.[1]);
   assert(!urlLimit || urlLimitValue > 0, `${name}: authorization URL limit ${urlLimit} not found`);
   return vm.runInNewContext(`${region}\n;createMcpOAuthClientProvider`, {
+    ...relayHelpers,
     ...(required ? {[required]: mcpOAuthAuthorizationRequiredError} : {}),
     ...(status ? {[status]: projectMcpOAuthCredentialsStatus} : {}),
     ...(urlLimit ? {[urlLimit]: urlLimitValue} : {}),
@@ -335,7 +354,7 @@ for (const [name, file] of providers) {
     assert.equal(count(source, MARKER), 1, `${name}: marker`);
     assert.equal(count(source, `${HELPER}(`), 3, `${name}: helper and its two uses`);
   }
-  const sdk = pairedSdk(file, source);
+  const {sdk} = pairedSdk(file, source);
   assert(BINDINGS.some((binding) => read(sdk).includes(binding)), `${name}: its SDK auth() (${path.relative(root, sdk)}) lacks the issuer binding`);
 
   // Unstamped, gateway refresh: nothing reaches the authorization server.

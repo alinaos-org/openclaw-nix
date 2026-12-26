@@ -51,7 +51,9 @@ if (packageFilesSelection) assert(!artifactSource.includes(launcherAnchor), `${a
 // Readable through 11.4 (entry/relativePath/rules); the inventory chunk is minified
 // from 11.5 on, so take the names from the code: the rules are collectRelativeFiles'
 // third parameter.
-const symlinkThrow = /if\s*\(([\w$]+)\.isSymbolicLink\(\)\)\s*throw new Error\(`Unsafe package dist path: \$\{([\w$]+)\}`\);/g;
+const symlinkThrow = atLeast(version, "2026.12.21")
+  ? /if\s*\(([\w$]+)\.isSymbolicLink\(\)\)\s*throw\s+(?:new\s+)?Error\(`Unsafe package dist path: \$\{([\w$]+)\}`\);/g
+  : /if\s*\(([\w$]+)\.isSymbolicLink\(\)\)\s*throw new Error\(`Unsafe package dist path: \$\{([\w$]+)\}`\);/g;
 
 // The packer's collectPackageDistInventory comes from the inventory chunk that holds
 // collectRelativeFiles. By 2026.12.12 rolldown splits the inventory path constants
