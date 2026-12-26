@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.25";
   expectedIntegrity = "";
   packageName = "@openclaw/diagnostics-otel";
-  version = "2026.12.20";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/diagnostics-otel/-/diagnostics-otel-2026.12.20.tgz";
-  npmIntegrity = "sha512-v2TXAdII3IoY/qu6HG2edkpEa1aO4n5tLh/nSZ7DNrGdEQ1cmCaGwNwQCUm94hqoZrhNYB+ZRjxUFBdAn8niPA==";
-  npmShasum = "78e918b6e9426da164c9f4a0ef14956c4e0923b8";
-  nixHash = "sha256-MGUgMgrHeAEOBPHHBVKc2newJJ7dGp3flzaDf6j0P/c=";
+  version = "2026.12.21";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/diagnostics-otel/-/diagnostics-otel-2026.12.21.tgz";
+  npmIntegrity = "sha512-gLOVA8NoijV0zcVhyn9ghmk8HywHbL9ISuQoZUNiOvWOO+Of18JZmKUUPIbDCmYreNQo/F23u9wwwoOZMAIOOQ==";
+  npmShasum = "f442cd3e2d50435068bad1f559b8ac1ce38176cb";
+  nixHash = "sha256-yaKwzXvWJRaBotUrk4j/ygIoykvev+k+SGb8uQgI63w=";
   dependencyMode = "bundled";
   manifestId = "diagnostics-otel";
-  openclawCompat = ">=2026.12.20";
-  peerOpenClaw = ">=2026.12.20";
+  openclawCompat = ">=2026.12.21";
+  peerOpenClaw = ">=2026.12.21";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -30,18 +30,18 @@
   contracts = {};
   dependencies = {
     "@opentelemetry/api" = "1.9.1";
-    "@opentelemetry/api-logs" = "0.223.0";
-    "@opentelemetry/context-async-hooks" = "2.12.0";
-    "@opentelemetry/core" = "2.12.0";
-    "@opentelemetry/exporter-logs-otlp-proto" = "0.223.0";
-    "@opentelemetry/exporter-metrics-otlp-proto" = "0.223.0";
-    "@opentelemetry/exporter-trace-otlp-proto" = "0.223.0";
-    "@opentelemetry/propagator-b3" = "2.12.0";
-    "@opentelemetry/propagator-jaeger" = "2.12.0";
-    "@opentelemetry/resources" = "2.12.0";
-    "@opentelemetry/sdk-logs" = "0.223.0";
-    "@opentelemetry/sdk-metrics" = "2.12.0";
-    "@opentelemetry/sdk-trace" = "2.12.0";
+    "@opentelemetry/api-logs" = "0.223.2";
+    "@opentelemetry/context-async-hooks" = "2.12.1";
+    "@opentelemetry/core" = "2.12.1";
+    "@opentelemetry/exporter-logs-otlp-proto" = "0.223.2";
+    "@opentelemetry/exporter-metrics-otlp-proto" = "0.223.2";
+    "@opentelemetry/exporter-trace-otlp-proto" = "0.223.2";
+    "@opentelemetry/propagator-b3" = "2.12.1";
+    "@opentelemetry/propagator-jaeger" = "2.12.1";
+    "@opentelemetry/resources" = "2.12.1";
+    "@opentelemetry/sdk-logs" = "0.223.2";
+    "@opentelemetry/sdk-metrics" = "2.12.1";
+    "@opentelemetry/sdk-trace" = "2.12.1";
     "@opentelemetry/semantic-conventions" = "1.44.0";
   };
   optionalDependencies = {};

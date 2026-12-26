@@ -1,4 +1,4 @@
-# Generated from upstream OpenClaw schema at rev 23b5b23cd946fc0ee2bdef0a5aed6b47a86b4ddd. DO NOT EDIT.
+# Generated from upstream OpenClaw schema at rev 65b513ad40242d1357f02104f3d2a30d1681f6d6. DO NOT EDIT.
 # Generator: nix/scripts/generate-config-options.ts
 { lib }:
 let
@@ -242,6 +242,10 @@ in
       };
       contextPruning = lib.mkOption {
         type = t.nullOr (t.submodule { options = {
+        anthropicToolClearing = lib.mkOption {
+          type = t.nullOr (t.bool);
+          default = null;
+        };
         hardClear = lib.mkOption {
           type = t.nullOr (t.submodule { options = {
           enabled = lib.mkOption {
@@ -1982,6 +1986,10 @@ in
         };
         exec = lib.mkOption {
           type = t.nullOr (t.submodule { options = {
+          allowMachines = lib.mkOption {
+            type = t.nullOr (t.listOf (t.str));
+            default = null;
+          };
           applyPatch = lib.mkOption {
             type = t.nullOr (t.submodule { options = {
             allowModels = lib.mkOption {
@@ -3535,6 +3543,10 @@ in
         type = t.nullOr (t.bool);
         default = null;
       };
+      controlUi = lib.mkOption {
+        type = t.nullOr (t.bool);
+        default = null;
+      };
       enabled = lib.mkOption {
         type = t.nullOr (t.bool);
         default = null;
@@ -3870,6 +3882,10 @@ in
       };
       experimental = lib.mkOption {
         type = t.nullOr (t.submodule { options = {
+        audioRecordings = lib.mkOption {
+          type = t.nullOr (t.bool);
+          default = null;
+        };
         chatBubbles = lib.mkOption {
           type = t.nullOr (t.bool);
           default = null;
@@ -4181,6 +4197,20 @@ in
       }; });
         default = null;
       };
+      ssh = lib.mkOption {
+        type = t.nullOr (t.attrsOf (t.submodule { options = {
+        host = lib.mkOption {
+          type = t.str;
+        };
+        port = lib.mkOption {
+          type = t.int;
+        };
+        user = lib.mkOption {
+          type = t.str;
+        };
+      }; }));
+        default = null;
+      };
     }; });
       default = null;
     };
@@ -4212,6 +4242,10 @@ in
       };
       ownerDeviceInactivityDays = lib.mkOption {
         type = t.nullOr (t.int);
+        default = null;
+      };
+      protocol = lib.mkOption {
+        type = t.nullOr (t.enum [ "v1" "v2" ]);
         default = null;
       };
       relayUrl = lib.mkOption {
@@ -5326,6 +5360,10 @@ in
     }; });
       default = null;
     };
+    modelFallbackNotices = lib.mkOption {
+      type = t.nullOr (t.enum [ "direct" "all" "off" ]);
+      default = null;
+    };
     providerErrorDetails = lib.mkOption {
       type = t.nullOr (t.submodule { options = {
       cronWebhooks = lib.mkOption {
@@ -5960,6 +5998,10 @@ in
               type = t.listOf (t.anything);
             };
           }; }));
+            default = null;
+          };
+          unpriced = lib.mkOption {
+            type = t.nullOr (t.listOf (t.enum [ "input" "output" "cacheRead" "cacheWrite" ]));
             default = null;
           };
         }; });
