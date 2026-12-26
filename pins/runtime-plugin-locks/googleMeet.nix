@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.20";
   expectedIntegrity = "";
   packageName = "@openclaw/google-meet";
-  version = "2026.12.20";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/google-meet/-/google-meet-2026.12.20.tgz";
-  npmIntegrity = "sha512-try5R9ZFX7SdpWjq5gNck7pYEvH9k0ExoQOxiwhJunFR1DeJl7cekVJj403cRlGG1jfG48bGhvc7n0TuM+uiBg==";
-  npmShasum = "b3eecdb87ecf500725b7d360abab702cfb5d7089";
-  nixHash = "sha256-W/2ymQltUYb5nAtFqxzRpY/3yKwWRsABrWhH3ShycNs=";
+  version = "2026.12.21";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/google-meet/-/google-meet-2026.12.21.tgz";
+  npmIntegrity = "sha512-L+mit415b2k/JoYoRFwxa8T/uTS4f/8wbDicR4gfh0boLn83OsbE+EbNuzcVo4jiD7sKT6MY4CGPQ+B0pvfsNw==";
+  npmShasum = "8330406ce4149fb26fbab296006f1054a1cf04a4";
+  nixHash = "sha256-SR1kx96fOOuWTOB97ELy1XxQBMMc6pazReeaKVcRW3M=";
   dependencyMode = "bundled";
   manifestId = "google-meet";
-  openclawCompat = ">=2026.12.20";
-  peerOpenClaw = ">=2026.12.20";
+  openclawCompat = ">=2026.12.21";
+  peerOpenClaw = ">=2026.12.21";
   runtimeExtensions = [
     "./dist/index.js"
   ];

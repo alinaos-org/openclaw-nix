@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/gmi-provider";
-  version = "2026.12.20";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/gmi-provider/-/gmi-provider-2026.12.20.tgz";
-  npmIntegrity = "sha512-XcdMt6ey0nYZ9m+JKDGR46/HQTsbbAQyf9Gi5ZbVF+BqPnQKNKyTrQsyNFqmJdlg7mfDHOSe3zA2R5HNTTK64Q==";
-  npmShasum = "ca381f5d7f5488a21dd1fd8e83a36be3f1bc98cf";
-  nixHash = "sha256-cKyJO5Pv2TX9rfONuF1W5MPianovJdviy1OhmlN9AXM=";
+  version = "2026.12.21";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/gmi-provider/-/gmi-provider-2026.12.21.tgz";
+  npmIntegrity = "sha512-OMAA3GKmkYYNGCud5A5IQXcub1qUw42b5Q/CliutqJlndENYz1jNQV2cPKqh3RDkttjgz09jxFN+ASNXA5/m9Q==";
+  npmShasum = "f9396503ba0f2be06325a6bbf1bfcddc78757dca";
+  nixHash = "sha256-vlfEVNyyzh5ew5S8rl9nUfcTBwsxOYVcmUIviUClAEY=";
   dependencyMode = "none";
   manifestId = "gmi";
-  openclawCompat = ">=2026.12.20";
-  peerOpenClaw = ">=2026.12.20";
+  openclawCompat = ">=2026.12.21";
+  peerOpenClaw = ">=2026.12.21";
   runtimeExtensions = [
     "./dist/index.js"
   ];
