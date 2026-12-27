@@ -12,7 +12,7 @@
   stdenvNoCC,
   gateway,
   # Bump when the patch set changes for the same gateway.
-  revision ? "hotfix.16",
+  revision ? "hotfix.17",
 }: let
   # A correction release (2026.7.1-2) is its base release's code, so the patches'
   # release gates read the base.
@@ -113,6 +113,11 @@ in
         # neither runs the cached one nor installs one.
         ${node} ${./patch-crabbox-no-managed-fallback.mjs} "${root}" "${upstreamVersion}"
         ${node} ${./test-crabbox-no-managed-fallback.mjs} "${root}"
+
+        # Boot check: accept the NO_REPLY its prompt asks for, instead of running the
+        # check again on the fallback model.
+        ${node} ${./patch-boot-check-silent-reply.mjs} "${root}" "${upstreamVersion}"
+        ${node} ${./test-boot-check-silent-reply.mjs} "${root}"
       '';
       passthru =
         (gateway.passthru or {})
@@ -131,6 +136,7 @@ in
             mcpOAuthIssuerBinding = "openclaw-nix-mcp-oauth-issuer-binding-v1";
             spawnTargetOwnedMcp = "openclaw-nix-spawn-target-owned-mcp-v1";
             crabboxNoManagedFallback = "openclaw-nix-crabbox-no-managed-fallback-v1";
+            bootCheckSilentReply = "openclaw-nix-boot-check-silent-reply-v1";
           };
           # Layers that change dist/extensions afterwards (a plugin graft)
           # rerun these on their final tree.
@@ -150,6 +156,7 @@ in
             mcpSdkFloor = ./test-mcp-sdk-floor.mjs;
             spawnTargetOwnedMcp = ./test-spawn-target-owned-mcp.mjs;
             crabboxNoManagedFallback = ./test-crabbox-no-managed-fallback.mjs;
+            bootCheckSilentReply = ./test-boot-check-silent-reply.mjs;
           };
           # What each patch fixes, its test, upstream status and removal condition.
           hotfixRegister = import ./register.nix;

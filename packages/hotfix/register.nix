@@ -533,4 +533,26 @@
     upstreamStatus = "not reported: upstream intends the managed fallback; 2026.12.12 still falls back to the deployment, the cache and a download";
     removeWhen = "Upstream can turn the managed Crabbox fallback and download off (a config switch or Nix mode that operators control), or these gateways stop running the crabbox plugin.";
   };
+
+  bootCheckSilentReply = {
+    patch = ./patch-boot-check-silent-reply.mjs;
+    marker = "openclaw-nix-boot-check-silent-reply-v1";
+    since = "2026.12.20";
+    fixes = ''
+      The bundled boot-md hook tells the agent to end with NO_REPLY when nothing needs
+      attention, but starts the turn as an ordinary command, whose reply is
+      "result-required", so NO_REPLY counts as a missing answer. On the Codex harness
+      the recovery step then fails too: the hook stores no prompt
+      (suppressPromptPersistence) while a transcript recorder exists, so the evidence is
+      rejected (provenance_rejected, "Codex settled-turn finalization context is
+      unavailable") and the whole check runs again on the fallback model. On nova this
+      was every such failure logged since 2026-11-06. The patch passes
+      replyExpectation "optional" with the hook's agent command. Left as is: the evidence
+      rule itself, which other turns with an unstored prompt can still hit.
+    '';
+    test = ./test-boot-check-silent-reply.mjs;
+    upstream = null;
+    upstreamStatus = "not reported; openclaw/openclaw#195397 (open) is the same reply rule for runs started over the gateway. src/gateway/boot.ts on main still passes no expectation (checked 2026-12-26)";
+    removeWhen = "Upstream's boot check passes an optional reply expectation, or its turns accept NO_REPLY.";
+  };
 }
