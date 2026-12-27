@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/teams-meetings";
-  version = "2026.12.21";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/teams-meetings/-/teams-meetings-2026.12.21.tgz";
-  npmIntegrity = "sha512-9toj/A4aoPiOtuuR64LTs3Kwu3XlgAzdZiKw8uvUtB+JZ/DR8ro53EpnTDs/rMqbm09S7rz6ilyJ8Z6EYK34/A==";
-  npmShasum = "1a05e92e153019ea070af9ac0a70c016b585ea68";
-  nixHash = "sha256-gDlnoTbaEwagNW3vVEETy/k14DKnAPym4aL+skztmX0=";
+  version = "2026.12.22";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/teams-meetings/-/teams-meetings-2026.12.22.tgz";
+  npmIntegrity = "sha512-hqFEMOrm6tj17vfPCtSVvR5UtdteIHjTzm4UapaOSAZwoLlfRNgYiMxzZwPHDmyOkJQloYYAootcrVZAWs5WJQ==";
+  npmShasum = "43c4436be162243689e2daf44e2c8f4f0fdb42fb";
+  nixHash = "sha256-pv6Sl20jwGG0TBFKMyhSX9oik6pe3NMKbO9gp450EI4=";
   dependencyMode = "none";
   manifestId = "teams-meetings";
-  openclawCompat = ">=2026.12.21";
-  peerOpenClaw = ">=2026.12.21";
+  openclawCompat = ">=2026.12.22";
+  peerOpenClaw = ">=2026.12.22";
   runtimeExtensions = [
     "./dist/index.js"
   ];
