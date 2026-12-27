@@ -152,16 +152,22 @@ const pick = (readable, mangled) => (minified ? mangled : readable);
 // block, so the owner is declared right before that load statement instead of
 // after `try {`. It stays in the try block that defines the acquire closure.
 const injectableDispatch = atLeast(version, "2026.12.6");
+// From 2026.12.21 the retry loop keeps the loader in a local binding.
+const dispatchLoad = atLeast(version, "2026.12.21")
+  ? `const n = await r({
+\t\t\tagentId: e.activeSessionAgentId,
+\t\t\tabortSignal: a.controller.signal,
+\t\t\tonRuntimeLease:`
+  : `const n = await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)({
+\t\t\tagentId: e.activeSessionAgentId,`;
 
 replaceExact({
   id: "admission-owner",
   ...injectableDispatch ? {
-    before: `const n = await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)({
-\t\t\tagentId: e.activeSessionAgentId,`,
+    before: dispatchLoad,
     after: `
 \t\tconst runtimePluginOwnerId = normalizeOptionalString(e.client?.internal?.pluginRuntimeOwnerId); /* ${MARKER} */
-\t\tconst n = await (e.context.loadReplyDispatchRuntime ?? loadPublishedGatewayReplyDispatchRuntime)({
-\t\t\tagentId: e.activeSessionAgentId,`,
+\t\t${dispatchLoad}`,
   } : pick(
     {
       before: `\ttry {

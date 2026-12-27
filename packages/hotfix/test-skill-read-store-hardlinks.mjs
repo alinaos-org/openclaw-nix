@@ -67,7 +67,12 @@ for (const [name, read] of [["in-process", inProcess], ["file-tool worker", inWo
     assert(fs.realpathSync(directory).startsWith("/nix/store/"), "store fixture must resolve into /nix/store");
     assert(fs.lstatSync(path.join(directory, relative)).nlink > 1, "store fixture must be hardlinked");
     if (packed && read === inWorker) {
-      assert(receipt.archivedFiles.includes(path.basename(workerFile)), "sealed reader missing from receipt");
+      if (receipt.upstreamVersion.localeCompare("2026.12.21", "en", { numeric: true }) >= 0) {
+        const imports = fs.readFileSync(workerFile, "utf8").matchAll(/\bimport\(\s*(["'\x60])\.\/(worker-chunk-[\w-]+\.mjs)\1\s*\)/g);
+        assert([...imports].some(([, , file]) => receipt.archivedFiles.includes(file)), "sealed reader chunk missing from receipt");
+      } else {
+        assert(receipt.archivedFiles.includes(path.basename(workerFile)), "sealed reader missing from receipt");
+      }
       await assert.rejects(read(directory, relative), /hardlink/i, "sealed worker store refusal changed");
       console.warn("Skill read: confirmed the unpatched npm file-tool worker refuses hardlinked store skills");
       return;

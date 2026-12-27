@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/matrix";
-  version = "2026.12.20";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/matrix/-/matrix-2026.12.20.tgz";
-  npmIntegrity = "sha512-OMjY35mP6/E3Cg8MbaBJVclSMQ0/zlmU9qfX3l7CHdIouKQ5nKdGFrWmMUd3SN3LctM0VfIbm/bku5mDQopjTQ==";
-  npmShasum = "7a4e6e525ad89b6f00fd2939ac0a5dc0f5dbe388";
-  nixHash = "sha256-gYSf4W2F9lbgt2ouKQgRwjsINLL+ES4wzLonayrxSmA=";
+  version = "2026.12.21";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/matrix/-/matrix-2026.12.21.tgz";
+  npmIntegrity = "sha512-W5qic08yn4LcPPNPgPGhQTwpl6DGOBTueWMiJbAPpjiW5bLHgc9apOWvE1J8YJsvfI7sYlnByWyqR+AuRCrt1w==";
+  npmShasum = "558a877de4e16003eb1bf89e08519d4e7dbde94f";
+  nixHash = "sha256-IxujxFF7VwkPcRHPZ9ZkK+XFaCymOVdLEOWp2momztc=";
   dependencyMode = "bundled";
   manifestId = "matrix";
-  openclawCompat = ">=2026.12.20";
-  peerOpenClaw = ">=2026.12.20";
+  openclawCompat = ">=2026.12.21";
+  peerOpenClaw = ">=2026.12.21";
   runtimeExtensions = [
     "./dist/index.js"
   ];
@@ -37,7 +37,6 @@
     fake-indexeddb = "6.2.8";
     markdown-it = "15.0.3";
     matrix-js-sdk = "44.0.0";
-    music-metadata = "12.8.5";
     typebox = "1.4.5";
     zod = "4.6.7";
   };
@@ -49,13 +48,11 @@
     "fake-indexeddb"
     "markdown-it"
     "matrix-js-sdk"
-    "music-metadata"
     "typebox"
     "zod"
   ];
   bundledPackageRoots = [
     "node_modules/@babel/runtime"
-    "node_modules/@borewit/text-codec"
     "node_modules/@matrix-org/matrix-sdk-crypto-nodejs"
     "node_modules/@matrix-org/matrix-sdk-crypto-wasm"
     "node_modules/@openclaw/fs-safe"
@@ -70,7 +67,6 @@
     "node_modules/@openclaw/fs-safe-linux-x64-musl"
     "node_modules/@openclaw/fs-safe-win32-arm64-msvc"
     "node_modules/@openclaw/fs-safe-win32-x64-msvc"
-    "node_modules/@tokenizer/token"
     "node_modules/@types/events"
     "node_modules/agent-base"
     "node_modules/another-json"
@@ -84,7 +80,6 @@
     "node_modules/events"
     "node_modules/fake-indexeddb"
     "node_modules/https-proxy-agent"
-    "node_modules/ieee754"
     "node_modules/immediate"
     "node_modules/inherits"
     "node_modules/is-network-error"
@@ -98,9 +93,7 @@
     "node_modules/matrix-js-sdk"
     "node_modules/matrix-widget-api"
     "node_modules/mdurl"
-    "node_modules/media-typer"
     "node_modules/ms"
-    "node_modules/music-metadata"
     "node_modules/node-downloader-helper"
     "node_modules/p-retry"
     "node_modules/pako"
@@ -111,14 +104,10 @@
     "node_modules/sdp-transform"
     "node_modules/setimmediate"
     "node_modules/string_decoder"
-    "node_modules/strtok3"
-    "node_modules/token-types"
-    "node_modules/token-types/node_modules/@borewit/text-codec"
     "node_modules/typebox"
     "node_modules/uc.micro"
     "node_modules/unhomoglyph"
     "node_modules/util-deprecate"
-    "node_modules/win-guid"
     "node_modules/zod"
   ];
 }
