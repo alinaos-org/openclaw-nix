@@ -34,18 +34,3 @@ only version differences are the seven `@openai/codex*` packages, at 0.170.0 in 
 0.172.0 in 11.9, which is the Codex app-server bump in 11.9's release notes.
 
 SRI SHA-256: `sha256-4ViHZcElpbDuBSHG5lN/9wzDAjRQ4oHH5y3pru5GyAI=`.
-
-## 2026.12.22
-
-Pinned before its GitHub release existed (npm had it, the release waited for approval),
-so there was no release asset to read. The files are upstream's own, not generated here:
-the `openclaw-release-dependency-evidence-v2026.12.22` artifact of openclaw/openclaw's
-release preflight run 52075952766. Its manifest names `v2026.12.22` and
-`4c846a0888237bb5d255af8c4f21b62acf30b82e`, the `rev` in `releases.nix`, and it has the
-same 52 packages as 2026.12.21's.
-
-Zipped the way upstream makes its release asset. Once the release is out, compare it with
-the published `openclaw-2026.12.22-dependency-evidence.zip`, delete this copy and
-regenerate the locks, so they record the release as their source.
-
-SRI SHA-256: `sha256-rrDo6MnS4QdZb4gAAj4NpNWwKwDexDbFegg/daJx69s=`.
