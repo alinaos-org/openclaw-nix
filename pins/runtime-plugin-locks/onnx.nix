@@ -26,7 +26,7 @@
     assetName = "openclaw-2026.12.22-dependency-evidence.zip";
     assetUrl = "https://github.com/openclaw/openclaw/releases/download/v2026.12.22/openclaw-2026.12.22-dependency-evidence.zip";
     assetNixHash = "sha256-rrDo6MnS4QdZb4gAAj4NpNWwKwDexDbFegg/daJx69s=";
-    source = "override";
+    source = "release";
     sourceSha = "4c846a0888237bb5d255af8c4f21b62acf30b82e";
     generatedAt = "2026-12-27T07:44:02.581Z";
   };
