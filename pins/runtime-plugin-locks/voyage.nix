@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/voyage-provider";
-  version = "2026.12.21";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/voyage-provider/-/voyage-provider-2026.12.21.tgz";
-  npmIntegrity = "sha512-jplF975HV4dfO7Mk1OSkZsGjIO4ShlBy69j/4JHxRSF3u3uTXXlpuKSK64vcwQS4puTkOD5vfcROOStpwHq3kw==";
-  npmShasum = "10046f9d73f67193f6926cc0315528e82026aeaa";
-  nixHash = "sha256-soUsel2yc8ODgInbO3vcm3R+NEMYraZZkdxl97dqcZI=";
+  version = "2026.12.22";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/voyage-provider/-/voyage-provider-2026.12.22.tgz";
+  npmIntegrity = "sha512-z0QRlL7TclOcdN1sfozrSReYSk0/fKdq0t/q+zgs4maGmoHtBr8uDnh/FbXxDQPkdbV46b6RFT3ItRrGNjtJTg==";
+  npmShasum = "63620f3046c873a378eb5feb5b1e261ce25e6165";
+  nixHash = "sha256-tJfz7EUVzHwOFNF+CAPHuzZ/R9czDBC/k8MaA5+eJp8=";
   dependencyMode = "none";
   manifestId = "voyage";
-  openclawCompat = ">=2026.12.21";
-  peerOpenClaw = ">=2026.12.21";
+  openclawCompat = ">=2026.12.22";
+  peerOpenClaw = ">=2026.12.22";
   runtimeExtensions = [
     "./dist/index.js"
   ];

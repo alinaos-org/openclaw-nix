@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/qwen-provider";
-  version = "2026.12.21";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/qwen-provider/-/qwen-provider-2026.12.21.tgz";
-  npmIntegrity = "sha512-rwurBtEqd3bMFb/gl6r+MZqrlut1FQQNLGcdP08pZs2lOfkiOVCxjlpiuMAXUIoKlJO+bZiHpPgGDVASAzEbZg==";
-  npmShasum = "3dd70f74ace1f812bcd9deae510ee7d376e83ba3";
-  nixHash = "sha256-8Ps3mtbOG94S9u7nRTj7R+OfCQt5SBOld4EYm6jGBr4=";
+  version = "2026.12.22";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/qwen-provider/-/qwen-provider-2026.12.22.tgz";
+  npmIntegrity = "sha512-vubkuLSLYLY+VyM8SObhOxvk4iki4NmDtNki5JhufgCyNyz5MOIqwsgG15poxRTZUqU+fsW4wDjv16td38R3FA==";
+  npmShasum = "4759b71945fe285f7483f8867c462acfdb4791df";
+  nixHash = "sha256-/zmJ39cyrMn9lWJfhRkHO0GkHrftdaH4C2EOBpbwx3Y=";
   dependencyMode = "none";
   manifestId = "qwen";
-  openclawCompat = ">=2026.12.21";
-  peerOpenClaw = ">=2026.12.21";
+  openclawCompat = ">=2026.12.22";
+  peerOpenClaw = ">=2026.12.22";
   runtimeExtensions = [
     "./dist/index.js"
   ];
