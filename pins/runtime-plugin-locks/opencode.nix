@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/opencode-provider";
-  version = "2026.12.21";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/opencode-provider/-/opencode-provider-2026.12.21.tgz";
-  npmIntegrity = "sha512-rWLi80rca5ZjE7R66Vs7QFStedFcsnL7ol9VoarKAV4T3An5I0ikh23lIOFv2+4jyRWMxVTWL8HPYSVXrvsbBQ==";
-  npmShasum = "5fd7cf2c505bbd15d5296329bd2c12c2e497003f";
-  nixHash = "sha256-XtK0/R4FjjnhOxICrR9mfBVNqboNV9dG3rOOiX2tW10=";
+  version = "2026.12.22";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/opencode-provider/-/opencode-provider-2026.12.22.tgz";
+  npmIntegrity = "sha512-aLsK7gD8JWT0N09VdbKrCp2cKIQXI32SEzp5Z7gqVJPbKKG8+H2cen0nJzCU1qMAasFvS5Y3mZBBp7DywrFKeQ==";
+  npmShasum = "5bd535679180926f15cfef271d34d44ec7021efb";
+  nixHash = "sha256-6A1QObx40RaAMigXGiXilC9Row6EbbCGiqPZ4GzQ6aA=";
   dependencyMode = "none";
   manifestId = "opencode";
-  openclawCompat = ">=2026.12.21";
-  peerOpenClaw = ">=2026.12.21";
+  openclawCompat = ">=2026.12.22";
+  peerOpenClaw = ">=2026.12.22";
   runtimeExtensions = [
     "./dist/index.js"
   ];

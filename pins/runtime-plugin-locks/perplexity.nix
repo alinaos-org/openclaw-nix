@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/perplexity-plugin";
-  version = "2026.12.21";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/perplexity-plugin/-/perplexity-plugin-2026.12.21.tgz";
-  npmIntegrity = "sha512-ru4Z6xRm1nxgagCqkpoPFGkMI7fPQDn7/UzC+v15PaoSeTvvz7zgDBAE05nyIU9yXLXb2CIdtUsla2pl2pCQlA==";
-  npmShasum = "dd2700a7dc56597616c67068b1030bed0d8ceeb8";
-  nixHash = "sha256-wzL8ZE35d7sHL6ZMMhitOLnOXBucZkc1cqpYekjfdTM=";
+  version = "2026.12.22";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/perplexity-plugin/-/perplexity-plugin-2026.12.22.tgz";
+  npmIntegrity = "sha512-rKr7RXYAkaOXx4C7+92zqC2RbrHEH4oYzQ4TbrU1MhwruKbdT/cMuEZ+z9dB+xlexJ7wJpXq5oznXq4jACxPmw==";
+  npmShasum = "92b13de32ed077304494c098c07ee0e10e1d511a";
+  nixHash = "sha256-QTriz1TCSNGk3JkURcJtSC+0ZtkFhZHwLR8MX0gu+0Y=";
   dependencyMode = "none";
   manifestId = "perplexity";
-  openclawCompat = ">=2026.12.21";
-  peerOpenClaw = ">=2026.12.21";
+  openclawCompat = ">=2026.12.22";
+  peerOpenClaw = ">=2026.12.22";
   runtimeExtensions = [
     "./dist/index.js"
   ];
