@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/deepseek-provider";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/deepseek-provider/-/deepseek-provider-2026.12.22.tgz";
-  npmIntegrity = "sha512-2xiU1E2BBIbnBW6NYAFz3FCIa4iugf0VpbBtEvdm63xk/0rK/fwUOB8PzULmM5O8TGlDa8LAyg8TC8c5Nbazfw==";
-  npmShasum = "b18fc52716056806f4a462ddcc71e3576eb6de95";
-  nixHash = "sha256-kNOZNsTt6OeR8GbXOfph80x+nJVwJQoYp23pk0LRPsQ=";
+  version = "2026.12.23";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/deepseek-provider/-/deepseek-provider-2026.12.23.tgz";
+  npmIntegrity = "sha512-2oI/NKzbSrxhmb2Xb8Sy+QSMcXixUqv8kx1lfq28T6YVa/tJ/oShlGLCJwa9jj7BkwKYOtvDJilYdb15ybM+2A==";
+  npmShasum = "264bd043b68db6d7d24ed7633c3ec1d3a0f97038";
+  nixHash = "sha256-lBUJhrQU5sLNUfnW2wcVFMDxkA8K4sLd9Qb6Qs9aRhA=";
   dependencyMode = "none";
   manifestId = "deepseek";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.23";
+  peerOpenClaw = ">=2026.12.23";
   runtimeExtensions = [
     "./dist/index.js"
   ];

@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/inworld-speech";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/inworld-speech/-/inworld-speech-2026.12.22.tgz";
-  npmIntegrity = "sha512-VEsMTxdpWZgfBeQL3EL1LNuBI+JejIuN8IIEt73aGfCbMRbeoENZXDZo84A3odTEGrtwaUM6r74owwXwzfxiMw==";
-  npmShasum = "373503a1eb7657d477a2f4813dbdcc776089365f";
-  nixHash = "sha256-H6tPFhPK+bahY+Ds+HxcOGXiMUe6KgcFvvChXKAKA2g=";
+  version = "2026.12.23";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/inworld-speech/-/inworld-speech-2026.12.23.tgz";
+  npmIntegrity = "sha512-+HgydcBbgCqeGB6ZfBvpqSGnSnp0Kg4UKOAkduooJmsBcpaB0s1j6WbMSjznbJAqtmG6vYxMw/3BIxa4BeB23w==";
+  npmShasum = "ad60a360a7e6dfe04b373393e108c627368c87ae";
+  nixHash = "sha256-sPaJ/NHWqfvOBlk/NLf6/QifjRb8T+pJ3wI6PDb2ul4=";
   dependencyMode = "none";
   manifestId = "inworld";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.23";
+  peerOpenClaw = ">=2026.12.23";
   runtimeExtensions = [
     "./dist/index.js"
   ];

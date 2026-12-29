@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/clickclack";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/clickclack/-/clickclack-2026.12.22.tgz";
-  npmIntegrity = "sha512-xMK3xHWRudEe3OYkMPNwgEh50yxMXUhuWKlbxpi+naSBHbwvAMCb4d+qrDHmj9TIGGhM3uprXPvcXVRMD8qqzg==";
-  npmShasum = "35cd46efbe3a2a80f8fcd699a813ddba27aa5bc7";
-  nixHash = "sha256-qTl1rPxd9l1/ULtgNS9kEKqbGJNirGyVSHLekamaUcA=";
+  version = "2026.12.23";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/clickclack/-/clickclack-2026.12.23.tgz";
+  npmIntegrity = "sha512-flv2IlH/YIJF2AEau6/MmWZPN8vntEjb6aaYFP4f6BLZVGXIcSZOGwj9sr5P79VTMki8dqrrxIFOgHq6oOF3pg==";
+  npmShasum = "3560f7494194bea2898c5709ab501753e3a8c700";
+  nixHash = "sha256-ZhKtnSGbftzx6r84WKPz8nBCQUdfACEm8yQm46lF6SI=";
   dependencyMode = "bundled";
   manifestId = "clickclack";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.23";
+  peerOpenClaw = ">=2026.12.23";
   runtimeExtensions = [
     "./dist/index.js"
   ];
