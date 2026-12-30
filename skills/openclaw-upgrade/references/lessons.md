@@ -111,7 +111,7 @@ state.
   doctor on the migrated copy with its own rewritten config. It must exit 0 and leave
   the heartbeat-derived rows (enabled, schedule, payload, delivery) as they were.
   `QUAL_SECOND_PASS=0` skips it.
-- Each doctor pass is timed and fails at prepare-config's 900 s (`QUAL_DOCTOR_LIMIT`):
+- Each doctor pass is timed and fails at prepare-config's 1500 s (`QUAL_DOCTOR_LIMIT`):
   a first start that slow is killed and leaves `.migration-failed-for-version`. One main
   gateway's 2026.11.4 migration took 5.6 minutes.
 - It refuses to start without twice the state size plus 20 GB free. Put the copies
@@ -135,7 +135,7 @@ them.
 For an instance with `migrateStateOnUpgrade`, the workstation module's prepare-config
 (`ExecStartPre`) runs the version migration before the gateway starts. It tars and gzips
 a pre-migrate snapshot of the state, then runs the new doctor on the real state, within
-900 s (the unit's start timeout is 20 minutes). Until both finish the gateway is not
+1500 s (the unit's start timeout is 30 minutes). Until both finish the gateway is not
 listening, so readyz reports connection refused rather than "not ready". On one host, a
 1.5 GB main gateway's state took 2 minutes to snapshot and 3 for doctor, so it was down
 6 minutes in all, against about 90 seconds for a restart on the same release. Follow
