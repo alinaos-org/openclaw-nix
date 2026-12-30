@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/zoom-meetings";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/zoom-meetings/-/zoom-meetings-2026.12.22.tgz";
-  npmIntegrity = "sha512-gWpw7mB2R+aEhLLtOVydHg676f2uyVqgajGvU7HJoapF4iIZ/jaGZmN664+cvDJsztM5X8KAGJ0DrhpgAS9wnQ==";
-  npmShasum = "860eb360681a59144449cab34267f5f509988a64";
-  nixHash = "sha256-M3Yy0izYk8iIwE5fyJRN0BOCsJKH48l/T2nto1xZhuM=";
+  version = "2026.12.24";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/zoom-meetings/-/zoom-meetings-2026.12.24.tgz";
+  npmIntegrity = "sha512-91C61hcV/nFtVklXj5nNgkAKvwhzjcxIu8OWuqRmri4VlKyZvflFgLV9W52qU5E3MvOq6YnkevVa4/RDTM4PMg==";
+  npmShasum = "f9776a6c90b27df5d7eb70f9edeb1e5076c08103";
+  nixHash = "sha256-aj2kDCbtYTO4N3QyQliyFYPNJU1ZaBmAql8QN4YPBy8=";
   dependencyMode = "none";
   manifestId = "zoom-meetings";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.24";
+  peerOpenClaw = ">=2026.12.24";
   runtimeExtensions = [
     "./dist/index.js"
   ];

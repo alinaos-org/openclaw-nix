@@ -21,6 +21,7 @@
   diffutils,
   gnutar,
   gzip,
+  pigz,
   git,
   util-linux,
 }: let
@@ -96,7 +97,7 @@
   in
     writeShellApplication {
       name = "openclaw-${name}${suffix}-prepare-config";
-      runtimeInputs = [coreutils findutils jq diffutils gnutar gzip];
+      runtimeInputs = [coreutils findutils jq diffutils gnutar gzip pigz];
       text = ''
         raw_config="${stateDir}/openclaw.json"
         runtime_config="${runtimeConfig}"
@@ -139,8 +140,10 @@
             # to open old schemas). The gateway is stopped here. It is the
             # rollback: doctor and the new gateway migrate the real state.
             # restoreState puts it back (same file set: ${snapshotSetNote}).
+            # pigz writes plain gzip on every core: on one, nova's 4.8 GB took
+            # 3 minutes of a 13-minute stop (2026.12.22).
             (cd "$state_dir" && ${snapshotFind} -print0 \
-              | tar --null -czf "$mig_dir/state-snapshot.tgz" -T -) \
+              | tar --null -I pigz -cf "$mig_dir/state-snapshot.tgz" -T -) \
               || { echo "refusing ${name}: pre-migration snapshot failed" >&2; exit 1; }
             printf '%s\n' "$old_version" > "$mig_dir/from-version"
             printf '%s\n' "$new_version" > "$mig_dir/to-version"
@@ -172,7 +175,7 @@
             # this one process only (openclaw#162259 workaround).
             if env -u OPENCLAW_CONFIG_READONLY OPENCLAW_NIX_MODE=0 \
                  OPENCLAW_CONFIG_PATH="$scratch_cfg" OPENCLAW_STATE_DIR="$state_dir" \
-                 timeout 900 "$openclaw_bin" doctor --fix --non-interactive >"$mig_dir/doctor.log" 2>&1; then
+                 timeout 1500 "$openclaw_bin" doctor --fix --non-interactive >"$mig_dir/doctor.log" 2>&1; then
               # Map the workspace copies back before comparing configs.
               jq --slurpfile m "$ws_map" \
                 '($m[0] | to_entries | map({(.value): .key}) | add // {}) as $back

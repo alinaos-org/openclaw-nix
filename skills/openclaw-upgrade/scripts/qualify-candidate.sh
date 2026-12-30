@@ -8,7 +8,7 @@
 # copies of the rest, caches and old backups skipped) and copies of the workspaces the
 # config names outside it -> SQLite schema, row and cron census -> optional
 # QUAL_PRE_DOCTOR hook -> candidate `doctor --fix` on the copy (a Landlock write fence:
-# only $QUAL_DIR and /dev/null writable; under 900 s) -> census again -> a second doctor pass, as the next
+# only $QUAL_DIR and /dev/null writable; under 1500 s) -> census again -> a second doctor pass, as the next
 # upgrade would run it -> candidate opens the migrated copy -> the working copy, its
 # workspaces and scratch home are deleted.
 #
@@ -31,7 +31,7 @@
 #                     before the doctor, to put what the activation would deploy into
 #                     the copy (a changed workspace file, say); non-zero fails the instance
 #      QUAL_SECOND_PASS=0  skip the second doctor pass
-#      QUAL_DOCTOR_LIMIT  seconds a doctor pass may take (default 900, prepare-config's
+#      QUAL_DOCTOR_LIMIT  seconds a doctor pass may take (default 1500, prepare-config's
 #                     `timeout`); a pass at or over it fails
 #      QUAL_RUNTIME_PLUGINS=0  do not copy the live runtime-plugin sets the config names
 #                     (the copy then lacks every materialized plugin, as before 2026.11.5)
@@ -66,7 +66,7 @@ setpriv_bin=$(command -v setpriv || true)
 if [ -z "$setpriv_bin" ] || ! "$setpriv_bin" --help 2>/dev/null | grep -q -- --landlock-access; then
   echo "setpriv with Landlock support (util-linux 2.40 or later) is required" >&2; exit 69
 fi
-doctor_limit=${QUAL_DOCTOR_LIMIT:-900}
+doctor_limit=${QUAL_DOCTOR_LIMIT:-1500}
 # A fenced secondary binary (rescue's) refuses to run against the default state, so
 # probe the version with a scratch state; never let the probe end the script silently.
 probe=$(mktemp -d)

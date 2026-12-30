@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.6";
   expectedIntegrity = "";
   packageName = "@openclaw/levanto";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/levanto/-/levanto-2026.12.22.tgz";
-  npmIntegrity = "sha512-EgCbENqd7NRBjS4DxSNHiRrZk3K8Zr13quKOdwOJ3/nNUki5EjZaJYiqphyYqnHq5hYgVN/Ght4dkQQmQxQjqw==";
-  npmShasum = "c8a77f2732ee6ffeef6e14efbf39b1c5bb702f95";
-  nixHash = "sha256-hlz2Gclg1WUQXUIKQz5Mrmpv3ln83VDjSru7dVBEXFI=";
+  version = "2026.12.24";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/levanto/-/levanto-2026.12.24.tgz";
+  npmIntegrity = "sha512-fJzAG4gPun2l3fZsnUvMke0t1QF8gJYuXS/grdt3btxzOGKMoABcBeDLLInCEZWeO8Oih0H3Uvkkx/uNI1DT4g==";
+  npmShasum = "832056e630a7938d5923bc3a5f6810c62bd2dc74";
+  nixHash = "sha256-CL5+Ime2yKfMOJef1R1SshcOg3zI4/MjpZqFNQk+iGQ=";
   dependencyMode = "none";
   manifestId = "levanto";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.24";
+  peerOpenClaw = ">=2026.12.24";
   runtimeExtensions = [
     "./dist/index.js"
   ];

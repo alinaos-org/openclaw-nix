@@ -172,8 +172,8 @@ in {
               "OPENCLAW_NO_AUTO_UPDATE=1"
               "DO_NOT_TRACK=1"
             ];
-            # A first start on a new release runs doctor (bounded at 900 s).
-            TimeoutStartSec = lib.mkIf inst.configOverlay.migrateOnUpgrade "20min";
+            # A first start on a new release runs doctor (bounded at 1500 s).
+            TimeoutStartSec = lib.mkIf inst.configOverlay.migrateOnUpgrade "30min";
           };
         })
       enabled

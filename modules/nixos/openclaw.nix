@@ -159,7 +159,7 @@
         # The first start on a new package snapshots the state and runs doctor on it.
         TimeoutStartSec =
           if inst.migrateOnUpgrade
-          then "20min"
+          then "30min"
           else "5min";
       }
       (lib.mkIf inst.hardening hardening)

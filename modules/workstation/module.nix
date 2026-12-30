@@ -1449,9 +1449,9 @@ in {
                 in {
                   ExecStartPre = clean "${prepareConfig}/bin/openclaw-${name}${suffix}-prepare-config";
                   # A first start on a new release may run doctor migrations
-                  # (bounded at 900s inside prepare-config); the user-manager
+                  # (bounded at 1500s inside prepare-config); the user-manager
                   # default of 90s would kill them half-way.
-                  TimeoutStartSec = lib.mkIf _inst.migrateStateOnUpgrade "20min";
+                  TimeoutStartSec = lib.mkIf _inst.migrateStateOnUpgrade "30min";
                 })
                 // lib.optionalAttrs (_inst.deriveGatewayPassword || _inst.gatewayPasswordFile != null) {
                   ExecStart = lib.mkForce (clean "${passwordLauncherFor name _inst}/bin/openclaw-gateway-${name}");

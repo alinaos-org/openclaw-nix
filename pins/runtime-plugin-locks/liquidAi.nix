@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.10.6";
   expectedIntegrity = "";
   packageName = "@openclaw/liquid-ai-provider";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/liquid-ai-provider/-/liquid-ai-provider-2026.12.22.tgz";
-  npmIntegrity = "sha512-/8nWOxeb0wHcpTcHDtncVE7rLsl1H1Q2kJLseuis25i6f04y9vFs4T6NJja85aiH6gqocF9y4M62E+72A9Wn0w==";
-  npmShasum = "54b5be1855c69de12e39a527bf578e439958a9f1";
-  nixHash = "sha256-9RAUX050jPZgBY0h/PEnet/rmVrbjAFC+HO1c4HYB38=";
+  version = "2026.12.24";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/liquid-ai-provider/-/liquid-ai-provider-2026.12.24.tgz";
+  npmIntegrity = "sha512-Jrj/XRzqPzWHBKh7UypWmEl91mrgveikeblYaX0huebS8VSwZfh4jKXS0e46Iwl7sjvF6wz6y6nA97/3FnAYOw==";
+  npmShasum = "85b57173d2011ed6b2ee353481e9a0ee84313aac";
+  nixHash = "sha256-V4TUjpKvh5BI6FBRyGzVOcHV2WfgakkWfwA17SbfDSg=";
   dependencyMode = "none";
   manifestId = "liquid-ai";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.24";
+  peerOpenClaw = ">=2026.12.24";
   runtimeExtensions = [
     "./dist/index.js"
   ];
