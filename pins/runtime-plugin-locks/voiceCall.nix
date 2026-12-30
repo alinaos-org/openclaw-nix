@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.10";
   expectedIntegrity = "";
   packageName = "@openclaw/voice-call";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/voice-call/-/voice-call-2026.12.22.tgz";
-  npmIntegrity = "sha512-h3wcAaBbdW7gpaqklkm/72n3rh0KGx96q0cMZwDPqXSjgQLChteOE1JLTrUsa8Fs3NnB1E5m+LEcEQR6AEH6UA==";
-  npmShasum = "6cde4bface8b79bd163791988d961fa782470580";
-  nixHash = "sha256-CKR9iE3bE1zmBam57cOxO1ltZsSetJI3qKuXAejj46Q=";
+  version = "2026.12.24";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/voice-call/-/voice-call-2026.12.24.tgz";
+  npmIntegrity = "sha512-lLGtOu2suBhKr6+szzIRr/2KNcgSy8tOJWLkTrrXT7iDlfsMqLCqB8Xxs7LQ1keUG4n7cSYhJfLU930oRM4gTw==";
+  npmShasum = "62db5a3160e77e6e166df7c19bac2f80cf16e1d5";
+  nixHash = "sha256-iAZPaAAHTAbE8Fkyx6hkhCtYyBSwJbo28VnP6HB5SQA=";
   dependencyMode = "bundled";
   manifestId = "voice-call";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.24";
+  peerOpenClaw = ">=2026.12.24";
   runtimeExtensions = [
     "./dist/index.js"
   ];

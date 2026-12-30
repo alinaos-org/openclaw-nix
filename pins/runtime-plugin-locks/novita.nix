@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.7.2";
   expectedIntegrity = "";
   packageName = "@openclaw/novita-provider";
-  version = "2026.12.22";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/novita-provider/-/novita-provider-2026.12.22.tgz";
-  npmIntegrity = "sha512-8bZN745uCA71g5tk82Q5rtE85SpSY0sQCUz7VuzMe+7E7I5OiXGk0YMa7duVqxQoEijMPM90W0bv1BkbvAXd+A==";
-  npmShasum = "6ea95edea84e42cf91367a5d8339ca6c94679412";
-  nixHash = "sha256-AQA2rO2k2nXxhpi0/+16VRSVZ/cHPkBWCO6zvxShvk4=";
+  version = "2026.12.24";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/novita-provider/-/novita-provider-2026.12.24.tgz";
+  npmIntegrity = "sha512-WQMBz/Mm3ZvLrchR8FKYKOSG88tq5anzqcecyMYlYEpYeuab8LXE8lT7trGtoUgBd9oKtNQ0haBWX1qnqKNz1Q==";
+  npmShasum = "5e46d9b754ad81c01a3d0ce5b9fba0c3a15c8f57";
+  nixHash = "sha256-b4juF9B8dFfHa8ejoGQcj7jm0GtRAxHRcIkUZvLL3lg=";
   dependencyMode = "none";
   manifestId = "novita";
-  openclawCompat = ">=2026.12.22";
-  peerOpenClaw = ">=2026.12.22";
+  openclawCompat = ">=2026.12.24";
+  peerOpenClaw = ">=2026.12.24";
   runtimeExtensions = [
     "./dist/index.js"
   ];
