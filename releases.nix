@@ -12,7 +12,7 @@
   "2026.12.25" = {
     rev = "9de52b02b32bec5dba7fe025f22f37df2cfce903";
     sourceHash = "sha256-UbVVZw++A9GqqINRAKo6NSw2v78rb9KB1iB9engLldg=";
-    pnpmDepsHash.x86_64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    pnpmDepsHash.x86_64-linux = "sha256-OY4Sj7l3MC9nFoHPVx6fZkw2rhuwfQMpJT//UKaNpIo=";
     desktopDebHash.x86_64-linux = "sha256-KPGUTnCGju3fo3VUiwXPDGMwMrQHsnnPyetDxTtWFAk=";
     buildTimestamp = "2026-12-31T03:54:35Z";
     pnpmBootstrapVersion = "12.15.0";
@@ -28,6 +28,10 @@
         integrity = "sha512-etFIpuq+QkshgbqNxUEztyZQfH8y36BAXVuFY+eEvMerpiEguBaTGpHZudryiOIwPluQMgFYfcC2xYs44z4dIQ==";
       };
     };
+    # The session icon picker patch does not apply to this release: it builds
+    # with OpenClaw's own picker until the patch is re-ported (README,
+    # "Session icons"). The re-port deletes these lines.
+    sessionIconPicker = false;
   };
 
   "2026.12.24" = {

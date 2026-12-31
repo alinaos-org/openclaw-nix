@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/cerebras-provider";
-  version = "2026.12.24";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/cerebras-provider/-/cerebras-provider-2026.12.24.tgz";
-  npmIntegrity = "sha512-/mf3xKNGmNku/Lxs6KFqRl25VkQqQ1pWzD66FLTqQ8oqQMrb51U/wIs33hdUZhuIf4dtOpAx1Es1T9OW5/P5Ww==";
-  npmShasum = "c369cda0f2081bdd0915294707e1905dccb0d41d";
-  nixHash = "sha256-0CM3bp/A7Qvxh0FFumEdvfLk4y7HWRAtVn3W2Cf4iQU=";
+  version = "2026.12.25";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/cerebras-provider/-/cerebras-provider-2026.12.25.tgz";
+  npmIntegrity = "sha512-DKBVjDDbWbNt2UxyD+JAWJN+b7li4fsel4Bp9qZ9a55R9nCx5kh67J4+ywFF86o+v4I0jfBF/tahZWLTaPDmxg==";
+  npmShasum = "64e8f1ddab04c0463ce75c0dd7564cdcc0588446";
+  nixHash = "sha256-PHFDInOgOe3JxTFUE7rl/R8IEkkxRFeglWyd5FFUnzg=";
   dependencyMode = "none";
   manifestId = "cerebras";
-  openclawCompat = ">=2026.12.24";
-  peerOpenClaw = ">=2026.12.24";
+  openclawCompat = ">=2026.12.25";
+  peerOpenClaw = ">=2026.12.25";
   runtimeExtensions = [
     "./dist/index.js"
   ];
