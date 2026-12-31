@@ -63,6 +63,11 @@ const detectLoop = new RegExp(`(?:const|let)\\s+(${V})\\s*=\\s*new Set\\(\\s*(${
 const repairLoop = new RegExp(loopHead + repairCall(1, 3, 2, 4), "g");
 // CONFIGURED_PLUGIN_INSTALL_ISSUE_DETAILS = { "missing-install-record": { message: "is not installed.", ...
 const table =new RegExp(`(${V})\\s*=\\s*\\{(?=\\s*"missing-install-record"\\s*:\\s*\\{\\s*message\\s*:\\s*(["'\`])is not installed\\.\\2)`, "g");
+// The finding's hint. From 2026.12.25 it is built from the entry's `fixHintVerb` and
+// `fixHintSuffix` around a doctor command, `"fixHintVerb" in detail ? ... : ...`; before
+// that it is `detail.fixHint ?? ...`. Our entry keeps a whole `fixHint`, so read it first.
+// groups: detail
+const composedHint = new RegExp(`(?:"fixHintVerb"|'fixHintVerb'|\`fixHintVerb\`)\\s*in\\s+(${V})\\s*\\?`, "g");
 const count = (text, needle) => text.split(needle).length - 1;
 const esc = (name) => name.replace(/\$/g, "\\$");
 
@@ -106,6 +111,11 @@ for (const file of [...scripts(dist), ...(packed ? scripts(packed.path) : [])]) 
   assert(new RegExp(`function configuredPluginInstallIssueToHealthFinding\\(\\s*(${V})\\s*\\)\\s*\\{\\s*(?:const|let)\\s+${V}\\s*=\\s*${tableName}\\[\\s*\\1\\.kind\\s*\\]`).test(text), `${name}: findings no longer read the issue table`);
   assert(new RegExp(`function configuredPluginInstallIssueToRepairEffect\\(\\s*(${V})\\s*\\)\\s*\\{\\s*return\\s*\\{\\s*kind\\s*:\\s*["'\`]package["'\`]\\s*,\\s*action\\s*:\\s*${tableName}\\[\\s*\\1\\.kind\\s*\\]\\.action`).test(text), `${name}: repair effects no longer read the issue table`);
 
+  const hints = [...text.matchAll(composedHint)];
+  assert.equal(hints.length, atLeast(version, "2026.12.25") ? 1 : 0, `${name}: finding hint anchor changed`);
+  assert(hints.every((hint) => text.lastIndexOf("function configuredPluginInstallIssueToHealthFinding(", hint.index) === text.lastIndexOf("function ", hint.index)), `${name}: finding hint moved out of configuredPluginInstallIssueToHealthFinding`);
+  if (hints.length === 0) assert(new RegExp(`${V}\\.fixHint\\s*\\?\\?`).test(text), `${name}: findings no longer read fixHint`);
+
   // Repair: skip the install through the loop's own failure path.
   const repair = [...text.matchAll(repairLoop)];
   assert.equal(repair.length, 1, `${name}: repair candidate loop anchor changed`);
@@ -125,6 +135,7 @@ for (const file of [...scripts(dist), ...(packed ? scripts(packed.path) : [])]) 
     [dm.index, dm[0].length, detectAfter],
     [tm.index, tm[0].length, `${tm[0]} ${detail}`],
     [rm.index, rm[0].length, repairAfter],
+    ...hints.map((hint) => [hint.index, hint[0].length, `${hint[1]}.fixHint ? ${hint[1]}.fixHint : ${hint[0]}`]),
   ].sort((a, b) => b[0] - a[0]);
   let patched = text;
   for (const [index, length, replacement] of edits) patched = patched.slice(0, index) + replacement + patched.slice(index + length);
