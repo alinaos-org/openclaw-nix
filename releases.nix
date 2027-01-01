@@ -9,6 +9,31 @@
 # picker: new-release.py sets it when openclaw-nix's picker patch does not apply,
 # and the re-port deletes it (README, "Session icons").
 {
+  "2026.12.27" = {
+    rev = "b93f6a2acf78c6d9ade22814545d6303f463cdae";
+    sourceHash = "sha256-rkXkX5Zs92i3NLuRJ2MuoD6b4+5YNYOp4lk+OkZU17U=";
+    pnpmDepsHash.x86_64-linux = "sha256-Zav4V9tsZZH48nYZ5fVzo3GggXMT+NQGffRpKqD6FRI=";
+    desktopDebHash.x86_64-linux = "sha256-7ENP7SrPVQe8LA7tHJMv/APP2uHF+qP/SPmMlZ/lb1Y=";
+    buildTimestamp = "2027-01-01T09:42:51Z";
+    pnpmBootstrapVersion = "12.15.0";
+    tsdownHeapMb = "6144";
+    # The macOS fs-safe natives the worker bundle embeds (packages/gateway/default.nix).
+    workerNativeAssets = {
+      darwin-arm64 = {
+        version = "0.29.1";
+        integrity = "sha512-edPKuNmB2NUZLNrjo9gSkTaRV7YRoITuFxyBjIyNxrdFG+RIcMmYL5gbMgzxo9pm+glQqjy2adNh8UATtXdlIg==";
+      };
+      darwin-x64 = {
+        version = "0.29.1";
+        integrity = "sha512-etFIpuq+QkshgbqNxUEztyZQfH8y36BAXVuFY+eEvMerpiEguBaTGpHZudryiOIwPluQMgFYfcC2xYs44z4dIQ==";
+      };
+    };
+    # The session icon picker patch does not apply to this release: it builds
+    # with OpenClaw's own picker until the patch is re-ported (README,
+    # "Session icons"). The re-port deletes these lines.
+    sessionIconPicker = false;
+  };
+
   "2026.12.26" = {
     rev = "2272609b4932dfc1bf4c15f21f461d0b8bd059e0";
     sourceHash = "sha256-OXsrC7WdJX4yRAD6/5SWZRhfRiFplwswSYHmmQSeNR4=";
