@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.11";
   expectedIntegrity = "";
   packageName = "@openclaw/mxc-sandbox";
-  version = "2026.12.26";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/mxc-sandbox/-/mxc-sandbox-2026.12.26.tgz";
-  npmIntegrity = "sha512-xolGwxwO5QGUtI73if/A6HJ+2rZJ5XDT5qTFygSMpg2sFm3izZ/UY0i45U9KKZDIOzdlh12eIRIxl0MiEzv+2g==";
-  npmShasum = "e3052941155b511f6e9aa4764f2eec38f709677c";
-  nixHash = "sha256-71WlWk4EfgM76YLGjp1UgaPKRWoSe8Q+f5vIBKWG9SY=";
+  version = "2026.12.27";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/mxc-sandbox/-/mxc-sandbox-2026.12.27.tgz";
+  npmIntegrity = "sha512-iQqWYqOeZwICWoLBEXXbHdRGV/BHiFQN86ssQ+5B6tbNNEJLmp46K6u42dTybqr2YsNnt1sdoOddGdnpLr/0Qw==";
+  npmShasum = "36499ef6750510d7940c6c13c465d15343de2735";
+  nixHash = "sha256-Zm4hCMvpLta6UqXuFgvxDRgF3t/WprHk0IHRgrUpphw=";
   dependencyMode = "bundled";
   manifestId = "mxc";
-  openclawCompat = ">=2026.12.26";
-  peerOpenClaw = ">=2026.12.26";
+  openclawCompat = ">=2026.12.27";
+  peerOpenClaw = ">=2026.12.27";
   runtimeExtensions = [
     "./dist/index.js"
   ];
