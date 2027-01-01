@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.6.8";
   expectedIntegrity = "";
   packageName = "@openclaw/gradium-speech";
-  version = "2026.12.26";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/gradium-speech/-/gradium-speech-2026.12.26.tgz";
-  npmIntegrity = "sha512-6JuzFe1J+pbDe00LpPTTLURhJ62PZ0jZUKnnhcbGmUp4Wh7IobOjl2RdRba97IySg2w7q3bQLnHDwxuJ6yfjKQ==";
-  npmShasum = "69f6ec7892c4cfd7a47b301fb97bfd79b9a5d7bb";
-  nixHash = "sha256-OWmwEEu4orYRfHvAmcJ2tjoDPF4Mujqt6Io44NBjyYg=";
+  version = "2026.12.27";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/gradium-speech/-/gradium-speech-2026.12.27.tgz";
+  npmIntegrity = "sha512-NZyvofJLUV5l5m91dvVlaf/Jt+F13d5hJkyiC85XiQq+gr5pz2+NYoDSrNaGow/QAbB6gWRQr1sRfm1h75GINg==";
+  npmShasum = "5ef58d8ac54c52fdf845f50e27fc8eef68c755f2";
+  nixHash = "sha256-Ug4ghAU1g+/XL6illn8mplOag0W2sg1WLwPs1U1l7s0=";
   dependencyMode = "none";
   manifestId = "gradium";
-  openclawCompat = ">=2026.12.26";
-  peerOpenClaw = ">=2026.12.26";
+  openclawCompat = ">=2026.12.27";
+  peerOpenClaw = ">=2026.12.27";
   runtimeExtensions = [
     "./dist/index.js"
   ];

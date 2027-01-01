@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.5.12-beta.1";
   expectedIntegrity = "";
   packageName = "@openclaw/openshell-sandbox";
-  version = "2026.12.26";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/openshell-sandbox/-/openshell-sandbox-2026.12.26.tgz";
-  npmIntegrity = "sha512-ggoGCpBjx3XjhP09BO9f1MwJueT132GLx4j3rSBOyic3zLMyH5q/KU+Yw4YI8BX7AKY2QU69br33L2kiAugQnQ==";
-  npmShasum = "afa781d10a1811d47c0ffd844fddb3dbf8857f71";
-  nixHash = "sha256-ULkthmGEkRkOc78jxBr+a9OScGpjoyrRVODx0hhJ6AU=";
+  version = "2026.12.27";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/openshell-sandbox/-/openshell-sandbox-2026.12.27.tgz";
+  npmIntegrity = "sha512-jhrcgGdngjKYzZUC78TnaGOGpXXjKuzq04Me8MJHvffpJzgI8ZYe5fvJ4ybGFogsYVmF2T/8EPf9ZLuMqUEH1A==";
+  npmShasum = "db9f592b989850448d8e95165729f06a4bdedf9b";
+  nixHash = "sha256-yNeNgBllGOYXLfGp5a/rp7PuQBCkptDzsaQxGCYb9Ws=";
   dependencyMode = "bundled";
   manifestId = "openshell";
-  openclawCompat = ">=2026.12.26";
-  peerOpenClaw = ">=2026.12.26";
+  openclawCompat = ">=2026.12.27";
+  peerOpenClaw = ">=2026.12.27";
   runtimeExtensions = [
     "./dist/index.js"
   ];
