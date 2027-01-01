@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.4.25";
   expectedIntegrity = "";
   packageName = "@openclaw/whatsapp";
-  version = "2026.12.25";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/whatsapp/-/whatsapp-2026.12.25.tgz";
-  npmIntegrity = "sha512-3yE/ewPBKuSSHTHBHsymluuLvGYDlKbcnaSfSJrM7FJPaZJXBoITEs6MMD2CbXqK+4hK2yYF6kyCxb4e21PXPA==";
-  npmShasum = "231cfee03bd786a19173bdfed8959bf0463ab6c4";
-  nixHash = "sha256-KFBZbt7k6V0BaE9YpWvasElz1t/oZbU3mQfnMCdP+KU=";
+  version = "2026.12.26";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/whatsapp/-/whatsapp-2026.12.26.tgz";
+  npmIntegrity = "sha512-PVAo8qqY/GpJjf4fU3ThgH2Q0eqe17W58Dk/gJfVSPXQiETmqwRxgiEYpOgEp1F4ZZIlP26lixUHw/voiz0Gjg==";
+  npmShasum = "3ea61453fc0152cbd7a589d60f398d2227839db3";
+  nixHash = "sha256-71Fyao773082wYgiWXjumGRPPP2UOBb9wRBRdoNjw+A=";
   dependencyMode = "bundled";
   manifestId = "whatsapp";
-  openclawCompat = ">=2026.12.25";
-  peerOpenClaw = ">=2026.12.25";
+  openclawCompat = ">=2026.12.26";
+  peerOpenClaw = ">=2026.12.26";
   runtimeExtensions = [
     "./dist/index.js"
   ];
