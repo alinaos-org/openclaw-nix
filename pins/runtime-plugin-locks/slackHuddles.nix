@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.8";
   expectedIntegrity = "";
   packageName = "@openclaw/slack-huddles";
-  version = "2026.12.25";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/slack-huddles/-/slack-huddles-2026.12.25.tgz";
-  npmIntegrity = "sha512-LdWjsmo8uvi1LTD3wwtQjTTOiLu6Qg/+WD7vC8MrnDtJnFql+iW/cW27hNPhwbiiNuXjLHS1YogmCvuDLxfjwA==";
-  npmShasum = "562fa232f525d066f351ca189aba88bc57f7a3c4";
-  nixHash = "sha256-AR1f4UT/pl5nLxtI+Sv/ojTBjeCj9iX8M8sf/efJFdw=";
+  version = "2026.12.26";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/slack-huddles/-/slack-huddles-2026.12.26.tgz";
+  npmIntegrity = "sha512-tbY3uIMvb3NOZRge83fjyxcSfMXZKKAdl9PKttL4tDYeLYWi5/Bp9bEI0iTAq/jBZjF+PwavDV1Iilc8ZX0sEw==";
+  npmShasum = "7e0759a5fa14bd76bd62daad4d58065f56330cdf";
+  nixHash = "sha256-BGMBBdQxm3vIJuJRpxt/2EeVXhdJ0WGYHLqHhj5ak2Y=";
   dependencyMode = "none";
   manifestId = "slack-huddles";
-  openclawCompat = ">=2026.12.25";
-  peerOpenClaw = ">=2026.12.25";
+  openclawCompat = ">=2026.12.26";
+  peerOpenClaw = ">=2026.12.26";
   runtimeExtensions = [
     "./dist/index.js"
   ];

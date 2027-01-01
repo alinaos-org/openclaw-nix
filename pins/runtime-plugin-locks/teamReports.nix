@@ -13,15 +13,15 @@
   minHostVersion = ">=2026.9.2";
   expectedIntegrity = "";
   packageName = "@openclaw/team-reports";
-  version = "2026.12.25";
-  tarballUrl = "https://registry.npmjs.org/@openclaw/team-reports/-/team-reports-2026.12.25.tgz";
-  npmIntegrity = "sha512-fFrpLTdc5xY1Nil4ve0bJhHMq+/cfpKTKRHk+vBHQLWCMXxJNl4jl7vj6KXaWnih7Cs/uI5H0eNXqNpo7PT1ig==";
-  npmShasum = "b5a44e352cd636f82cc279d2ab552af0d73a23c8";
-  nixHash = "sha256-GOsqcrt8nOTZ7cN1xG8blqJVDdpqh1mxEWqx8/P4Oj4=";
+  version = "2026.12.26";
+  tarballUrl = "https://registry.npmjs.org/@openclaw/team-reports/-/team-reports-2026.12.26.tgz";
+  npmIntegrity = "sha512-xIgT/qwiLw2NjPPZg+TPqPniRFGn46KmF6cH0SP2fUwamzV9lgYE+6mH/4Ky3ldwkDr0Gmb5Bvx3GWvOhqMprg==";
+  npmShasum = "73f23e5d44382a22cccea81a9e2296b3d4247e21";
+  nixHash = "sha256-OMgGVo5JDCBRd/TZmFTyja52fzRw32yPGsU67gMwaic=";
   dependencyMode = "bundled";
   manifestId = "team-reports";
-  openclawCompat = ">=2026.12.25";
-  peerOpenClaw = ">=2026.12.25";
+  openclawCompat = ">=2026.12.26";
+  peerOpenClaw = ">=2026.12.26";
   runtimeExtensions = [
     "./dist/index.js"
   ];
